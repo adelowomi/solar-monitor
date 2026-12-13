@@ -117,7 +117,7 @@ export function DeviceSection({
         />
       </div>
       <div className={styles.testRow}>
-        <button type="button" className={styles.testButton} disabled={!isAlarmArmed} onClick={onTestAlarm}>
+        <button type="button" className={styles.actionButton} disabled={!isAlarmArmed} onClick={onTestAlarm}>
           <Volume2 size={14} aria-hidden="true" />
           Test alarm
         </button>
@@ -143,11 +143,10 @@ export function DeviceSection({
           {notifications.permission === "denied" ? null : (
             <button
               type="button"
-              className={styles.testButton}
-              aria-label="Enable browser notifications"
+              className={styles.actionButton}
               onClick={() => void notifications.requestPermission()}
             >
-              Enable
+              Enable browser notifications
             </button>
           )}
         </div>

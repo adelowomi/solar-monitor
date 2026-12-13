@@ -373,4 +373,12 @@ describe("SettingsPage", () => {
       expect(urlInput.value).toBe(savedUrl);
     });
   });
+
+  it("the notifications button's accessible name is its visible text", () => {
+    installServer();
+    renderSettings({ notifications: notificationControls({ permission: "default" }) });
+    const enable = screen.getByRole("button", { name: "Enable browser notifications" });
+    expect(enable).not.toHaveAttribute("aria-label");
+    expect(enable).toHaveTextContent("Enable browser notifications");
+  });
 });
