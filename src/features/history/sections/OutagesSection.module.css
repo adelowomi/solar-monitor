@@ -51,6 +51,7 @@
 
 .cell[data-level="3"] {
   background: color-mix(in srgb, var(--page-bad) 70%, var(--page-cell));
+  color: var(--page-cell-hot-ink);
 }
 
 .cell[data-level="4"] {

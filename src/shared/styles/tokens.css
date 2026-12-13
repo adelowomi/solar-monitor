@@ -82,8 +82,9 @@
   --page-tab-active-ink: var(--signal-mark);
   --page-tooltip-bg: var(--signal-mark);
   --page-cell: rgba(0, 0, 0, 0.06);
+  --page-cell-hot-ink: var(--signal-mark);
   --page-good: #14532d;
-  --page-warn: #7a4a00;
+  --page-warn: #6e4200;
   --page-bad: #9b1c0a;
 }
 
@@ -96,6 +97,8 @@
 [data-theme="signal"][data-house-state="fault"] {
   --page-bg: var(--signal-red);
   --page-ink: var(--signal-ink-red);
+  /* The default 70% ink mix is only 3.9:1 on red; this keeps small muted text at AA. */
+  --page-muted: #4a1200;
 }
 
 [data-theme="signal"][data-house-state="stale"] {
@@ -130,6 +133,7 @@
   --page-tab-active-ink: var(--control-text);
   --page-tooltip-bg: var(--control-panel);
   --page-cell: var(--control-cell);
+  --page-cell-hot-ink: var(--control-text);
   --page-good: var(--control-green);
   --page-warn: var(--control-amber);
   --page-bad: var(--control-red);

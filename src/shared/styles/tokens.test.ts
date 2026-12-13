@@ -2,6 +2,23 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
+const SIGNAL_RED = "#ff5a3c";
+const AA_NORMAL_TEXT = 4.5;
+const SRGB_CUTOFF = 0.03928;
+
+function luminance(hex: string): number {
+  const [red = 0, green = 0, blue = 0] = [1, 3, 5].map((start) => {
+    const channel = parseInt(hex.slice(start, start + 2), 16) / 255;
+    return channel <= SRGB_CUTOFF ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+function contrastRatio(first: string, second: string): number {
+  const [lighter = 0, darker = 0] = [luminance(first), luminance(second)].sort((left, right) => right - left);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
 const tokensCss = readFileSync(join(__dirname, "tokens.css"), "utf8");
 
 function blockFor(selector: string): string {
@@ -23,5 +40,13 @@ describe("page tokens", () => {
         expect(block, `${selector} defines ${token}`).toContain(`${token}:`);
       }
     }
+  });
+
+  it("keeps muted text at AA contrast on the bare red background", () => {
+    // battery_shed and fault share one rule, so the fault selector reaches that block.
+    const selector = '[data-theme="signal"][data-house-state="fault"]';
+    const muted = /--page-muted:\s*(#[0-9a-f]{6});/i.exec(blockFor(selector))?.[1];
+    expect(muted, `${selector} sets a solid muted colour`).toBeDefined();
+    expect(contrastRatio(muted ?? "", SIGNAL_RED)).toBeGreaterThanOrEqual(AA_NORMAL_TEXT);
   });
 });
