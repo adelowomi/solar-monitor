@@ -6,6 +6,8 @@ import { EmailSection } from "./EmailSection";
 import { GroupPanel } from "./GroupPanel";
 import { HomeSystemSection } from "./HomeSystemSection";
 import { PollerSection } from "./PollerSection";
+import { SettingsNav } from "./SettingsNav";
+import { ALERTS_SECTION } from "./settingsSections";
 import styles from "./SettingsPage.module.css";
 import { WebhookSection } from "./WebhookSection";
 
@@ -30,22 +32,29 @@ export function SettingsPage({
         <h1 className={styles.title}>Settings</h1>
         <p className={styles.subtitle}>This device, the home system and its alerts</p>
       </div>
-      <DeviceSection
-        onTestAlarm={onTestAlarm}
-        isAlarmArmed={isAlarmArmed}
-        lastAutoArmOutcome={lastAutoArmOutcome}
-        wakeLockStatus={wakeLockStatus}
-        notifications={notifications}
-      />
-      <HomeSystemSection />
-      <GroupPanel title="Alerts">
-        <div className={styles.subgroups}>
-          <AlertsSection />
-          <EmailSection />
-          <WebhookSection />
+      <div className={styles.layout}>
+        <SettingsNav />
+        <div className={styles.groups}>
+          <DeviceSection
+            onTestAlarm={onTestAlarm}
+            isAlarmArmed={isAlarmArmed}
+            lastAutoArmOutcome={lastAutoArmOutcome}
+            wakeLockStatus={wakeLockStatus}
+            notifications={notifications}
+          />
+          <HomeSystemSection />
+          <div className={styles.wide}>
+            <GroupPanel title={ALERTS_SECTION.title} anchorId={ALERTS_SECTION.anchorId}>
+              <div className={styles.subgroups}>
+                <AlertsSection />
+                <EmailSection />
+                <WebhookSection />
+              </div>
+            </GroupPanel>
+          </div>
+          <PollerSection />
         </div>
-      </GroupPanel>
-      <PollerSection />
+      </div>
     </div>
   );
 }

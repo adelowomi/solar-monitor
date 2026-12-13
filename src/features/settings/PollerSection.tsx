@@ -10,6 +10,7 @@ import { describeLoadError } from "../../shared/api/describeLoadError";
 import { selectData } from "../../shared/api/envelope";
 import fieldStyles from "./fields.module.css";
 import { GroupPanel } from "./GroupPanel";
+import { POLLER_SECTION } from "./settingsSections";
 import { ErrorNotice, LoadingNotice, SuccessNotice } from "../../shared/ui/Notice";
 import styles from "./PollerSection.module.css";
 
@@ -44,7 +45,7 @@ export function PollerSection() {
   const account = typedAccount ?? status?.account ?? "";
 
   return (
-    <GroupPanel title="Poller">
+    <GroupPanel title={POLLER_SECTION.title} anchorId={POLLER_SECTION.anchorId}>
       {statusQuery.isError ? <ErrorNotice message={describeLoadError(statusQuery.error)} /> : null}
       {statusQuery.isPending ? <LoadingNotice /> : null}
       {status ? (

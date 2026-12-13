@@ -1,0 +1,33 @@
+/* Phones: hidden. Laptops: a sticky column beside the groups. */
+.nav {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    position: sticky;
+    top: 0;
+    align-self: start;
+  }
+}
+
+.link {
+  padding: 0.5625rem 0.75rem;
+  border-radius: 0.625rem;
+  font-size: 0.875rem;
+  color: var(--page-muted);
+  text-decoration: none;
+}
+
+.link:hover {
+  background: var(--page-card);
+  color: var(--page-ink);
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--page-accent);
+  outline-offset: 2px;
+}

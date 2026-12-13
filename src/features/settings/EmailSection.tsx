@@ -7,6 +7,7 @@ import { describeLoadError } from "../../shared/api/describeLoadError";
 import styles from "./EmailSection.module.css";
 import fieldStyles from "./fields.module.css";
 import { GroupPanel } from "./GroupPanel";
+import { EMAIL_SECTION } from "./settingsSections";
 import { ErrorNotice, LoadingNotice, SuccessNotice } from "../../shared/ui/Notice";
 import { RecipientsField } from "./RecipientsField";
 import { SaveBar } from "./SaveBar";
@@ -47,7 +48,7 @@ export function EmailSection() {
   const testEmail = useMutation(postApiV1EmailTestMutation());
 
   return (
-    <GroupPanel title="Email" headingTag="h3">
+    <GroupPanel title={EMAIL_SECTION.title} anchorId={EMAIL_SECTION.anchorId} headingTag="h3">
       {loadError ? <ErrorNotice message={loadError} /> : null}
       {!draft && !loadError ? <LoadingNotice /> : null}
       {draft ? (

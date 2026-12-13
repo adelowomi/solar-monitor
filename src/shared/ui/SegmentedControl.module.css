@@ -2,7 +2,7 @@
   display: inline-flex;
   padding: 3px;
   border-radius: 999px;
-  background: var(--shell-control);
+  background: var(--segmented-track, var(--shell-control));
 }
 
 .option {
@@ -28,7 +28,8 @@
 }
 
 .input:checked + .text {
-  background: var(--shell-control-active);
+  background: var(--segmented-active, var(--shell-control-active));
+  color: var(--segmented-active-ink, inherit);
   opacity: 1;
 }
 

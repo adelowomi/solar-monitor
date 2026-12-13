@@ -1,19 +1,19 @@
 .headline {
-  --verdict-color: var(--control-muted);
+  --verdict-color: var(--page-muted);
   margin: 0;
   text-align: center;
-  font: 600 1.75rem var(--font-signal);
+  font: 600 1.75rem var(--page-font-figure);
   color: var(--verdict-color);
 }
 
 .headline[data-verdict="comfortable"] {
-  --verdict-color: var(--control-green);
+  --verdict-color: var(--page-good);
 }
 
 .headline[data-verdict="tight"] {
-  --verdict-color: var(--control-amber);
+  --verdict-color: var(--page-warn);
 }
 
 .headline[data-verdict="shortfall"] {
-  --verdict-color: var(--control-red);
+  --verdict-color: var(--page-bad);
 }

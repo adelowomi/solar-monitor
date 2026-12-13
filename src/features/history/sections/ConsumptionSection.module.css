@@ -8,8 +8,8 @@
   margin: 1rem 0 0;
   padding: 0;
   list-style: none;
-  font: 400 0.72rem var(--font-mono);
-  color: var(--control-subtle);
+  font: 400 0.72rem var(--page-font-label);
+  color: var(--page-muted);
 }
 
 .legend li::before {
@@ -24,13 +24,13 @@
 }
 
 .solar {
-  --swatch: var(--control-solar);
+  --swatch: var(--page-chart-solar);
 }
 
 .battery {
-  --swatch: var(--control-green);
+  --swatch: var(--page-chart-battery);
 }
 
 .grid {
-  --swatch: var(--control-grid);
+  --swatch: var(--page-chart-grid);
 }

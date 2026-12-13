@@ -5,11 +5,12 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import type * as RechartsModule from "recharts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  getApiV1AnalyticsConsumptionQueryKey,
   getApiV1AnalyticsOutagesHeatmapQueryKey,
   getApiV1AnalyticsOutagesSummaryQueryKey,
 } from "../../lib/api/@tanstack/react-query.gen";
 import { client } from "../../lib/api/client.gen";
-import type { OutageHeatmapDto, OutageSummaryDto } from "../../lib/api/types.gen";
+import type { ConsumptionDto, OutageHeatmapDto, OutageSummaryDto } from "../../lib/api/types.gen";
 import { HistoryPage } from "./HistoryPage";
 import { lastThirtyDaysRange } from "./dateRange";
 
@@ -18,6 +19,7 @@ const CHART_HEIGHT = 100;
 const HTTP_SERVER_ERROR = 500;
 const HOURS_PER_DAY = 24;
 const DAYS_PER_WEEK = 7;
+const CONSUMPTION_WINDOW_DAYS = 30;
 const FIXED_NOW = new Date("2026-12-13T12:00:00");
 
 // jsdom has no layout, so the real container measures zero and warns.
@@ -115,6 +117,33 @@ describe("HistoryPage", () => {
     renderHistory("/history?section=outages", queryClient);
     expect(screen.getByRole("heading", { name: /When outages start/ })).toBeTruthy();
     expect(screen.getByRole<HTMLInputElement>("radio", { name: "Outages" }).checked).toBe(true);
+  });
+
+  it("explains how today's load is split by source", () => {
+    const queryClient = createTestQueryClient();
+    const consumption: ConsumptionDto = {
+      today: {
+        date: "2026-12-13",
+        loadKwhSoFar: 6,
+        elapsedHours: 12,
+        projectedDayLoadKwh: 12,
+        fromSolarKwh: 3,
+        fromBatteryKwh: 2,
+        fromGridKwh: 1,
+        currentLoadKw: 0.5,
+      },
+      daysReturned: 0,
+      totalLoadKwh: 0,
+      avgDailyLoadKwh: 0,
+      avg7DayLoadKwh: 0,
+      avg30DayLoadKwh: 0,
+      days: [],
+    };
+    queryClient.setQueryData(getApiV1AnalyticsConsumptionQueryKey({ query: { days: CONSUMPTION_WINDOW_DAYS } }), {
+      data: consumption,
+    });
+    renderHistory("/history", queryClient);
+    expect(screen.getByText("Split minute by minute: solar first, then battery, then grid.")).toBeTruthy();
   });
 
   it("keeps the chosen section in the URL", () => {

@@ -6,6 +6,8 @@ import type { ConfigurationDto, PollerStatusDto, PushDeviceDto } from "../../lib
 import type { AutoArmOutcome, WakeLockStatus } from "../../shared/alertEvent";
 import type { NotificationControls } from "../../shared/notificationControls";
 import { SettingsPage } from "./SettingsPage";
+import navStyles from "./SettingsNav.module.css";
+import styles from "./SettingsPage.module.css";
 
 const HTTP_OK = 200;
 const HTTP_BAD_REQUEST = 400;
@@ -380,5 +382,47 @@ describe("SettingsPage", () => {
     const enable = screen.getByRole("button", { name: "Enable browser notifications" });
     expect(enable).not.toHaveAttribute("aria-label");
     expect(enable).toHaveTextContent("Enable browser notifications");
+  });
+
+  describe("section navigation and layout", () => {
+    const SECTIONS = [
+      { name: "This device", id: "this-device" },
+      { name: "Home system", id: "home-system" },
+      { name: "Alerts", id: "alerts" },
+      { name: "Email", id: "email" },
+      { name: "Webhook", id: "webhook" },
+      { name: "Poller", id: "poller" },
+    ];
+
+    it.each(SECTIONS)("links $name to #$id and the section carries that id", async ({ name, id }) => {
+      installServer();
+      renderSettings();
+      await screen.findByLabelText("Inverter cutoff");
+      const nav = screen.getByRole("navigation", { name: "Settings sections" });
+      expect(within(nav).getByRole("link", { name })).toHaveAttribute("href", `#${id}`);
+      expect(groupNamed(name)).toHaveAttribute("id", id);
+    });
+
+    it("lists the sections in order", () => {
+      installServer();
+      renderSettings();
+      const nav = screen.getByRole("navigation", { name: "Settings sections" });
+      expect(within(nav).getAllByRole("link").map((link) => link.textContent)).toEqual(
+        SECTIONS.map((section) => section.name),
+      );
+    });
+
+    it("puts the groups in the container the laptop media rule targets, and the nav in its own", () => {
+      installServer();
+      renderSettings();
+      const nav = screen.getByRole("navigation", { name: "Settings sections" });
+      expect(styles.groups).toBeTruthy();
+      expect(navStyles.nav).toBeTruthy();
+      expect(styles.layout).toBeTruthy();
+      expect(nav).toHaveClass(navStyles.nav ?? "missing");
+      const groups = groupNamed("This device").parentElement;
+      expect(groups).toHaveClass(styles.groups ?? "missing");
+      expect(groups?.parentElement).toHaveClass(styles.layout ?? "missing");
+    });
   });
 });

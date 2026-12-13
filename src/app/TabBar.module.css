@@ -4,8 +4,9 @@
   display: flex;
   justify-content: space-around;
   padding: 10px 0 22px;
-  border-top: 1px solid var(--shell-line);
-  background: var(--shell-bg);
+  border-top: 1px solid var(--page-card-border);
+  background: var(--page-bg);
+  color: var(--page-ink);
   font-size: 11px;
 }
 

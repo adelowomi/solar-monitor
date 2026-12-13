@@ -36,6 +36,12 @@ const DEFAULT_LOAD_STEP_KW = 0.3;
 
 const NO_SAMPLES: SamplePointDto[] = [];
 
+/** Figures from today's row of the days query; null until it has loaded. */
+export interface TodayStats {
+  usedKwh: number;
+  gridOnHours: number;
+}
+
 export interface HouseData {
   state: HouseState;
   samples: SamplePointDto[];
@@ -43,6 +49,7 @@ export interface HouseData {
   forecast: OvernightForecastDto | null;
   todaySolar: SamplePointDto[];
   weekGridUptimePercent: number | null;
+  today: TodayStats | null;
 }
 
 function formatLocalDate(date: Date): string {
@@ -168,6 +175,8 @@ export function useHouseData(): HouseData {
     [samples, configuration],
   );
 
+  const todayRow = weekDays.data?.find((day) => day.date.startsWith(today));
+
   return {
     state,
     samples,
@@ -175,5 +184,6 @@ export function useHouseData(): HouseData {
     forecast,
     todaySolar: todaySolarQuery.data ?? NO_SAMPLES,
     weekGridUptimePercent: weekDays.data ? gridUptimePercent(weekDays.data) : null,
+    today: todayRow ? { usedKwh: todayRow.loadKwh, gridOnHours: todayRow.gridOnHours } : null,
   };
 }

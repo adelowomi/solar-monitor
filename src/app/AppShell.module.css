@@ -2,8 +2,31 @@
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
+  background: var(--page-bg);
+  color: var(--page-ink);
+  font-family: var(--page-font-heading);
+  transition: background 0.3s;
+  /* Shared controls (view switch, alarm pill, refresh) read the neutral shell tokens. */
+  --shell-ink: var(--page-ink);
+  --shell-bg: var(--page-bg);
+  --shell-line: var(--page-card-border);
+  --shell-control: var(--page-card);
+  --shell-control-active: var(--page-input-bg);
 }
 
+.shell[data-theme="signal"] {
+  --shell-line: transparent;
+  --shell-control: rgba(0, 0, 0, 0.1);
+  --shell-control-active: rgba(255, 255, 255, 0.8);
+}
+
+/* A flex column so a page's root can grow to the bottom of the screen with no seam. */
 .content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.content > * {
   flex: 1;
 }

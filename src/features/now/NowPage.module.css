@@ -1,0 +1,9 @@
+/* The view's root grows to fill the shell, so its colour reaches the bottom edge. */
+.page {
+  display: flex;
+  flex-direction: column;
+}
+
+.page > * {
+  flex: 1;
+}

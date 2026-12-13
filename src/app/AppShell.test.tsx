@@ -20,16 +20,19 @@ vi.mock("../features/alerts/useAlarm", () => ({
   useAlarm: (options: unknown): AlarmController => useAlarmMock(options) as AlarmController,
 }));
 
-const HOUSE_DATA: HouseData = {
+const STALE_HOUSE_DATA: HouseData = {
   state: { kind: "stale", lastReadingAt: null },
   samples: [],
   loadSteps: [],
   forecast: null,
   todaySolar: [],
   weekGridUptimePercent: null,
+  today: null,
 };
 
-vi.mock("../features/now/useHouseData", () => ({ useHouseData: () => HOUSE_DATA }));
+const useHouseDataMock = vi.fn<() => HouseData>();
+
+vi.mock("../features/now/useHouseData", () => ({ useHouseData: () => useHouseDataMock() }));
 
 const GRID_LOST: AlertEvent = {
   id: "event-1",
@@ -85,6 +88,7 @@ describe("AppShell", () => {
   beforeEach(() => {
     localStorage.clear();
     useAlarmMock.mockReturnValue(controllerFor({}));
+    useHouseDataMock.mockReturnValue(STALE_HOUSE_DATA);
   });
   afterEach(() => {
     cleanup();
@@ -205,5 +209,27 @@ describe("AppShell", () => {
     expect(screen.getByText(/Stream connected/)).toBeInTheDocument();
     expect(screen.getByText(/Sounds on: grid lost, load added\./)).toBeInTheDocument();
     expect(screen.getByText(/no phones get push/)).toBeInTheDocument();
+  });
+
+  it("shell follows the chosen view", () => {
+    localStorage.setItem("sunhouse_settings", JSON.stringify({ defaultView: "control" }));
+    const { container } = renderAt("/");
+    const shell = container.querySelector("[data-theme]");
+    expect(shell).toHaveAttribute("data-theme", "control");
+
+    fireEvent.click(screen.getByRole("radio", { name: "Signal" }));
+    expect(shell).toHaveAttribute("data-theme", "signal");
+  });
+
+  it("stale shell is grey on Signal", () => {
+    const { container } = renderAt("/");
+    const shell = container.querySelector("[data-theme]");
+    expect(shell).toHaveAttribute("data-theme", "signal");
+    expect(shell).toHaveAttribute("data-house-state", "stale");
+  });
+
+  it("history inherits the theme", () => {
+    const { container } = renderAt("/history");
+    expect(container.querySelector("[data-theme]")).toHaveAttribute("data-theme", "signal");
   });
 });

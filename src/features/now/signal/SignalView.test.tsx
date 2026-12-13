@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { cloneElement, type ReactElement } from "react";
 import type * as RechartsModule from "recharts";
 import { describe, expect, it, vi } from "vitest";
@@ -6,6 +6,7 @@ import type { SamplePointDto } from "../../../lib/api/types.gen";
 import type { HouseReading, HouseState } from "../houseState";
 import type { LoadStep } from "../loadSteps";
 import { SignalView } from "./SignalView";
+import type { TodayStats } from "../useHouseData";
 
 const CHART_WIDTH = 400;
 const CHART_HEIGHT = 100;
@@ -48,6 +49,9 @@ const SHED_STATE: HouseState = {
 const NO_SAMPLES: SamplePointDto[] = [];
 const NO_STEPS: LoadStep[] = [];
 
+const TODAY: TodayStats = { usedKwh: 20.2, gridOnHours: 9.4 };
+const USABLE_BATTERY_KWH = 10.2;
+
 function renderSignal(state: HouseState, loadSteps: LoadStep[] = NO_STEPS) {
   return render(
     <SignalView
@@ -56,6 +60,8 @@ function renderSignal(state: HouseState, loadSteps: LoadStep[] = NO_STEPS) {
       loadSteps={loadSteps}
       todaySolar={NO_SAMPLES}
       weekGridUptimePercent={71}
+      today={TODAY}
+      usableBatteryKwh={USABLE_BATTERY_KWH}
     />,
   );
 }
@@ -81,7 +87,15 @@ describe("SignalView", () => {
       gridOn: false,
     }));
     render(
-      <SignalView state={SHED_STATE} samples={samples} loadSteps={NO_STEPS} todaySolar={NO_SAMPLES} weekGridUptimePercent={null} />,
+      <SignalView
+        state={SHED_STATE}
+        samples={samples}
+        loadSteps={NO_STEPS}
+        todaySolar={NO_SAMPLES}
+        weekGridUptimePercent={null}
+        today={TODAY}
+        usableBatteryKwh={USABLE_BATTERY_KWH}
+      />,
     );
     expect(screen.getByRole("img", { name: "House load over the last hour" })).toBeInTheDocument();
   });
@@ -177,5 +191,56 @@ describe("SignalView", () => {
   it("root carries the state", () => {
     const { container } = renderSignal(SHED_STATE);
     expect(container.firstElementChild).toHaveAttribute("data-house-state", "battery_shed");
+  });
+
+  describe("today row", () => {
+    function todayLabels(): string[] {
+      const row = screen.getByRole("region", { name: "Today" });
+      return within(row).getAllByRole("term").map((label) => label.textContent);
+    }
+
+    it("grid_on shows sun, used and grid hours", () => {
+      renderSignal({ kind: "grid_on", reading: { ...READING, gridVoltage: 228 } });
+      expect(todayLabels()).toEqual(["Sun today", "Used today", "Grid today"]);
+      const row = screen.getByRole("region", { name: "Today" });
+      expect(within(row).getByText("9.8 kWh")).toBeInTheDocument();
+      expect(within(row).getByText("20.2 kWh")).toBeInTheDocument();
+      expect(within(row).getByText("9.4 h")).toBeInTheDocument();
+    });
+
+    it.each([
+      ["battery_ok", { kind: "battery_ok", reading: READING, hoursLeft: 9, budget: { kind: "solar_helping" } }],
+      ["battery_shed", SHED_STATE],
+    ] satisfies [string, HouseState][])("%s shows battery, usable and used", (_name, state) => {
+      renderSignal(state);
+      expect(todayLabels()).toEqual(["Battery", "Usable", "Used today"]);
+      const row = screen.getByRole("region", { name: "Today" });
+      expect(within(row).getByText("42%")).toBeInTheDocument();
+      expect(within(row).getByText("10.2 kWh")).toBeInTheDocument();
+    });
+
+    it("stale and fault do not render it", () => {
+      const { unmount } = renderSignal({ kind: "stale", lastReadingAt: TAKEN_AT });
+      expect(screen.queryByRole("region", { name: "Today" })).toBeNull();
+      unmount();
+      renderSignal({ kind: "fault", faultId: 7, reading: READING });
+      expect(screen.queryByRole("region", { name: "Today" })).toBeNull();
+    });
+
+    it("shows a dash for a figure that has not loaded", () => {
+      render(
+        <SignalView
+          state={SHED_STATE}
+          samples={NO_SAMPLES}
+          loadSteps={NO_STEPS}
+          todaySolar={NO_SAMPLES}
+          weekGridUptimePercent={null}
+          today={null}
+          usableBatteryKwh={null}
+        />,
+      );
+      const row = screen.getByRole("region", { name: "Today" });
+      expect(within(row).getAllByText("—")).toHaveLength(2);
+    });
   });
 });

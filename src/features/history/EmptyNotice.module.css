@@ -1,7 +1,7 @@
 .empty {
   margin: 0;
   padding: 1.5rem 0;
-  font: 400 0.75rem var(--font-mono);
-  letter-spacing: 0.08em;
-  color: var(--control-muted);
+  font: 400 0.75rem var(--page-font-label);
+  letter-spacing: var(--page-label-spacing);
+  color: var(--page-muted);
 }

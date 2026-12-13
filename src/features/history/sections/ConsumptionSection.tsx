@@ -8,6 +8,8 @@ import {
   CHART_FONT_SIZE,
   CHART_GRID_COLOR,
   CHART_MARGIN,
+  STACK_SEPARATOR_WIDTH,
+  CHART_Y_AXIS_WIDTH,
   TOOLTIP_CURSOR,
   TOOLTIP_STYLE,
 } from "../chartStyle";
@@ -68,20 +70,21 @@ export function ConsumptionSection() {
             <StatTile label="From battery" value={`${today.fromBatteryKwh.toFixed(1)} kWh`} />
             <StatTile label="From grid" value={`${today.fromGridKwh.toFixed(1)} kWh`} />
           </TileGrid>
+          <p className={stack.footnoteSpaced}>Split minute by minute: solar first, then battery, then grid.</p>
         </SectionPanel>
       ) : null}
 
-      <SectionPanel title="Last 30 days: load by source">
+      <SectionPanel title="Last 30 days: load by source (kWh)">
         <div className={styles.chart}>
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chart} margin={CHART_MARGIN}>
               <CartesianGrid stroke={CHART_GRID_COLOR} vertical={false} />
               <XAxis dataKey="label" stroke={CHART_AXIS_COLOR} fontSize={CHART_FONT_SIZE} />
-              <YAxis stroke={CHART_AXIS_COLOR} fontSize={CHART_FONT_SIZE} unit=" kWh" />
+              <YAxis width={CHART_Y_AXIS_WIDTH} stroke={CHART_AXIS_COLOR} fontSize={CHART_FONT_SIZE} />
               <Tooltip cursor={TOOLTIP_CURSOR} contentStyle={TOOLTIP_STYLE} />
-              <Bar dataKey="fromSolar" stackId="load" fill="var(--control-solar)" />
-              <Bar dataKey="fromBattery" stackId="load" fill="var(--control-green)" />
-              <Bar dataKey="fromGrid" stackId="load" fill="var(--control-grid)" radius={BAR_TOP_RADIUS} />
+              <Bar dataKey="fromSolar" stackId="load" fill="var(--page-chart-solar)" stroke="var(--page-card)" strokeWidth={STACK_SEPARATOR_WIDTH} />
+              <Bar dataKey="fromBattery" stackId="load" fill="var(--page-chart-battery)" stroke="var(--page-card)" strokeWidth={STACK_SEPARATOR_WIDTH} />
+              <Bar dataKey="fromGrid" stackId="load" fill="var(--page-chart-grid)" stroke="var(--page-card)" strokeWidth={STACK_SEPARATOR_WIDTH} radius={BAR_TOP_RADIUS} />
             </BarChart>
           </ResponsiveContainer>
         </div>

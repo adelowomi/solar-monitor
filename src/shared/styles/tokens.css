@@ -35,6 +35,7 @@
   --control-warn-border: #5a1d1d;
   --control-warn-bg: #1a0b0b;
   --control-warn-ink: #ffb4a8;
+  --control-green-border: #1d4a2e;
 
   /* Neutral shell, so each Now view can own its state colour */
   --shell-bg: #f3f4f1;
@@ -51,4 +52,107 @@
   --font-signal: "Space Grotesk", system-ui, sans-serif;
   --font-body: "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* View-wide page theme. The shell root sets data-theme (the device's chosen view) and,
+   on Signal, data-house-state, so every page reads one set of tokens. */
+[data-theme="signal"] {
+  --page-bg: var(--signal-green);
+  --page-ink: var(--signal-ink);
+  --page-muted: color-mix(in srgb, var(--page-ink) 70%, transparent);
+  --page-card: var(--signal-card);
+  --page-card-border: transparent;
+  --page-accent: var(--page-ink);
+  --page-accent-ink: var(--signal-mark);
+  --page-font-heading: var(--font-signal);
+  --page-font-label: var(--font-signal);
+  --page-label-transform: uppercase;
+  --page-label-spacing: 0.05em;
+  --page-input-bg: rgba(255, 255, 255, 0.7);
+  --page-input-border: transparent;
+  --page-chart-solar: color-mix(in srgb, var(--page-ink) 75%, transparent);
+  --page-chart-battery: color-mix(in srgb, var(--page-ink) 40%, transparent);
+  --page-chart-grid: color-mix(in srgb, var(--page-ink) 18%, transparent);
+  --page-chart-line: var(--signal-hairline);
+  --page-chart-axis: var(--page-muted);
+  --page-font-figure: var(--font-signal);
+  --page-card-radius: 1.375rem;
+  --page-figure-size: 2.125rem;
+  --page-tab-bg: rgba(255, 255, 255, 0.35);
+  --page-tab-active-bg: rgba(0, 0, 0, 0.85);
+  --page-tab-active-ink: var(--signal-mark);
+  --page-tooltip-bg: var(--signal-mark);
+  --page-cell: rgba(0, 0, 0, 0.06);
+  --page-cell-hot-ink: var(--signal-mark);
+  --page-good: #14532d;
+  --page-warn: #6e4200;
+  --page-bad: #9b1c0a;
+  --page-line: rgba(0, 0, 0, 0.08);
+  --page-action-bg: rgba(0, 0, 0, 0.85);
+  --page-action-ink: var(--signal-mark);
+  --page-action-border: transparent;
+  --page-danger-bg: rgba(155, 28, 10, 0.08);
+  --page-danger-border: var(--page-bad);
+  --page-danger-ink: var(--page-bad);
+}
+
+[data-theme="signal"][data-house-state="battery_ok"] {
+  --page-bg: var(--signal-amber);
+  --page-ink: var(--signal-ink-amber);
+}
+
+[data-theme="signal"][data-house-state="battery_shed"],
+[data-theme="signal"][data-house-state="fault"] {
+  --page-bg: var(--signal-red);
+  --page-ink: var(--signal-ink-red);
+  /* The default 70% ink mix is only 3.9:1 on red; this keeps small muted text at AA. */
+  --page-muted: #4a1200;
+  /* #9b1c0a is only 3.8-4.3:1 on the red state's cards and cells; these keep status and danger text at AA. */
+  --page-bad: #4a1200;
+  --page-danger-ink: #4a1200;
+}
+
+[data-theme="signal"][data-house-state="stale"] {
+  --page-bg: var(--signal-grey);
+  --page-ink: var(--signal-ink-grey);
+}
+
+[data-theme="control"] {
+  --page-bg: var(--control-bg);
+  --page-ink: var(--control-text);
+  --page-muted: var(--control-subtle);
+  --page-card: var(--control-panel);
+  --page-card-border: var(--control-border);
+  --page-accent: var(--control-green);
+  --page-accent-ink: var(--control-bg);
+  --page-font-heading: var(--font-body);
+  --page-font-label: var(--font-mono);
+  --page-label-transform: uppercase;
+  --page-label-spacing: 0.08em;
+  --page-input-bg: var(--control-bg);
+  --page-input-border: var(--control-border);
+  --page-chart-solar: var(--control-solar);
+  --page-chart-battery: var(--control-green);
+  --page-chart-grid: var(--control-grid);
+  --page-chart-line: var(--control-border);
+  --page-chart-axis: var(--control-muted);
+  --page-font-figure: var(--font-mono);
+  --page-card-radius: 0.75rem;
+  --page-figure-size: 1.625rem;
+  --page-tab-bg: var(--control-panel);
+  --page-tab-active-bg: var(--control-border);
+  --page-tab-active-ink: var(--control-text);
+  --page-tooltip-bg: var(--control-panel);
+  --page-cell: var(--control-cell);
+  --page-cell-hot-ink: var(--control-text);
+  --page-good: var(--control-green);
+  --page-warn: var(--control-amber);
+  --page-bad: var(--control-red);
+  --page-line: var(--control-border);
+  --page-action-bg: var(--control-green-bg);
+  --page-action-ink: var(--control-green);
+  --page-action-border: var(--control-green-border);
+  --page-danger-bg: var(--control-warn-bg);
+  --page-danger-border: var(--control-warn-border);
+  --page-danger-ink: var(--control-warn-ink);
 }

@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import fieldStyles from "./fields.module.css";
 import { GroupPanel } from "./GroupPanel";
+import { WEBHOOK_SECTION } from "./settingsSections";
 import { ErrorNotice, LoadingNotice, SuccessNotice } from "../../shared/ui/Notice";
 import { SaveBar } from "./SaveBar";
 import { ToggleField } from "./ToggleField";
@@ -30,7 +31,7 @@ export function WebhookSection() {
   }
 
   return (
-    <GroupPanel title="Webhook" headingTag="h3">
+    <GroupPanel title={WEBHOOK_SECTION.title} anchorId={WEBHOOK_SECTION.anchorId} headingTag="h3">
       {loadError ? <ErrorNotice message={loadError} /> : null}
       {!draft && !loadError ? <LoadingNotice /> : null}
       {draft ? (

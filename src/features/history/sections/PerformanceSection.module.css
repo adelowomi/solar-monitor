@@ -1,25 +1,25 @@
 .gauge {
-  --tone-color: var(--control-green);
+  --tone-color: var(--page-good);
   text-align: center;
 }
 
 .gauge[data-tone="ok"] {
-  --tone-color: var(--control-amber);
+  --tone-color: var(--page-warn);
 }
 
 .gauge[data-tone="investigate"] {
-  --tone-color: var(--control-red);
+  --tone-color: var(--page-bad);
 }
 
 .caption {
-  font: 400 0.72rem var(--font-mono);
+  font: 400 0.72rem var(--page-font-label);
   letter-spacing: 0.04em;
-  color: var(--control-subtle);
+  color: var(--page-muted);
 }
 
 .ratio {
   margin: 0.5rem 0;
-  font: 600 3rem var(--font-signal);
+  font: 600 3rem var(--page-font-figure);
   font-variant-numeric: tabular-nums;
   color: var(--tone-color);
 }
