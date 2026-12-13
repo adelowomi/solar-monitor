@@ -48,6 +48,7 @@ const EVENT_LABELS: Record<AlertEventType, string> = {
   inverter_hot: "Inverter hot",
   fault_detected: "Fault detected",
   long_outage: "Long outage",
+  load_added: "Load added on battery",
 };
 
 function Toggle({

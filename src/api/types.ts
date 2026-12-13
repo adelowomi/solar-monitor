@@ -7,6 +7,7 @@ export const ALERT_EVENT_TYPES = [
   "inverter_hot",
   "fault_detected",
   "long_outage",
+  "load_added",
 ] as const;
 
 export type AlertEventType = (typeof ALERT_EVENT_TYPES)[number];
@@ -48,6 +49,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
     inverter_hot: { sound: false, tone: "pulse" },
     fault_detected: { sound: false, tone: "alert" },
     long_outage: { sound: false, tone: "pulse" },
+    load_added: { sound: true, tone: "alert" },
   },
 };
 
