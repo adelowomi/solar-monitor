@@ -72,7 +72,8 @@ function toHouseReading(reading: CurrentReadingDto): HouseReading {
 /** Age the inverter reported, plus how long ago we fetched it. */
 function isOutdated(reading: CurrentReadingDto, fetchedAt: Date | null, now: Date): boolean {
   if (fetchedAt === null) return true;
-  const secondsSinceFetch = (now.getTime() - fetchedAt.getTime()) / MILLISECONDS_PER_SECOND;
+  // `now` ticks every few seconds, so a fetch can land "after" it; never let that shrink the age.
+  const secondsSinceFetch = Math.max(0, (now.getTime() - fetchedAt.getTime()) / MILLISECONDS_PER_SECOND);
   return reading.ageSeconds + secondsSinceFetch > STALE_AFTER_SECONDS;
 }
 

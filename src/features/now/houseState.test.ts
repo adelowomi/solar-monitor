@@ -68,6 +68,17 @@ describe("deriveHouseState", () => {
     expect(state.kind).toBe("stale");
   });
 
+  it("stale when the fetch landed after now and the reading is already old", () => {
+    const state = deriveHouseState(
+      inputsWith({
+        reading: readingWith({ ageSeconds: 185 }),
+        readingFetchedAt: new Date(NOW.getTime() + 10_000),
+      }),
+      NOW,
+    );
+    expect(state.kind).toBe("stale");
+  });
+
   it("stale beats everything", () => {
     const state = deriveHouseState(
       inputsWith({ reading: readingWith({ faultId: 7 }), isReadingFailing: true }),
@@ -119,6 +130,25 @@ describe("deriveHouseState", () => {
       NOW,
     );
     expect(state).toMatchObject({ kind: "battery_shed", reason: "low_battery" });
+  });
+
+  it("sheds at exactly the low battery threshold", () => {
+    const state = deriveHouseState(
+      inputsWith({
+        reading: readingWith({ batterySoc: 20, totalActivePowerKw: 0.3, batteryPowerKw: -0.3 }),
+      }),
+      NOW,
+    );
+    expect(state).toMatchObject({ kind: "battery_shed", reason: "low_battery" });
+  });
+
+  it("is ok when the load exactly equals the budget", () => {
+    const budgetKw = FORECAST.availableBatteryKwh / FORECAST.hoursTillSunrise;
+    const state = deriveHouseState(
+      inputsWith({ reading: readingWith({ totalActivePowerKw: budgetKw, batteryPowerKw: -budgetKw }) }),
+      NOW,
+    );
+    expect(state.kind).toBe("battery_ok");
   });
 
   it("no forecast stays amber with config runway", () => {
