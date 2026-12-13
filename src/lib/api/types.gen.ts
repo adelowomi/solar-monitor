@@ -972,13 +972,17 @@ export type PostApiV1PhoneAlarmsRecipientsErrors = {
      */
     401: ApiResponse;
     /**
-     * Conflict
+     * duplicate_recipient
      */
     409: ApiResponse;
     /**
-     * Unprocessable Content
+     * VALIDATION_ERROR, invalid_user_key, phone_alarms_not_configured (no app token) or invalid_app_token (Pushover rejected the token)
      */
     422: ApiResponse;
+    /**
+     * pushover_unreachable
+     */
+    502: ApiResponse;
 };
 
 export type PostApiV1PhoneAlarmsRecipientsError = PostApiV1PhoneAlarmsRecipientsErrors[keyof PostApiV1PhoneAlarmsRecipientsErrors];
@@ -1036,13 +1040,17 @@ export type PostApiV1PhoneAlarmsTestErrors = {
      */
     401: ApiResponse;
     /**
-     * Unprocessable Content
+     * phone_alarms_not_configured (no app token or no enabled phone)
      */
     422: ApiResponse;
     /**
      * Too Many Requests
      */
     429: ApiResponse;
+    /**
+     * pushover_send_failed
+     */
+    502: ApiResponse;
 };
 
 export type PostApiV1PhoneAlarmsTestError = PostApiV1PhoneAlarmsTestErrors[keyof PostApiV1PhoneAlarmsTestErrors];

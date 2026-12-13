@@ -587,7 +587,7 @@
                         }
                     },
                     "409": {
-                        "description": "Conflict",
+                        "description": "duplicate_recipient",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -597,7 +597,17 @@
                         }
                     },
                     "422": {
-                        "description": "Unprocessable Content",
+                        "description": "VALIDATION_ERROR, invalid_user_key, phone_alarms_not_configured (no app token) or invalid_app_token (Pushover rejected the token)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "502": {
+                        "description": "pushover_unreachable",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -686,7 +696,7 @@
                         }
                     },
                     "422": {
-                        "description": "Unprocessable Content",
+                        "description": "phone_alarms_not_configured (no app token or no enabled phone)",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -697,6 +707,16 @@
                     },
                     "429": {
                         "description": "Too Many Requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "502": {
+                        "description": "pushover_send_failed",
                         "content": {
                             "application/json": {
                                 "schema": {
