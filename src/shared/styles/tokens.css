@@ -52,3 +52,61 @@
   --font-body: "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
+
+/* View-wide page theme. The shell root sets data-theme (the device's chosen view) and,
+   on Signal, data-house-state, so every page reads one set of tokens. */
+[data-theme="signal"] {
+  --page-bg: var(--signal-green);
+  --page-ink: var(--signal-ink);
+  --page-muted: color-mix(in srgb, var(--page-ink) 70%, transparent);
+  --page-card: var(--signal-card);
+  --page-card-border: transparent;
+  --page-accent: var(--page-ink);
+  --page-accent-ink: var(--signal-mark);
+  --page-font-heading: var(--font-signal);
+  --page-font-label: var(--font-signal);
+  --page-label-transform: uppercase;
+  --page-label-spacing: 0.05em;
+  --page-input-bg: rgba(255, 255, 255, 0.7);
+  --page-input-border: transparent;
+  --page-chart-solar: var(--signal-ink-amber);
+  --page-chart-battery: var(--signal-ink);
+  --page-chart-grid: var(--signal-ink-grey);
+  --page-chart-line: var(--signal-hairline);
+}
+
+[data-theme="signal"][data-house-state="battery_ok"] {
+  --page-bg: var(--signal-amber);
+  --page-ink: var(--signal-ink-amber);
+}
+
+[data-theme="signal"][data-house-state="battery_shed"],
+[data-theme="signal"][data-house-state="fault"] {
+  --page-bg: var(--signal-red);
+  --page-ink: var(--signal-ink-red);
+}
+
+[data-theme="signal"][data-house-state="stale"] {
+  --page-bg: var(--signal-grey);
+  --page-ink: var(--signal-ink-grey);
+}
+
+[data-theme="control"] {
+  --page-bg: var(--control-bg);
+  --page-ink: var(--control-text);
+  --page-muted: var(--control-subtle);
+  --page-card: var(--control-panel);
+  --page-card-border: var(--control-border);
+  --page-accent: var(--control-green);
+  --page-accent-ink: var(--control-bg);
+  --page-font-heading: var(--font-body);
+  --page-font-label: var(--font-mono);
+  --page-label-transform: uppercase;
+  --page-label-spacing: 0.08em;
+  --page-input-bg: var(--control-bg);
+  --page-input-border: var(--control-border);
+  --page-chart-solar: var(--control-solar);
+  --page-chart-battery: var(--control-green);
+  --page-chart-grid: var(--control-grid);
+  --page-chart-line: var(--control-border);
+}

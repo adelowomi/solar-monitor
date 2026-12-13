@@ -4,6 +4,7 @@ import { AlarmBanner } from "../features/alerts/AlarmBanner";
 import { AlarmPill } from "../features/alerts/AlarmPill";
 import { ViewSwitch } from "../features/now/ViewSwitch";
 import { useAlarm } from "../features/alerts/useAlarm";
+import { useHouseData } from "../features/now/useHouseData";
 import { getApiEventsPushDevicesQueryKey } from "../lib/api/@tanstack/react-query.gen";
 import { useDeviceSettings } from "../shared/deviceSettings";
 import type { ApiConfig } from "../shared/env";
@@ -29,6 +30,7 @@ export function AppShell({ apiConfig }: AppShellProps) {
       updateSettings({ alarmArmIntent: true });
     },
   });
+  const house = useHouseData();
   const queryClient = useQueryClient();
   const isOnNow = useLocation().pathname === "/";
   const alarmSummary = useAlarmSummary({ controller: alarm, settings });
@@ -38,6 +40,7 @@ export function AppShell({ apiConfig }: AppShellProps) {
     await queryClient.invalidateQueries({ queryKey: getApiEventsPushDevicesQueryKey() });
   }
   const outletContext: NowRouteContext & SettingsRouteContext = {
+    house,
     recentEvents: alarm.recentEvents,
     alarmSummary,
     onTestAlarm: alarm.testAlarm,
@@ -48,7 +51,7 @@ export function AppShell({ apiConfig }: AppShellProps) {
   };
 
   return (
-    <div className={styles.shell}>
+    <div className={styles.shell} data-theme={settings.defaultView} data-house-state={house.state.kind}>
       <TopBar
         viewSwitch={
           isOnNow ? (

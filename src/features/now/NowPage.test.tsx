@@ -43,8 +43,6 @@ const HOUSE_DATA: HouseData = {
   weekGridUptimePercent: null,
 };
 
-vi.mock("./useHouseData", () => ({ useHouseData: () => HOUSE_DATA }));
-
 const ALARM_SUMMARY: AlarmSummary = {
   status: "armed",
   isStreamConnected: true,
@@ -53,7 +51,7 @@ const ALARM_SUMMARY: AlarmSummary = {
 };
 
 function renderPage() {
-  return render(<NowPage recentEvents={[]} alarmSummary={ALARM_SUMMARY} />);
+  return render(<NowPage house={HOUSE_DATA} recentEvents={[]} alarmSummary={ALARM_SUMMARY} />);
 }
 
 describe("NowPage", () => {
