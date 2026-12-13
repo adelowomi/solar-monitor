@@ -1,6 +1,9 @@
 import { ALERT_EVENT_TYPES, type AlarmPlaybackSettings, type AlertEvent } from "../../shared/alertEvent";
 
-type SoundSettings = Pick<AlarmPlaybackSettings, "alarmEvents">;
+// Partial: stored settings can lack an entry for an event type, which means "do not sound".
+interface SoundSettings {
+  alarmEvents: Partial<AlarmPlaybackSettings["alarmEvents"]>;
+}
 
 interface ClaimInput {
   event: AlertEvent;
@@ -29,7 +32,7 @@ export function parseAlertEvent(data: string): AlertEvent | null {
  * 07:00 must not blare about a 03:00 outage.
  */
 export function shouldSound(event: AlertEvent, settings: SoundSettings): boolean {
-  if (!settings.alarmEvents[event.type].sound) return false;
+  if (!settings.alarmEvents[event.type]?.sound) return false;
   if (!event.replay) return true;
   const age = Date.now() - new Date(event.occurredAt).getTime();
   return age <= REPLAY_FRESHNESS_MS;

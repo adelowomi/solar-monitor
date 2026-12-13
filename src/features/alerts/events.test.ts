@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { parseAlertEvent, shouldSound, shouldClaimEventId } from "./events";
-import type { AlarmPlaybackSettings, AlertEvent } from "../../shared/alertEvent";
+import type { AlertEvent } from "../../shared/alertEvent";
+import { DEFAULT_DEVICE_SETTINGS } from "../../shared/deviceSettings";
 
 const base = {
   id: "evt-1",
@@ -31,21 +32,6 @@ describe("parseAlertEvent", () => {
   });
 });
 
-// Mirrors the shipped defaults: only grid_lost and load_added sound.
-const SHIPPED_ALARM_SETTINGS: AlarmPlaybackSettings = {
-  alarmDurationSeconds: 20,
-  alarmVolume: 0.8,
-  alarmEvents: {
-    grid_lost: { sound: true, tone: "siren" },
-    grid_restored: { sound: false, tone: "chime" },
-    low_battery: { sound: false, tone: "pulse" },
-    inverter_hot: { sound: false, tone: "pulse" },
-    fault_detected: { sound: false, tone: "alert" },
-    long_outage: { sound: false, tone: "pulse" },
-    load_added: { sound: true, tone: "alert" },
-  },
-};
-
 const MINUTE_MS = 60_000;
 
 function eventWith(overrides: Record<string, unknown> = {}): AlertEvent {
@@ -60,30 +46,35 @@ function minutesAgo(minutes: number): string {
 
 describe("shouldSound", () => {
   it("sounds grid_lost by default", () => {
-    expect(shouldSound(eventWith(), SHIPPED_ALARM_SETTINGS)).toBe(true);
+    expect(shouldSound(eventWith(), DEFAULT_DEVICE_SETTINGS)).toBe(true);
   });
 
   it("does not sound grid_restored by default", () => {
-    expect(shouldSound(eventWith({ type: "grid_restored" }), SHIPPED_ALARM_SETTINGS)).toBe(false);
+    expect(shouldSound(eventWith({ type: "grid_restored" }), DEFAULT_DEVICE_SETTINGS)).toBe(false);
+  });
+
+  it("does not sound, and does not throw, when the stored entry for the type is missing", () => {
+    const malformed = { alarmEvents: {} };
+    expect(shouldSound(eventWith(), malformed)).toBe(false);
   });
 
   it("sounds a fresh replayed event", () => {
-    expect(shouldSound(eventWith({ replay: true }), SHIPPED_ALARM_SETTINGS)).toBe(true);
+    expect(shouldSound(eventWith({ replay: true }), DEFAULT_DEVICE_SETTINGS)).toBe(true);
   });
 
   it("does not sound a replayed event older than two minutes", () => {
     const stale = eventWith({ replay: true, occurredAt: minutesAgo(5) });
-    expect(shouldSound(stale, SHIPPED_ALARM_SETTINGS)).toBe(false);
+    expect(shouldSound(stale, DEFAULT_DEVICE_SETTINGS)).toBe(false);
   });
 
   it("still sounds a live event older than two minutes", () => {
     const stale = eventWith({ occurredAt: minutesAgo(5) });
-    expect(shouldSound(stale, SHIPPED_ALARM_SETTINGS)).toBe(true);
+    expect(shouldSound(stale, DEFAULT_DEVICE_SETTINGS)).toBe(true);
   });
 });
 
 describe("shouldClaimEventId", () => {
-  const settings = SHIPPED_ALARM_SETTINGS;
+  const settings = DEFAULT_DEVICE_SETTINGS;
 
   it("claims when armed and the event sounds", () => {
     expect(shouldClaimEventId({ event: eventWith(), settings, isArmed: true })).toBe(true);

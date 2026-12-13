@@ -24,6 +24,11 @@
   --shell-control: rgba(0, 0, 0, 0.08);
   --shell-control-active: rgba(255, 255, 255, 0.9);
 
+  /* Alarm pill: dark capsule with green text on the Signal view, warning ink on red */
+  --alarm-pill-bg: rgba(0, 0, 0, 0.82);
+  --alarm-pill-ink: var(--signal-green);
+  --alarm-pill-warning-ink: #1f0500;
+
   --font-signal: "Space Grotesk", system-ui, sans-serif;
   --font-body: "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;

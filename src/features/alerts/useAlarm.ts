@@ -1,18 +1,28 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { AlarmStatus, AlertEvent } from "../../shared/alertEvent";
+import type { AlarmStatus, AlertEvent, AutoArmOutcome, WakeLockStatus } from "../../shared/alertEvent";
 import type { DeviceSettings } from "../../shared/deviceSettings";
 import { createAlarm, type Alarm } from "./alarm";
 import { registerPush } from "./push";
 import { deviceId, useAlertStream } from "./useAlertStream";
+import { useAutoArm } from "./useAutoArm";
 import { useNotifications } from "./useNotifications";
+import { detectFinePointer, resolveWakeLockActive, useWakeLock } from "./useWakeLock";
 
 const RECENT_EVENT_LIMIT = 50;
+
+/** Replaceable collaborators, so tests can drive arming without real audio, push or permission prompts. */
+export interface AlarmSeams {
+  alarm: Alarm;
+  registerPush: (deviceId: string) => Promise<boolean>;
+  requestNotificationPermission: () => Promise<void>;
+}
 
 export interface UseAlarmOptions {
   apiBase: string;
   apiKey: string;
   settings: DeviceSettings;
   onArmIntent: () => void;
+  seams?: Partial<AlarmSeams>;
 }
 
 export interface AlarmController {
@@ -20,6 +30,8 @@ export interface AlarmController {
   status: AlarmStatus;
   isStreamConnected: boolean;
   isPushUnavailable: boolean;
+  lastAutoArmOutcome: AutoArmOutcome | null;
+  wakeLockStatus: WakeLockStatus;
   activeAlert: AlertEvent | null;
   recentEvents: AlertEvent[];
   arm: () => Promise<void>;
@@ -34,12 +46,19 @@ function deriveStatus(
   return state.hasArmIntent ? "needs_gesture" : "never_armed";
 }
 
-export function useAlarm({ apiBase, apiKey, settings, onArmIntent }: UseAlarmOptions): AlarmController {
-  const { requestPermission, notify } = useNotifications();
+export function useAlarm({ apiBase, apiKey, settings, onArmIntent, seams }: UseAlarmOptions): AlarmController {
+  const notifications = useNotifications();
+  const { notify } = notifications;
+  const requestPermission = seams?.requestNotificationPermission ?? notifications.requestPermission;
+  const registerDevicePush = seams?.registerPush ?? registerPush;
 
-  const alarm = useMemo(() => createAlarm(), []);
+  const alarm = useMemo(() => seams?.alarm ?? createAlarm(), [seams?.alarm]);
   const [isArmed, setIsArmed] = useState(() => alarm.isArmed());
   useEffect(() => alarm.onStateChange(setIsArmed), [alarm]);
+  const { lastLoadOutcome } = useAutoArm({ alarm, isArmIntended: settings.alarmArmIntent });
+  const { status: wakeLockStatus } = useWakeLock({
+    isActive: resolveWakeLockActive(settings.wakeLockPreference, detectFinePointer()),
+  });
   const [isPushUnavailable, setIsPushUnavailable] = useState(false);
   const [recentEvents, setRecentEvents] = useState<AlertEvent[]>([]);
 
@@ -94,9 +113,9 @@ export function useAlarm({ apiBase, apiKey, settings, onArmIntent }: UseAlarmOpt
     // This only extends reach to devices with no armed tab; if it fails,
     // arming still succeeds and we surface the degradation instead of
     // hiding it.
-    const didRegister = await registerPush(deviceId());
+    const didRegister = await registerDevicePush(deviceId());
     setIsPushUnavailable(!didRegister);
-  }, [alarm, requestPermission, onArmIntent]);
+  }, [alarm, requestPermission, onArmIntent, registerDevicePush]);
 
   const testAlarm = useCallback(() => {
     alarm.play("siren", settings.alarmDurationSeconds * 1000, settings.alarmVolume);
@@ -113,6 +132,8 @@ export function useAlarm({ apiBase, apiKey, settings, onArmIntent }: UseAlarmOpt
     status,
     isStreamConnected: isConnected,
     isPushUnavailable,
+    lastAutoArmOutcome: lastLoadOutcome,
+    wakeLockStatus,
     activeAlert,
     recentEvents,
     arm,

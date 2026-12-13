@@ -1,0 +1,96 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--alarm-pill-bg);
+  color: var(--alarm-pill-ink);
+  font: inherit;
+  font-weight: 600;
+}
+
+button.pill {
+  cursor: pointer;
+}
+
+.pill[data-status="armed"],
+.pill[data-status="armed_reconnecting"] {
+  background: var(--alarm-pill-bg);
+  color: var(--alarm-pill-ink);
+}
+
+.pill[data-status="armed_reconnecting"] {
+  color: var(--signal-amber);
+}
+
+.pill[data-status="never_armed"] {
+  background: var(--shell-control);
+  color: var(--shell-ink);
+}
+
+.pill[data-status="needs_gesture"] {
+  background: var(--signal-red);
+  color: var(--alarm-pill-warning-ink);
+}
+
+.pill:focus-visible,
+.test:focus-visible {
+  outline: 3px solid currentcolor;
+  outline-offset: 2px;
+}
+
+.pulse {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentcolor;
+  animation: pulse 1.6s infinite;
+}
+
+.pill[data-status="needs_gesture"] .pulse {
+  animation-duration: 0.8s;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
+  }
+}
+
+.test {
+  padding: 0.125rem 0.5rem;
+  border: 1px solid currentcolor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.warning {
+  margin: 0;
+  max-width: 22rem;
+  color: var(--signal-red);
+  font-size: 0.8125rem;
+  text-align: right;
+}
