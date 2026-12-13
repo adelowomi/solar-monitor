@@ -107,6 +107,9 @@
   --page-ink: var(--signal-ink-red);
   /* The default 70% ink mix is only 3.9:1 on red; this keeps small muted text at AA. */
   --page-muted: #4a1200;
+  /* #9b1c0a is only 3.8-4.3:1 on the red state's cards and cells; these keep status and danger text at AA. */
+  --page-bad: #4a1200;
+  --page-danger-ink: #4a1200;
 }
 
 [data-theme="signal"][data-house-state="stale"] {

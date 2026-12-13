@@ -383,6 +383,7 @@ describe("SettingsPage", () => {
     expect(enable).not.toHaveAttribute("aria-label");
     expect(enable).toHaveTextContent("Enable browser notifications");
   });
+
   describe("section navigation and layout", () => {
     const SECTIONS = [
       { name: "This device", id: "this-device" },

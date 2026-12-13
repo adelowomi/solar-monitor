@@ -49,4 +49,17 @@ describe("page tokens", () => {
     expect(muted, `${selector} sets a solid muted colour`).toBeDefined();
     expect(contrastRatio(muted ?? "", SIGNAL_RED)).toBeGreaterThanOrEqual(AA_NORMAL_TEXT);
   });
+
+  it("keeps danger and error text at AA on the red state's card and cell", () => {
+    // Card: 55% white over the red. Cell: 6% black over that card (rgba(0,0,0,.06)).
+    const card = "#ffb5a7";
+    const cell = "#f0aa9d";
+    const block = blockFor('[data-theme="signal"][data-house-state="fault"]');
+    for (const token of ["--page-danger-ink", "--page-bad"]) {
+      const ink = new RegExp(`${token}:\\s*(#[0-9a-f]{6});`, "i").exec(block)?.[1];
+      expect(ink, `red state sets a solid ${token}`).toBeDefined();
+      expect(contrastRatio(ink ?? "", card), `${token} on card`).toBeGreaterThanOrEqual(AA_NORMAL_TEXT);
+      expect(contrastRatio(ink ?? "", cell), `${token} on cell`).toBeGreaterThanOrEqual(AA_NORMAL_TEXT);
+    }
+  });
 });
