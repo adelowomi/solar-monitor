@@ -23,6 +23,18 @@
   --control-load: #c7a6ff;
   --control-ink: #ffffff;
   --control-muted: #6b7686;
+  --control-text: #d7dde6;
+  --control-subtle: #8893a3;
+  --control-cell: #0a0d12;
+  --control-wire-off: #2a313b;
+  --control-solar: #ffd166;
+  --control-grid: #5ab0ff;
+  --control-green-bg: #0f2a1a;
+  --control-amber-bg: #2e2008;
+  --control-red-bg: #3a1010;
+  --control-warn-border: #5a1d1d;
+  --control-warn-bg: #1a0b0b;
+  --control-warn-ink: #ffb4a8;
 
   /* Neutral shell, so each Now view can own its state colour */
   --shell-bg: #f3f4f1;

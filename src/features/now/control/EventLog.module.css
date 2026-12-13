@@ -1,0 +1,39 @@
+.panel {
+  border: 1px solid var(--control-border);
+  border-radius: 0.75rem;
+  background: var(--control-panel);
+  padding: 0.75rem 0.875rem;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.label {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 0.5rem;
+  font: 600 0.656rem var(--font-mono);
+  color: var(--control-muted);
+  letter-spacing: 0.08em;
+}
+
+.log,
+.empty {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 400 0.72rem var(--font-mono);
+  line-height: 1.8;
+  color: var(--control-subtle);
+}
+
+.line[data-hot="yes"] {
+  color: var(--control-amber);
+}
+
+@media (min-width: 1024px) {
+  .log,
+  .empty {
+    font-size: 0.75rem;
+    line-height: 2;
+  }
+}

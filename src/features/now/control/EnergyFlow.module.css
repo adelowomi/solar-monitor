@@ -1,0 +1,91 @@
+.flow {
+  --wire-solar: var(--control-solar);
+  --wire-grid: var(--control-grid);
+  --wire-battery: var(--control-green);
+  --wire-house: var(--control-load);
+  display: block;
+}
+
+.flow[data-mode="battery"] {
+  --wire-battery: var(--control-amber);
+}
+
+.flow[data-mode="shed"] {
+  --wire-battery: var(--control-amber);
+  --wire-house: var(--control-red);
+}
+
+.wire {
+  stroke-width: 2;
+}
+
+.node[data-node="solar"],
+.wire[data-node="solar"] {
+  --node-color: var(--wire-solar);
+}
+
+.node[data-node="grid"],
+.wire[data-node="grid"] {
+  --node-color: var(--wire-grid);
+}
+
+.node[data-node="battery"],
+.wire[data-node="battery"] {
+  --node-color: var(--wire-battery);
+}
+
+.node[data-node="house"],
+.wire[data-node="house"] {
+  --node-color: var(--wire-house);
+}
+
+.node[data-active="no"],
+.wire[data-active="no"] {
+  --node-color: var(--control-wire-off);
+}
+
+.wire {
+  stroke: var(--node-color);
+}
+
+.wire[data-active="yes"] {
+  stroke-dasharray: 5 6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wire[data-active="yes"] {
+    animation: flow-dash 0.9s linear infinite;
+  }
+}
+
+@keyframes flow-dash {
+  from {
+    stroke-dashoffset: 22;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.hub {
+  fill: var(--control-border);
+  stroke: var(--control-muted);
+}
+
+.ring {
+  fill: var(--control-cell);
+  stroke: var(--node-color);
+  stroke-width: 2;
+}
+
+.value {
+  fill: var(--node-color);
+  font: 12px var(--font-mono);
+}
+
+.caption {
+  fill: var(--control-muted);
+  font: 9.5px var(--font-mono);
+  letter-spacing: 1px;
+}

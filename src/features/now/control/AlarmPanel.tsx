@@ -1,0 +1,51 @@
+import type { AlarmStatus, AlarmSummary } from "../../../shared/alertEvent";
+import styles from "./AlarmPanel.module.css";
+
+interface StatusCopy {
+  label: string;
+  tone: "good" | "warning" | "bad";
+}
+
+const STATUS_COPY: Record<AlarmStatus, StatusCopy> = {
+  armed: { label: "ARMED", tone: "good" },
+  armed_reconnecting: { label: "RECONNECTING", tone: "warning" },
+  needs_gesture: { label: "CLICK ANYWHERE", tone: "warning" },
+  never_armed: { label: "NOT ARMED", tone: "bad" },
+};
+
+function describePush(pushDeviceCount: number | null): string | null {
+  if (pushDeviceCount === null) return null;
+  if (pushDeviceCount === 0) return "no phones get push";
+  return `${String(pushDeviceCount)} ${pushDeviceCount === 1 ? "phone gets" : "phones get"} push`;
+}
+
+interface AlarmPanelProps {
+  summary: AlarmSummary;
+}
+
+export function AlarmPanel({ summary }: AlarmPanelProps) {
+  const status = STATUS_COPY[summary.status];
+  const sounding = summary.soundingEvents.map((type) => type.replaceAll("_", " "));
+  const connection = [
+    summary.isStreamConnected ? "Stream connected" : "Stream disconnected",
+    describePush(summary.pushDeviceCount),
+  ]
+    .filter((part): part is string => part !== null)
+    .join(" · ");
+
+  return (
+    <section className={styles.panel} aria-labelledby="control-alarm-label">
+      <h2 id="control-alarm-label" className={styles.label}>
+        <span>ALARM</span>
+        <span className={styles.status} data-tone={status.tone}>
+          {status.label}
+        </span>
+      </h2>
+      <p className={styles.text}>
+        {sounding.length > 0 ? `Sounds on: ${sounding.join(", ")}.` : "No events are set to sound."}
+        <br />
+        {connection}
+      </p>
+    </section>
+  );
+}
