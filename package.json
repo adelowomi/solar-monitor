@@ -11,10 +11,12 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "format": "prettier --write 'src/**/*.{ts,tsx}'",
-    "gen-api": "openapi-typescript openapi/sunhouse-v1.json -o src/api/generated/schema.ts",
+    "gen-api": "openapi-ts",
+    "gen-api:legacy": "openapi-typescript openapi/sunhouse-v1.json -o src/api/generated/schema.ts",
     "api:snapshot": "curl -sf ${SUNHOUSE_OPENAPI_URL:-https://sunhouseapi-a3fcbzcpebgmbxgv.canadacentral-01.azurewebsites.net/swagger/v1/swagger.json} | python3 -m json.tool > openapi/sunhouse-v1.json"
   },
   "dependencies": {
+    "@tanstack/react-query": "5.108.7",
     "crypto-js": "^4.2.0",
     "lucide-react": "^1.14.0",
     "openapi-fetch": "^0.17.0",
@@ -26,6 +28,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@hey-api/openapi-ts": "0.99.0",
     "@tanstack/eslint-plugin-query": "5.108.7",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.9.1",
@@ -39,6 +42,7 @@
     "autoprefixer": "^10.5.0",
     "eslint": "^10.3.0",
     "eslint-config-prettier": "^10.1.8",
+    "eslint-import-resolver-node": "0.3.9",
     "eslint-plugin-boundaries": "7.4.5",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
