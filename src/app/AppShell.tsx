@@ -1,8 +1,10 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { Outlet, useLocation } from "react-router";
 import { AlarmBanner } from "../features/alerts/AlarmBanner";
 import { AlarmPill } from "../features/alerts/AlarmPill";
 import { ViewSwitch } from "../features/now/ViewSwitch";
 import { useAlarm } from "../features/alerts/useAlarm";
+import { getApiEventsPushDevicesQueryKey } from "../lib/api/@tanstack/react-query.gen";
 import { useDeviceSettings } from "../shared/deviceSettings";
 import type { ApiConfig } from "../shared/env";
 import styles from "./AppShell.module.css";
@@ -26,8 +28,14 @@ export function AppShell({ apiConfig }: AppShellProps) {
       updateSettings({ alarmArmIntent: true });
     },
   });
+  const queryClient = useQueryClient();
   const isOnNow = useLocation().pathname === "/";
   const alarmSummary = useAlarmSummary({ controller: alarm, settings });
+  // Arming registers this device for push, so the Control room's device count is now stale.
+  async function handleArm() {
+    await alarm.arm();
+    await queryClient.invalidateQueries({ queryKey: getApiEventsPushDevicesQueryKey() });
+  }
   const outletContext: NowRouteContext = { recentEvents: alarm.recentEvents, alarmSummary };
 
   return (
@@ -47,7 +55,7 @@ export function AppShell({ apiConfig }: AppShellProps) {
           <AlarmPill
             status={alarm.status}
             isPushUnavailable={alarm.isPushUnavailable}
-            onArm={() => void alarm.arm()}
+            onArm={() => void handleArm()}
             onTest={alarm.testAlarm}
           />
         }

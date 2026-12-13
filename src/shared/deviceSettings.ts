@@ -88,11 +88,17 @@ let cachedSettings: DeviceSettings = DEFAULT_DEVICE_SETTINGS;
 // Held only when storage refuses writes, so the change still applies for this session.
 let unsavedSettings: DeviceSettings | null = null;
 
+// getSnapshot runs on every render, so a broken storage warns once, not each time.
+let hasWarnedAboutReading = false;
+
 function readRaw(): string | null {
   try {
     return localStorage.getItem(STORAGE_KEY);
   } catch (error) {
-    console.warn("Could not read stored device settings", error);
+    if (!hasWarnedAboutReading) {
+      hasWarnedAboutReading = true;
+      console.warn("Could not read stored device settings", error);
+    }
     return null;
   }
 }
@@ -121,8 +127,14 @@ function getSnapshot(): DeviceSettings {
 
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
+  // Another tab saving settings (alarm tones, say) must reach this tab's alarm.
+  const handleStorage = (event: StorageEvent) => {
+    if (event.key === STORAGE_KEY || event.key === null) listener();
+  };
+  window.addEventListener("storage", handleStorage);
   return () => {
     listeners.delete(listener);
+    window.removeEventListener("storage", handleStorage);
   };
 }
 

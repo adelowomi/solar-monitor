@@ -16,22 +16,22 @@ export function NowPage({ recentEvents, alarmSummary }: NowPageProps) {
 
   return (
     <div data-view={view}>
-        {view === "signal" ? (
-          <SignalView
-            state={house.state}
-            samples={house.samples}
-            loadSteps={house.loadSteps}
-            todaySolar={house.todaySolar}
-            weekGridUptimePercent={house.weekGridUptimePercent}
-          />
-        ) : (
-          <ControlRoomView
-            state={house.state}
-            samples={house.samples}
-            recentEvents={recentEvents}
-            alarmSummary={alarmSummary}
-          />
-        )}
+      {view === "signal" ? (
+        <SignalView
+          state={house.state}
+          samples={house.samples}
+          loadSteps={house.loadSteps}
+          todaySolar={house.todaySolar}
+          weekGridUptimePercent={house.weekGridUptimePercent}
+        />
+      ) : (
+        <ControlRoomView
+          state={house.state}
+          samples={house.samples}
+          recentEvents={recentEvents}
+          alarmSummary={alarmSummary}
+        />
+      )}
     </div>
   );
 }

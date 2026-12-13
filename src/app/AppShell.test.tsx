@@ -1,10 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AlarmController } from "../features/alerts/useAlarm";
 import type { HouseData } from "../features/now/useHouseData";
-import { getApiEventsPushDevicesOptions } from "../lib/api/@tanstack/react-query.gen";
+import { getApiEventsPushDevicesOptions, getApiEventsPushDevicesQueryKey } from "../lib/api/@tanstack/react-query.gen";
 import type { AlertEvent } from "../shared/alertEvent";
 import { App } from "./App";
 import { createRoutes } from "./routes";
@@ -70,11 +70,14 @@ function renderAt(path: string) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
   queryClient.setQueryData(getApiEventsPushDevicesOptions().queryKey, []);
   const router = createMemoryRouter(createRoutes(API_CONFIG), { initialEntries: [path] });
-  return render(
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>,
-  );
+  return {
+    queryClient,
+    ...render(
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    ),
+  };
 }
 
 describe("AppShell", () => {
@@ -161,6 +164,16 @@ describe("AppShell", () => {
     renderAt("/settings");
     fireEvent.click(screen.getByRole("button", { name: /enable alarm/i }));
     expect(arm).toHaveBeenCalledTimes(1);
+  });
+
+  it("refreshes the push device count after arming", async () => {
+    const { queryClient } = renderAt("/settings");
+    const invalidate = vi.spyOn(queryClient, "invalidateQueries");
+    fireEvent.click(screen.getByRole("button", { name: /enable alarm/i }));
+
+    await waitFor(() => {
+      expect(invalidate).toHaveBeenCalledWith({ queryKey: getApiEventsPushDevicesQueryKey() });
+    });
   });
 
   it("shows the banner for an active alert", () => {
