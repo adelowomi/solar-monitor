@@ -2,6 +2,7 @@ import { GroupPanel } from "./GroupPanel";
 import { ErrorNotice, LoadingNotice } from "./Notice";
 import { NumberField } from "./NumberField";
 import { SaveBar } from "./SaveBar";
+import { useInvalidFields } from "./useInvalidFields";
 import { TimeField } from "./TimeField";
 import { useConfigurationForm, type ConfigurationField } from "./useConfigurationForm";
 
@@ -19,6 +20,7 @@ const HOME_SYSTEM_FIELDS: ConfigurationField[] = [
 
 export function HomeSystemSection() {
   const { draft, loadError, setDraft, save, isSaving, saveError } = useConfigurationForm();
+  const { hasInvalidFields, validityHandler } = useInvalidFields();
 
   return (
     <GroupPanel title="Home system">
@@ -30,6 +32,7 @@ export function HomeSystemSection() {
             label="Battery nominal capacity"
             unit="kWh"
             value={draft.batteryNominalKwh}
+            onValidityChange={validityHandler("batteryNominalKwh")}
             onChange={(batteryNominalKwh) => {
               setDraft({ batteryNominalKwh });
             }}
@@ -39,6 +42,7 @@ export function HomeSystemSection() {
             hint="Battery % at which the inverter shuts off; forecasts stop here"
             unit="%"
             value={draft.batteryCutoffSocPercent}
+            onValidityChange={validityHandler("batteryCutoffSocPercent")}
             onChange={(batteryCutoffSocPercent) => {
               setDraft({ batteryCutoffSocPercent });
             }}
@@ -62,6 +66,7 @@ export function HomeSystemSection() {
             hint="Sum of all PV panel ratings"
             unit="kWp"
             value={draft.installedCapacityKwp}
+            onValidityChange={validityHandler("installedCapacityKwp")}
             onChange={(installedCapacityKwp) => {
               setDraft({ installedCapacityKwp });
             }}
@@ -71,6 +76,7 @@ export function HomeSystemSection() {
             hint="Daily peak-sun-hours for your latitude"
             unit="h"
             value={draft.assumedSunHoursPerDay}
+            onValidityChange={validityHandler("assumedSunHoursPerDay")}
             onChange={(assumedSunHoursPerDay) => {
               setDraft({ assumedSunHoursPerDay });
             }}
@@ -80,6 +86,7 @@ export function HomeSystemSection() {
             hint="NGN per kWh, what you would pay the grid"
             unit="₦/kWh"
             value={draft.gridTariffNgnPerKwh}
+            onValidityChange={validityHandler("gridTariffNgnPerKwh")}
             onChange={(gridTariffNgnPerKwh) => {
               setDraft({ gridTariffNgnPerKwh });
             }}
@@ -89,6 +96,7 @@ export function HomeSystemSection() {
             hint="NGN per kWh, the generator alternative"
             unit="₦/kWh"
             value={draft.dieselTariffNgnPerKwh}
+            onValidityChange={validityHandler("dieselTariffNgnPerKwh")}
             onChange={(dieselTariffNgnPerKwh) => {
               setDraft({ dieselTariffNgnPerKwh });
             }}
@@ -98,12 +106,14 @@ export function HomeSystemSection() {
             hint="Flag a day if the PV1/PV2 ratio deviates by more"
             unit="%"
             value={draft.pvStringDriftPercentThreshold}
+            onValidityChange={validityHandler("pvStringDriftPercentThreshold")}
             onChange={(pvStringDriftPercentThreshold) => {
               setDraft({ pvStringDriftPercentThreshold });
             }}
           />
           <SaveBar
             isSaving={isSaving}
+            isDisabled={hasInvalidFields}
             error={saveError}
             onSave={() => void save(HOME_SYSTEM_FIELDS)}
           />

@@ -2,6 +2,7 @@ import { GroupPanel } from "./GroupPanel";
 import { ErrorNotice, LoadingNotice } from "./Notice";
 import { NumberField } from "./NumberField";
 import { SaveBar } from "./SaveBar";
+import { useInvalidFields } from "./useInvalidFields";
 import { ToggleField } from "./ToggleField";
 import { useConfigurationForm, type ConfigurationField } from "./useConfigurationForm";
 
@@ -16,6 +17,7 @@ const ALERT_FIELDS: ConfigurationField[] = [
 
 export function AlertsSection() {
   const { draft, loadError, setDraft, save, isSaving, saveError } = useConfigurationForm();
+  const { hasInvalidFields, validityHandler } = useInvalidFields();
 
   return (
     <GroupPanel title="Thresholds" headingTag="h3">
@@ -35,6 +37,7 @@ export function AlertsSection() {
             label="Load-added threshold"
             unit="kW"
             value={draft.loadAddedThresholdKw}
+            onValidityChange={validityHandler("loadAddedThresholdKw")}
             onChange={(loadAddedThresholdKw) => {
               setDraft({ loadAddedThresholdKw });
             }}
@@ -44,6 +47,7 @@ export function AlertsSection() {
             hint="Alert once per outage when the battery crosses below"
             unit="%"
             value={draft.lowBatterySocThreshold}
+            onValidityChange={validityHandler("lowBatterySocThreshold")}
             onChange={(lowBatterySocThreshold) => {
               setDraft({ lowBatterySocThreshold });
             }}
@@ -59,6 +63,7 @@ export function AlertsSection() {
             label="High-temperature threshold"
             unit="°C"
             value={draft.highTempThreshold}
+            onValidityChange={validityHandler("highTempThreshold")}
             onChange={(highTempThreshold) => {
               setDraft({ highTempThreshold });
             }}
@@ -68,11 +73,17 @@ export function AlertsSection() {
             hint="Alert once per outage that lasts longer than this"
             unit="min"
             value={draft.longOutageMinutesThreshold}
+            onValidityChange={validityHandler("longOutageMinutesThreshold")}
             onChange={(longOutageMinutesThreshold) => {
               setDraft({ longOutageMinutesThreshold });
             }}
           />
-          <SaveBar isSaving={isSaving} error={saveError} onSave={() => void save(ALERT_FIELDS)} />
+          <SaveBar
+            isSaving={isSaving}
+            isDisabled={hasInvalidFields}
+            error={saveError}
+            onSave={() => void save(ALERT_FIELDS)}
+          />
         </>
       ) : null}
     </GroupPanel>

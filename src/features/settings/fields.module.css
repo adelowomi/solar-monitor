@@ -97,3 +97,13 @@
   outline: 2px solid var(--control-green);
   outline-offset: 2px;
 }
+
+.fieldError {
+  flex: 1 1 100%;
+  font-size: 0.72rem;
+  color: var(--control-red);
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--control-red);
+}

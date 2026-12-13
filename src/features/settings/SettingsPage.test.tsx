@@ -326,4 +326,29 @@ describe("SettingsPage", () => {
     renderSettings();
     expect(screen.getByLabelText(/^Volume/)).toHaveAttribute("min", "0.1");
   });
+
+  it("a cleared number field shows an error and blocks that group's Save, not 0", async () => {
+    const recorded = installServer();
+    renderSettings();
+    const homeSystem = groupNamed("Home system");
+    const cutoff = await within(homeSystem).findByLabelText<HTMLInputElement>("Inverter cutoff");
+    fireEvent.change(cutoff, { target: { value: "" } });
+
+    expect(cutoff.value).toBe("");
+    expect(cutoff).toHaveAttribute("aria-invalid", "true");
+    expect(within(homeSystem).getByText("Enter a number")).toBeInTheDocument();
+    const save = within(homeSystem).getByRole("button", { name: "Save" });
+    expect(save).toBeDisabled();
+    fireEvent.click(save);
+    expect(recorded.some((request) => request.method === "PATCH")).toBe(false);
+    // Only the group with the bad field is blocked.
+    expect(within(groupNamed("Thresholds")).getByRole("button", { name: "Save" })).toBeEnabled();
+
+    fireEvent.change(cutoff, { target: { value: String(CUTOFF_PERCENT) } });
+    expect(within(homeSystem).queryByText("Enter a number")).toBeNull();
+    const body = await patchBodyAfter(recorded, () => {
+      fireEvent.click(within(homeSystem).getByRole("button", { name: "Save" }));
+    });
+    expect(body.batteryCutoffSocPercent).toBe(CUTOFF_PERCENT);
+  });
 });
