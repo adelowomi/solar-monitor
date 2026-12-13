@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sunhouse desktop v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root { --ink: var(--foreground, #e8eaed); --muted: var(--muted-foreground, #8a919c); --line: var(--border, #22262d); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { color: var(--ink); font-family: Inter, system-ui, sans-serif; padding: 4px 0 24px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+  .controls span { font-size: 12px; color: var(--muted); margin-right: 2px; }
+  .seg { display: inline-flex; background: var(--secondary, #15181d); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+  .seg button { border: 0; background: transparent; color: var(--muted); font: 500 12.5px Inter, sans-serif; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--foreground, #e8eaed); color: var(--background, #0b0d10); }
+  .stage { width: 100%; position: relative; }
+  .window { width: 1280px; height: 800px; transform-origin: top left; position: absolute; top: 0; left: 0; border-radius: 14px; overflow: hidden; border: 1px solid #2a2e35; box-shadow: 0 30px 70px rgba(0,0,0,.45); background: #111; }
+  .chrome { height: 34px; background: #1b1e23; display: flex; align-items: center; gap: 8px; padding: 0 14px; }
+  .chrome i { width: 11px; height: 11px; border-radius: 50%; display: block; }
+  .chrome .url { margin-left: 16px; background: #0f1114; color: #8a919c; font-size: 12px; padding: 5px 14px; border-radius: 8px; width: 360px; }
+  .app { position: absolute; top: 34px; left: 0; right: 0; bottom: 0; overflow-y: auto; }
+  .notes { margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .notes div { border: 1px solid var(--line); border-radius: var(--radius, 12px); padding: 12px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+  .notes b { color: var(--ink); }
+
+  /* ---------- shared app shell ---------- */
+  .shell { min-height: 100%; display: flex; flex-direction: column; }
+  .bar { height: 60px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 32px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+  .brand b { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-size: 13px; }
+  .views { display: inline-flex; border-radius: 999px; padding: 3px; }
+  .views button { border: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 500; padding: 6px 14px; border-radius: 999px; color: inherit; opacity: .7; }
+  .views button.on { opacity: 1; }
+  .right { display: flex; align-items: center; gap: 18px; font-size: 13.5px; }
+  .right a { color: inherit; text-decoration: none; opacity: .7; }
+  .right a.on { opacity: 1; font-weight: 600; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; font-weight: 600; font-size: 13px; }
+  .pill i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; display: block; }
+  .main { flex: 1; padding: 10px 32px 32px; }
+
+  /* ---------- Signal theme ---------- */
+  .signal { font-family: "Space Grotesk", sans-serif; color: #0b1a10; background: #c8f2a0; }
+  .signal.out { background: #ffb000; color: #1f1300; }
+  .signal.shed { background: #ff5a3c; color: #1f0500; }
+  .signal .brand b { background: currentColor; }
+  .signal .brand b::after { content: "☀"; color: #fff; }
+  .signal .views { background: rgba(0,0,0,.1); }
+  .signal .views button.on { background: rgba(255,255,255,.8); }
+  .signal .pill { background: rgba(0,0,0,.82); color: #fff; }
+  .signal .card { background: rgba(255,255,255,.5); border-radius: 22px; padding: 18px 20px; }
+  .signal .label { font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+  .signal .sub { font-size: 14px; opacity: .75; }
+  .signal .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .signal .tabs button { border: 0; font: inherit; font-size: 14px; font-weight: 500; padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,.35); color: inherit; }
+  .signal .tabs button.on { background: rgba(0,0,0,.85); color: #fff; }
+  .signal .field { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-top: 1.5px solid rgba(0,0,0,.08); font-size: 15px; }
+  .signal .field:first-of-type { border-top: 0; }
+  .signal .input { background: rgba(255,255,255,.7); border-radius: 10px; padding: 6px 10px; font-size: 14px; min-width: 110px; text-align: right; font-weight: 600; }
+  .signal .save { margin-top: 12px; display: inline-block; background: rgba(0,0,0,.85); color: #fff; padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px; }
+  .signal .toggle { width: 38px; height: 22px; border-radius: 11px; background: rgba(0,0,0,.8); position: relative; }
+  .signal .toggle::after { content: ""; position: absolute; right: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+  .signal .toggle.off { background: rgba(0,0,0,.2); }
+  .signal .toggle.off::after { right: auto; left: 3px; }
+
+  /* Signal · Now */
+  .now-s { display: grid; grid-template-columns: 1.1fr 1fr; gap: 28px; height: 100%; }
+  .now-s .state { font-weight: 700; font-size: 16px; letter-spacing: .03em; text-transform: uppercase; }
+  .now-s .huge { font-weight: 700; font-size: 250px; line-height: .84; letter-spacing: -0.065em; margin: 24px 0 12px -8px; }
+  .now-s .huge small { font-size: 64px; letter-spacing: -0.02em; margin-left: 10px; }
+  .now-s .sentence { font-size: 30px; font-weight: 500; line-height: 1.2; max-width: 620px; }
+  .now-s .action { margin-top: 24px; background: #1f0500; color: #fff; border-radius: 24px; padding: 22px 26px; font-size: 30px; font-weight: 700; line-height: 1.1; max-width: 640px; }
+  .now-s .action small { display: block; font-size: 16px; font-weight: 400; opacity: .8; margin-top: 8px; }
+  .now-s .today { margin-top: 26px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 640px; }
+  .now-s .today .card b { display: block; font-size: 30px; margin-top: 4px; letter-spacing: -0.02em; }
+  .now-s .col { display: flex; flex-direction: column; gap: 14px; }
+  .meter { height: 18px; border-radius: 9px; background: rgba(0,0,0,.12); position: relative; margin: 14px 0 8px; }
+  .meter span { position: absolute; inset: 0 auto 0 0; border-radius: 9px; background: currentColor; }
+  .meter em { position: absolute; top: -7px; bottom: -7px; width: 4px; background: #fff; border-radius: 2px; box-shadow: 0 0 0 1.5px rgba(0,0,0,.35); }
+  .row { display: flex; justify-content: space-between; align-items: baseline; padding: 9px 0; border-top: 1.5px solid rgba(0,0,0,.08); font-size: 16px; }
+  .row:first-of-type { border-top: 0; }
+  .row b { font-size: 22px; }
+
+  /* ---------- Control room theme ---------- */
+  .control { background: #07090c; color: #d7dde6; font-family: Inter, sans-serif; }
+  .control .bar { border-bottom: 1px solid #1d232c; }
+  .control.shed .bar { box-shadow: inset 0 -2px 0 #ff6b57; }
+  .control .brand b { background: #1d232c; color: #3ddc84; }
+  .control .brand b::after { content: "☀"; }
+  .control .views { background: #0d1117; border: 1px solid #1d232c; }
+  .control .views button.on { background: #1d232c; }
+  .control .pill { background: #0f2a1a; color: #3ddc84; border: 1px solid #1d4a2e; font-family: "JetBrains Mono", monospace; font-size: 11.5px; }
+  .control .main { padding: 16px 20px 20px; display: flex; flex-direction: column; }
+  .control .main > .now-c { flex: 1; grid-template-rows: auto 1fr; }
+  .now-c > div { min-height: 0; }
+  .control .card { border: 1px solid #1d232c; border-radius: 12px; background: #0d1117; padding: 14px 16px; }
+  .control .label { font: 600 10.5px "JetBrains Mono", monospace; color: #6b7686; letter-spacing: .08em; text-transform: uppercase; }
+  .control .sub { font-size: 12.5px; color: #8893a3; }
+  .control .tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+  .control .tabs button { border: 1px solid #1d232c; font: 600 11px "JetBrains Mono", monospace; letter-spacing: .06em; text-transform: uppercase; padding: 8px 12px; border-radius: 8px; background: #0d1117; color: #8893a3; }
+  .control .tabs button.on { background: #1d232c; color: #d7dde6; }
+  .control .field { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-top: 1px solid #1d232c; font-size: 13.5px; }
+  .control .field:first-of-type { border-top: 0; }
+  .control .input { background: #07090c; border: 1px solid #1d232c; border-radius: 8px; padding: 6px 10px; font: 600 13px "JetBrains Mono", monospace; min-width: 110px; text-align: right; }
+  .control .save { margin-top: 12px; display: inline-block; border: 1px solid #1d4a2e; background: #0f2a1a; color: #3ddc84; padding: 7px 14px; border-radius: 8px; font: 600 11px "JetBrains Mono", monospace; letter-spacing: .06em; }
+  .control .toggle { width: 36px; height: 20px; border-radius: 10px; background: #3ddc84; position: relative; }
+  .control .toggle::after { content: ""; position: absolute; right: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: #07090c; }
+  .control .toggle.off { background: #2a313b; }
+  .control .toggle.off::after { right: auto; left: 3px; }
+  .now-c { display: grid; grid-template-columns: 380px 1fr 300px; gap: 12px; align-items: stretch; }
+  .now-c .status { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; font-size: 15px; }
+  .tag { font: 600 11px "JetBrains Mono", monospace; padding: 5px 9px; border-radius: 6px; }
+  .cells { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .cell b { display: block; font: 600 28px "JetBrains Mono", monospace; margin-top: 4px; }
+  .cell b small { font-size: 12px; color: #6b7686; margin-left: 3px; }
+  .warn { border: 1px solid #5a1d1d; background: #1a0b0b; color: #ffb4a8; border-radius: 12px; padding: 12px 14px; font-size: 14px; display: flex; gap: 16px; align-items: center; }
+  .warn b { color: #ff6b57; font: 600 22px "JetBrains Mono", monospace; white-space: nowrap; }
+  .log { font: 400 12px "JetBrains Mono", monospace; color: #8893a3; line-height: 2; }
+  .flow-legend { display: flex; gap: 14px; margin-top: 6px; font: 600 10px "JetBrains Mono", monospace; color: #6b7686; letter-spacing: .06em; }
+
+  /* history / settings layouts (both themes) */
+  .page h1 { font-size: 34px; letter-spacing: -0.02em; margin-bottom: 4px; }
+  .control .page h1 { font-size: 22px; letter-spacing: 0; }
+  .page .head { display: flex; justify-content: space-between; align-items: end; margin-bottom: 16px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0; }
+  .stat b { display: block; font-size: 34px; letter-spacing: -0.02em; margin-top: 6px; }
+  .control .stat b { font: 600 26px "JetBrains Mono", monospace; }
+  .split { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+  .bars { display: flex; align-items: end; gap: 6px; height: 190px; margin-top: 14px; }
+  .bars div { flex: 1; display: flex; flex-direction: column-reverse; border-radius: 4px; overflow: hidden; }
+  .settings { display: grid; grid-template-columns: 220px 1fr; gap: 24px; }
+  .settings nav { display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; align-self: start; }
+  .settings nav a { padding: 9px 12px; border-radius: 10px; font-size: 14px; color: inherit; text-decoration: none; opacity: .7; }
+  .settings nav a.on { opacity: 1; font-weight: 600; }
+  .signal .settings nav a.on { background: rgba(255,255,255,.5); }
+  .control .settings nav a.on { background: #0d1117; border: 1px solid #1d232c; }
+  .settings .groups { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-content: start; }
+</style>
+</head>
+<body>
+  <div class="controls">
+    <span>View</span><div class="seg" data-key="theme"><button data-value="signal" aria-pressed="true">Signal</button><button data-value="control" aria-pressed="false">Control room</button></div>
+    <span>Page</span><div class="seg" data-key="page"><button data-value="now" aria-pressed="true">Now</button><button data-value="history" aria-pressed="false">History</button><button data-value="settings" aria-pressed="false">Settings</button></div>
+    <span>House</span><div class="seg" data-key="house"><button data-value="normal" aria-pressed="true">Grid on</button><button data-value="shed" aria-pressed="false">Outage, shed</button></div>
+  </div>
+  <div class="stage" id="stage"><div class="window" id="window">
+    <div class="chrome"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="url" id="url">solar.adelowomi.com</span></div>
+    <div class="app" id="app"></div>
+  </div></div>
+  <div class="notes">
+    <div><b>Fills the screen.</b> The state colour (or the dark panel) runs to the bottom of the window. The top bar sits on it instead of being a grey strip.</div>
+    <div><b>More on the left.</b> Bigger number, plus a "today" row (solar, used, grid hours) so a laptop has something to read below the instruction.</div>
+    <div><b>Every page follows the view.</b> History and Settings are coloured on Signal and dark on Control room. On Signal they also carry the house's state colour, so an outage is visible from any page.</div>
+    <div><b>Flow arrows.</b> Lines go from source to destination with arrowheads and moving dashes: sun → house, sun → battery, grid → house, grid → battery, battery → house. Only live paths light up.</div>
+  </div>
+<script>
+  const state = { theme: "signal", page: "now", house: "normal" };
+  const loadHour = [0.32,0.34,0.31,0.36,0.35,0.38,0.74,0.72,0.75,0.71,0.4,0.42,0.41,0.4,0.43,0.41,0.44,0.42,1.58,1.62,1.6,1.63,1.59,1.61];
+
+  function chart(width, height, values, color, fill, budget) {
+    const max = 2, step = width / (values.length - 1);
+    const y = (value) => height - (value / max) * (height - 8) - 3;
+    let path = `M0 ${y(values[0])}`;
+    values.forEach((value, index) => { if (index) path += ` H${index * step} V${y(value)}`; });
+    const line = budget == null ? "" : `<line x1="0" x2="${width}" y1="${y(budget)}" y2="${y(budget)}" stroke="#fff" stroke-dasharray="6 6" stroke-width="2"/>`;
+    return `<svg width="100%" height="${height}" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none"><path d="${path} V${height} H0 Z" fill="${fill}"/><path d="${path}" fill="none" stroke="${color}" stroke-width="2.5"/>${line}</svg>`;
+  }
+
+  function bar(isSignal) {
+    const on = (page) => state.page === page ? "on" : "";
+    const viewSwitch = state.page === "now"
+      ? `<div class="views"><button class="${state.theme === "signal" ? "on" : ""}">Signal</button><button class="${state.theme === "control" ? "on" : ""}">Control room</button></div>` : "<div></div>";
+    return `<div class="bar"><div class="brand"><b></b>Sunhouse</div>${viewSwitch}
+      <div class="right"><a class="${on("now")}">Now</a><a class="${on("history")}">History</a><a class="${on("settings")}">Settings</a>
+      <span class="pill"><i></i>${isSignal ? "Alarm armed on this computer" : "ARMED · THIS COMPUTER"}</span></div></div>`;
+  }
+
+  function signalNow(isShed) {
+    if (!isShed) return `<div class="now-s"><div>
+        <div class="state">Grid on · 21:10</div>
+        <div class="huge">86<small>%</small></div>
+        <div class="sentence">Battery charging, full by about 12:40. Use what you like.</div>
+        <div class="today"><div class="card"><div class="label">Sun today</div><b>12.3 kWh</b></div><div class="card"><div class="label">Used today</div><b>20.2 kWh</b></div><div class="card"><div class="label">Grid today</div><b>9.4 h</b></div></div>
+      </div><div class="col">
+        <div class="card"><div class="label">Right now</div><div class="row"><span>Sun</span><b>2.4 kW</b></div><div class="row"><span>House</span><b>0.9 kW</b></div><div class="row"><span>Grid</span><b>228 V</b></div></div>
+        <div class="card"><div class="label">House load · last hour</div>${chart(520, 150, loadHour, "#0b1a10", "rgba(11,26,16,.12)", null)}</div>
+        <div class="card"><div class="label">Grid this week</div><div class="sub" style="margin-top:6px">On 71% of the time · 4 cuts, longest 2 h 14 m</div></div>
+      </div></div>`;
+    return `<div class="now-s"><div>
+        <div class="state">On battery · shed load · grid out 1 h 12 m</div>
+        <div class="huge">6.4<small>h left</small></div>
+        <div class="sentence">Runs out about 03:35. Sunrise is 06:30.</div>
+        <div class="action">Switch something off<small>About 0.50 kW. Something big came on at 21:04.</small></div>
+        <div class="today"><div class="card"><div class="label">Battery</div><b>42%</b></div><div class="card"><div class="label">Usable</div><b>10.2 kWh</b></div><div class="card"><div class="label">Used today</div><b>20.2 kWh</b></div></div>
+      </div><div class="col">
+        <div class="card"><div class="label">House load · 1.60 kW now</div><div class="meter"><span style="width:80%"></span><em style="left:55%"></em></div><div class="sub">White line: stay under 1.10 kW to reach sunrise</div></div>
+        <div class="card"><div class="label">Last hour · dashed is the sunrise limit</div>${chart(520, 160, loadHour, "#1f0500", "rgba(31,5,0,.14)", 1.1)}</div>
+        <div class="card"><div class="label">Switched on</div><div class="row"><span>21:04</span><b>+1.20 kW</b></div><div class="row"><span>20:41</span><b>+0.40 kW</b></div></div>
+      </div></div>`;
+  }
+
+  // Directional energy flow: each live path runs source → destination with an arrowhead and moving dashes.
+  function flow(isShed) {
+    const nodes = { solar: [190, 62], grid: [52, 180], house: [328, 180], battery: [190, 300] };
+    const colours = { solar: "#ffd166", grid: "#5ab0ff", battery: isShed ? "#ffb84d" : "#3ddc84", house: isShed ? "#ff6b57" : "#c7a6ff" };
+    const values = isShed ? { solar: "0", grid: "OFF", battery: "42%", house: "1.6" } : { solar: "2.4", grid: "228V", battery: "86%", house: "0.9" };
+    const live = isShed ? [["battery", "house", "1.6 kW"]] : [["solar", "house", "0.6 kW"], ["solar", "battery", "1.1 kW"], ["grid", "house", "0.3 kW"]];
+    const all = [["solar", "house"], ["solar", "battery"], ["grid", "house"], ["grid", "battery"], ["battery", "house"]];
+    const radius = 30;
+    const BOW = 26;
+    function geometry(from, to) {
+      const [x1, y1] = nodes[from], [x2, y2] = nodes[to];
+      const length = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / length, uy = (y2 - y1) / length;
+      // Bow each line so crossing paths stay readable.
+      const mx = (x1 + x2) / 2 - uy * BOW, my = (y1 + y2) / 2 + ux * BOW;
+      return { x1, y1, x2, y2, ux, uy, mx, my };
+    }
+    function segment(from, to) {
+      const { x1, y1, x2, y2, ux, uy, mx, my } = geometry(from, to);
+      return `M${x1 + ux * radius} ${y1 + uy * radius} Q${mx} ${my} ${x2 - ux * (radius + 6)} ${y2 - uy * (radius + 6)}`;
+    }
+    function labelPoint(from, to) {
+      const { x1, y1, x2, y2, ux, uy, mx, my } = geometry(from, to);
+      // Point 70% along the curve, near the arrowhead, pushed out along the bow so labels on crossing lines separate.
+      const share = 0.7, rest = 1 - share;
+      const px = rest * rest * x1 + 2 * share * rest * mx + share * share * x2;
+      const py = rest * rest * y1 + 2 * share * rest * my + share * share * y2;
+      return [px - uy * 14, py + ux * 14];
+    }
+    const idle = all.filter(([from, to]) => !live.some(([liveFrom, liveTo]) => liveFrom === from && liveTo === to))
+      .map(([from, to]) => `<path d="${segment(from, to)}" fill="none" stroke="#1d232c" stroke-width="2"/>`).join("");
+    const active = live.map(([from, to, amount]) => {
+      const colour = colours[from];
+      const [labelX, labelY] = labelPoint(from, to);
+      return `<path d="${segment(from, to)}" fill="none" stroke="${colour}" stroke-width="2.5" stroke-dasharray="6 7" marker-end="url(#arrow-${from})">
+          <animate attributeName="stroke-dashoffset" from="26" to="0" dur="0.9s" repeatCount="indefinite"/></path>
+        <text x="${labelX}" y="${labelY}" text-anchor="middle" dominant-baseline="middle" font-family="JetBrains Mono" font-size="10" fill="${colour}">${amount}</text>`;
+    }).join("");
+    const markers = Object.entries(colours).map(([key, colour]) =>
+      `<marker id="arrow-${key}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${colour}"/></marker>`).join("");
+    const node = (key, label) => {
+      const [x, y] = nodes[key];
+      const isDim = isShed && (key === "solar" || key === "grid");
+      const colour = isDim ? "#2a313b" : colours[key];
+      return `<circle cx="${x}" cy="${y}" r="${radius}" fill="#0a0d12" stroke="${colour}" stroke-width="2"/>
+        <text x="${x}" y="${y + 4}" text-anchor="middle" font-family="JetBrains Mono" font-size="12" fill="${colour}">${values[key]}</text>
+        <text x="${x}" y="${key === "solar" ? y - radius - 8 : y + radius + 16}" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#6b7686" letter-spacing="1">${label}</text>`;
+    };
+    return `<svg viewBox="0 0 380 350" width="100%"><defs>${markers}</defs>${idle}${active}
+      ${node("solar", "SOLAR")}${node("grid", "GRID")}${node("house", "HOUSE")}${node("battery", "BATTERY")}</svg>`;
+  }
+
+  function controlNow(isShed) {
+    const cells = isShed
+      ? [["Battery", "42", "%"], ["Runway", "6.4", "h"], ["House", "1.60", "kW"], ["Budget", "1.10", "kW"]]
+      : [["Solar", "2.40", "kW"], ["Battery", "86", "%"], ["House", "0.90", "kW"], ["Grid", "228", "V"]];
+    return `<div class="now-c">
+      <div class="card status" style="${isShed ? "border-color:#5a1d1d" : ""}"><span>${isShed ? "On battery for 1 h 12 m · battery discharging 1.6 kW" : "Grid on · battery charging 1.1 kW · solar producing"}</span><span class="tag" style="${isShed ? "background:#3a1010;color:#ff6b57" : "background:#0f2a1a;color:#3ddc84"}">${isShed ? "GRID OFF" : "NOMINAL"}</span></div>
+      <div class="card" style="display:flex;flex-direction:column"><div class="label" style="display:flex;justify-content:space-between"><span>Energy flow</span><span>Live</span></div><div style="flex:1;display:flex;align-items:center">${flow(isShed)}</div>
+        <div class="flow-legend"><span>→ direction of flow</span><span>dashes move with the energy</span></div></div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        ${isShed ? `<div class="warn"><b>SHED 0.50 kW</b><span>Load is above the sunrise budget. At 1.6 kW the battery hits the 10% cutoff around 03:35.</span></div>` : ""}
+        <div class="cells">${cells.map(([label, value, unit]) => `<div class="card cell"><div class="label">${label}</div><b>${value}<small>${unit}</small></b></div>`).join("")}</div>
+        <div class="card" style="flex:1"><div class="label" style="display:flex;justify-content:space-between"><span>House load · 60 min</span><span>${isShed ? "- - budget 1.10 kW" : "peak 1.63 kW"}</span></div>${chart(600, isShed ? 220 : 290, loadHour, "#c7a6ff", "rgba(199,166,255,.12)", isShed ? 1.1 : null)}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="card"><div class="label" style="display:flex;justify-content:space-between"><span>Alarm</span><span style="color:#3ddc84">Armed</span></div><div class="sub" style="margin-top:8px;line-height:1.6">Sounds on: grid lost, load added on battery.<br/>Stream connected · 2 phones get push.</div></div>
+        <div class="card" style="flex:1"><div class="label">Events · this session</div><div class="log" style="margin-top:6px">${isShed ? '<span style="color:#ffb84d">21:04 LOAD_ADDED +1.2 kW</span><br/>19:58 GRID_LOST' : "19:58 GRID_RESTORED 2 h 14 m<br/>17:44 GRID_LOST"}</div></div>
+      </div></div>`;
+  }
+
+  function history(isSignal) {
+    const days = [48, 62, 42, 43, 26, 38, 44, 51, 39, 36, 47, 55, 40, 33];
+    const solarColour = isSignal ? "rgba(0,0,0,.75)" : "#ffd166", batteryColour = isSignal ? "rgba(0,0,0,.4)" : "#3ddc84", gridColour = isSignal ? "rgba(0,0,0,.18)" : "#5ab0ff";
+    return `<div class="page"><div class="head"><div><h1>History</h1><div class="sub">Computed by the Sunhouse API from your inverter's readings</div></div></div>
+      <div class="tabs">${["Consumption", "Solar", "Savings", "Outages", "Battery health", "Overnight forecast", "Performance", "PV strings", "Records"].map((name, index) => `<button class="${index === 0 ? "on" : ""}">${name}</button>`).join("")}</div>
+      <div class="grid4">${[["Today so far", "20.2 kWh", "1.38 kW right now"], ["Projected today", "37.9 kWh", "from 12.8 h"], ["7-day average", "37.9 kWh", ""], ["30-day average", "38.8 kWh", ""]].map(([label, value, sub]) => `<div class="card stat"><div class="label">${label}</div><b>${value}</b><div class="sub">${sub}</div></div>`).join("")}</div>
+      <div class="split"><div class="card"><div class="label">Last 14 days · where the house's energy came from</div>
+        <div class="bars">${days.map((total) => { const solar = total * 0.45, battery = total * 0.3, grid = total * 0.25; return `<div style="height:${total / 65 * 100}%"><span style="flex:${solar};background:${solarColour}"></span><span style="flex:${battery};background:${batteryColour}"></span><span style="flex:${grid};background:${gridColour}"></span></div>`; }).join("")}</div>
+        <div class="sub" style="margin-top:10px">■ Solar &nbsp; ■ Battery &nbsp; ■ Grid · peak day 28 Nov, 71.7 kWh</div></div>
+        <div class="card"><div class="label">Today by source</div><div class="row"><span>From solar</span><b>8.6 kWh</b></div><div class="row"><span>From battery</span><b>4.9 kWh</b></div><div class="row"><span>From grid</span><b>6.7 kWh</b></div><div class="sub" style="margin-top:8px">Split minute by minute: solar first, then battery, then grid.</div></div></div></div>`;
+  }
+
+  function settings() {
+    const group = (title, fields) => `<div class="card"><div class="label">${title}</div><div style="margin-top:6px">${fields.map(([name, control]) => `<div class="field"><span>${name}</span>${control}</div>`).join("")}</div><span class="save">Save</span></div>`;
+    const input = (value) => `<span class="input">${value}</span>`, toggle = (isOn) => `<span class="toggle ${isOn ? "" : "off"}"></span>`;
+    return `<div class="page"><div class="head"><div><h1>Settings</h1><div class="sub">This device, the home system and its alerts</div></div></div>
+      <div class="settings"><nav><a class="on">This device</a><a>Home system</a><a>Alerts</a><a>Email</a><a>Webhook</a><a>Poller</a></nav>
+      <div class="groups">
+        ${group("This device", [["Default view", input("Signal")], ["Alarm volume", input("80%")], ["Siren length", input("20 s")], ["Keep screen awake", toggle(true)], ["Browser notifications", toggle(true)]])}
+        ${group("Home system", [["Battery capacity", input("32 kWh")], ["Inverter cutoff", input("10 %")], ["Sunrise", input("06:30")], ["Sundown", input("18:30")], ["Installed panels", input("9.86 kWp")]])}
+        ${group("Alerts", [["Load added on battery", toggle(true)], ["Load step", input("0.3 kW")], ["Low battery", input("50 %")], ["Inverter hot", input("70 °C")], ["Long outage", input("30 min")]])}
+        ${group("Alarm sounds", [["Grid lost", input("siren")], ["Load added", input("alert")], ["Low battery", input("pulse")], ["Grid restored", input("off")], ["Fault", input("off")]])}
+      </div></div></div>`;
+  }
+
+  function render() {
+    const isSignal = state.theme === "signal", isShed = state.house === "shed";
+    let body;
+    if (state.page === "now") body = isSignal ? signalNow(isShed) : controlNow(isShed);
+    else if (state.page === "history") body = history(isSignal);
+    else body = settings();
+    const themeClass = isSignal ? `signal ${isShed ? "shed" : ""}` : `control ${isShed ? "shed" : ""}`;
+    document.getElementById("app").innerHTML = `<div class="shell ${themeClass}">${bar(isSignal)}<div class="main">${body}</div></div>`;
+    document.getElementById("url").textContent = "solar.adelowomi.com" + (state.page === "now" ? "" : "/" + state.page);
+    document.querySelectorAll(".seg").forEach((group) => group.querySelectorAll("button").forEach((button) =>
+      button.setAttribute("aria-pressed", String(state[group.dataset.key] === button.dataset.value))));
+  }
+  function fit() {
+    const stage = document.getElementById("stage"), scale = Math.min(1, stage.clientWidth / 1282);
+    document.getElementById("window").style.transform = `scale(${scale})`;
+    stage.style.height = `${802 * scale}px`;
+  }
+  document.querySelectorAll(".seg").forEach((group) => group.querySelectorAll("button").forEach((button) =>
+    button.addEventListener("click", () => { state[group.dataset.key] = button.dataset.value; render(); })));
+  window.addEventListener("resize", fit);
+  render(); fit();
+</script>
+</body>
+</html>
