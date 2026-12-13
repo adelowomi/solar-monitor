@@ -1,6 +1,12 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { DEFAULT_DEVICE_SETTINGS, mergeStoredSettings } from "./deviceSettings";
+import {
+  DEFAULT_DEVICE_SETTINGS,
+  MAX_ALARM_DURATION_SECONDS,
+  MIN_ALARM_DURATION_SECONDS,
+  MIN_ALARM_VOLUME,
+  mergeStoredSettings,
+} from "./deviceSettings";
 import type * as StoreModule from "./deviceSettings";
 
 describe("mergeStoredSettings", () => {
@@ -40,6 +46,21 @@ describe("mergeStoredSettings", () => {
 
     expect(merged.alarmVolume).toBe(DEFAULT_DEVICE_SETTINGS.alarmVolume);
     expect(merged.alarmEvents.grid_lost).toEqual(DEFAULT_DEVICE_SETTINGS.alarmEvents.grid_lost);
+  });
+
+  it("never loads a silent or overdriven volume", () => {
+    expect(MIN_ALARM_VOLUME).toBe(0.1);
+    expect(mergeStoredSettings({ alarmVolume: 0 }).alarmVolume).toBe(MIN_ALARM_VOLUME);
+    expect(mergeStoredSettings({ alarmVolume: -2 }).alarmVolume).toBe(MIN_ALARM_VOLUME);
+    expect(mergeStoredSettings({ alarmVolume: 3 }).alarmVolume).toBe(1);
+    expect(mergeStoredSettings({ alarmVolume: Number.NaN }).alarmVolume).toBe(DEFAULT_DEVICE_SETTINGS.alarmVolume);
+  });
+
+  it("keeps the siren duration between 5 and 60 seconds", () => {
+    expect([MIN_ALARM_DURATION_SECONDS, MAX_ALARM_DURATION_SECONDS]).toEqual([5, 60]);
+    expect(mergeStoredSettings({ alarmDurationSeconds: 0 }).alarmDurationSeconds).toBe(5);
+    expect(mergeStoredSettings({ alarmDurationSeconds: 600 }).alarmDurationSeconds).toBe(60);
+    expect(mergeStoredSettings({ alarmDurationSeconds: 30 }).alarmDurationSeconds).toBe(30);
   });
 });
 

@@ -1,7 +1,15 @@
 import { Volume2 } from "lucide-react";
 import { useId } from "react";
 import type { AutoArmOutcome, WakeLockStatus } from "../../shared/alertEvent";
-import { useDeviceSettings, type NowView, type WakeLockPreference } from "../../shared/deviceSettings";
+import {
+  MAX_ALARM_DURATION_SECONDS,
+  MAX_ALARM_VOLUME,
+  MIN_ALARM_DURATION_SECONDS,
+  MIN_ALARM_VOLUME,
+  useDeviceSettings,
+  type NowView,
+  type WakeLockPreference,
+} from "../../shared/deviceSettings";
 import type { NotificationControls } from "../../shared/notificationControls";
 import { SegmentedControl } from "../../shared/ui/SegmentedControl";
 import { AutoArmGuide } from "./AutoArmGuide";
@@ -31,8 +39,6 @@ const WAKE_LOCK_NOTES: Record<WakeLockStatus, string | null> = {
 };
 
 const PERCENT = 100;
-const MIN_DURATION_SECONDS = 5;
-const MAX_DURATION_SECONDS = 60;
 const VOLUME_STEP = 0.05;
 
 function isWakeLockPreference(value: string): value is WakeLockPreference {
@@ -81,8 +87,8 @@ export function DeviceSection({
         <input
           id={volumeId}
           type="range"
-          min={0}
-          max={1}
+          min={MIN_ALARM_VOLUME}
+          max={MAX_ALARM_VOLUME}
           step={VOLUME_STEP}
           className={fieldStyles.range}
           value={settings.alarmVolume}
@@ -98,14 +104,14 @@ export function DeviceSection({
         <input
           id={durationId}
           type="range"
-          min={MIN_DURATION_SECONDS}
-          max={MAX_DURATION_SECONDS}
+          min={MIN_ALARM_DURATION_SECONDS}
+          max={MAX_ALARM_DURATION_SECONDS}
           step={1}
           className={fieldStyles.range}
           value={settings.alarmDurationSeconds}
           onChange={(event) => {
             updateSettings({
-              alarmDurationSeconds: Number.parseInt(event.target.value, 10) || MIN_DURATION_SECONDS,
+              alarmDurationSeconds: Number.parseInt(event.target.value, 10) || MIN_ALARM_DURATION_SECONDS,
             });
           }}
         />

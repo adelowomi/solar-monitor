@@ -9,6 +9,12 @@ import {
 const STORAGE_KEY = "sunhouse_settings";
 const ALARM_TONES: readonly AlarmTone[] = ["siren", "chime", "pulse", "alert"];
 
+// An armed alarm at volume 0 is silent, which is worse than not armed at all.
+export const MIN_ALARM_VOLUME = 0.1;
+export const MAX_ALARM_VOLUME = 1;
+export const MIN_ALARM_DURATION_SECONDS = 5;
+export const MAX_ALARM_DURATION_SECONDS = 60;
+
 export type NowView = "signal" | "control";
 export type WakeLockPreference = "device_default" | "on" | "off";
 
@@ -58,6 +64,12 @@ function mergeAlarmEvents(stored: unknown): Record<AlertEventType, AlarmEventSet
   return merged;
 }
 
+/** A stored number held to its range, or the default when it is not a number at all. */
+function clampedNumber(value: unknown, range: { min: number; max: number; fallback: number }): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) return range.fallback;
+  return Math.min(range.max, Math.max(range.min, value));
+}
+
 /**
  * Settings saved by the old app carry keys the server now owns and lack event
  * types added since, so only known keys are picked and each falls back to its
@@ -70,9 +82,16 @@ export function mergeStoredSettings(stored: unknown): DeviceSettings {
     stored;
   return {
     alarmArmIntent: typeof alarmArmIntent === "boolean" ? alarmArmIntent : defaults.alarmArmIntent,
-    alarmDurationSeconds:
-      typeof alarmDurationSeconds === "number" ? alarmDurationSeconds : defaults.alarmDurationSeconds,
-    alarmVolume: typeof alarmVolume === "number" ? alarmVolume : defaults.alarmVolume,
+    alarmDurationSeconds: clampedNumber(alarmDurationSeconds, {
+      min: MIN_ALARM_DURATION_SECONDS,
+      max: MAX_ALARM_DURATION_SECONDS,
+      fallback: defaults.alarmDurationSeconds,
+    }),
+    alarmVolume: clampedNumber(alarmVolume, {
+      min: MIN_ALARM_VOLUME,
+      max: MAX_ALARM_VOLUME,
+      fallback: defaults.alarmVolume,
+    }),
     alarmEvents: mergeAlarmEvents(stored.alarmEvents),
     defaultView: defaultView === "signal" || defaultView === "control" ? defaultView : defaults.defaultView,
     wakeLockPreference:

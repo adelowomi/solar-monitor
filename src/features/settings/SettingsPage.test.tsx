@@ -320,4 +320,10 @@ describe("SettingsPage", () => {
     });
     expect(body).toEqual({ clearWebhookSecret: true });
   });
+
+  it("the volume slider cannot go below the minimum audible volume", () => {
+    installServer();
+    renderSettings();
+    expect(screen.getByLabelText(/^Volume/)).toHaveAttribute("min", "0.1");
+  });
 });
