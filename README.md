@@ -10,7 +10,7 @@ Code is grouped by feature (`src/features/<feature>/`), shared code lives in `sr
 
 ## What it does
 
-- **Now** (`/`): two views of the same live data. The Signal view is a big status screen for a glance. The Control room view is a denser instrument panel with the load chart.
+- **Now** (`/`): two views of the same live data. The Signal view is a big status screen for a glance. The Control room view is a denser instrument panel. Both show the load chart.
 - **History** (`/history`): outages, solar and consumption over a date range, with CSV download.
 - **Settings** (`/settings`): device settings, battery and alert configuration, email and webhook recipients, and push devices.
 - **Alarm**: sounds when the grid drops. It auto-arms on load, keeps the screen awake with a wake lock, and re-arms on the first click if the browser blocks sound.
@@ -24,6 +24,8 @@ Set these in `.env.local` (see `.env.local.example`):
 |---|---|
 | `VITE_SUNHOUSE_API_BASE` | Base URL of the Sunhouse API |
 | `VITE_SUNHOUSE_API_KEY` | API key the client sends with every secured call |
+
+Vite builds every `VITE_` variable into the public JavaScript bundle, so `VITE_SUNHOUSE_API_KEY` is visible to anyone who loads the site. Treat it as public: anyone with the URL can read it and call the API with it.
 
 ## Scripts
 
