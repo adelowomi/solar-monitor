@@ -1,6 +1,7 @@
-import { Outlet } from "react-router";
+import { Outlet, useLocation } from "react-router";
 import { AlarmBanner } from "../features/alerts/AlarmBanner";
 import { AlarmPill } from "../features/alerts/AlarmPill";
+import { ViewSwitch } from "../features/now/ViewSwitch";
 import { useAlarm } from "../features/alerts/useAlarm";
 import { useDeviceSettings } from "../shared/deviceSettings";
 import type { ApiConfig } from "../shared/env";
@@ -25,12 +26,23 @@ export function AppShell({ apiConfig }: AppShellProps) {
       updateSettings({ alarmArmIntent: true });
     },
   });
+  const isOnNow = useLocation().pathname === "/";
   const alarmSummary = useAlarmSummary({ controller: alarm, settings });
   const outletContext: NowRouteContext = { recentEvents: alarm.recentEvents, alarmSummary };
 
   return (
     <div className={styles.shell}>
       <TopBar
+        viewSwitch={
+          isOnNow ? (
+            <ViewSwitch
+              view={settings.defaultView}
+              onChange={(view) => {
+                updateSettings({ defaultView: view });
+              }}
+            />
+          ) : null
+        }
         alarmPill={
           <AlarmPill
             status={alarm.status}

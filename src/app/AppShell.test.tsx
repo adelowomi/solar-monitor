@@ -70,7 +70,7 @@ function renderAt(path: string) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
   queryClient.setQueryData(getApiEventsPushDevicesOptions().queryKey, []);
   const router = createMemoryRouter(createRoutes(API_CONFIG), { initialEntries: [path] });
-  render(
+  return render(
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
     </QueryClientProvider>,
@@ -92,6 +92,31 @@ describe("AppShell", () => {
     expect(screen.getByRole("radiogroup", { name: "View" })).toBeInTheDocument();
     const mainNav = screen.getByRole("navigation", { name: "Main" });
     expect(within(mainNav).getByRole("link", { name: "History" })).toBeInTheDocument();
+  });
+
+  it("switching to Control room persists and shows the Control room", () => {
+    const { container, unmount } = renderAt("/");
+    expect(container.querySelector('[data-view="signal"]')).not.toBeNull();
+
+    fireEvent.click(screen.getByRole("radio", { name: "Control room" }));
+    expect(localStorage.getItem("sunhouse_settings")).toContain('"defaultView":"control"');
+    expect(container.querySelector('[data-view="control"]')).not.toBeNull();
+
+    unmount();
+    const reopened = renderAt("/");
+    expect(reopened.container.querySelector('[data-view="control"]')).not.toBeNull();
+    expect(screen.getByRole("radio", { name: "Control room" })).toBeChecked();
+  });
+
+  it("offers the view switch on Now only", () => {
+    renderAt("/history");
+    expect(screen.queryByRole("radiogroup", { name: "View" })).toBeNull();
+  });
+
+  it("renders the alarm pill in the top bar on every route", () => {
+    renderAt("/settings");
+    const header = screen.getByRole("banner");
+    expect(within(header).getByRole("button", { name: /enable alarm/i })).toBeInTheDocument();
   });
 
   it("renders History at /history and Settings at /settings", () => {

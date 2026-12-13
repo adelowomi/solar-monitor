@@ -1,15 +1,18 @@
 .header {
-  display: none;
-  height: 64px;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  padding: 0 32px;
+  gap: 8px 12px;
+  padding: 10px 16px;
   border-bottom: 1px solid var(--shell-line);
 }
 
 @media (min-width: 768px) {
   .header {
-    display: flex;
+    flex-wrap: nowrap;
+    height: 64px;
+    padding: 0 32px;
   }
 }
 
@@ -34,8 +37,23 @@
   color: var(--shell-bg);
 }
 
+/* On phones the switch drops to its own row under the brand and pill. */
 .viewSwitch {
   display: flex;
+  order: 3;
+  width: 100%;
+  justify-content: center;
+}
+
+.viewSwitch:empty {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .viewSwitch {
+    order: 0;
+    width: auto;
+  }
 }
 
 .right {
@@ -45,9 +63,16 @@
   font-size: 13.5px;
 }
 
+/* The tab bar carries these links on phones. */
 .nav {
-  display: flex;
+  display: none;
   gap: 18px;
+}
+
+@media (min-width: 768px) {
+  .nav {
+    display: flex;
+  }
 }
 
 .link {

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, render } from "@testing-library/react";
 import { cloneElement, type ReactElement } from "react";
 import type * as RechartsModule from "recharts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -64,30 +64,12 @@ describe("NowPage", () => {
 
   it("opens on Signal by default", () => {
     const { container } = renderPage();
-    expect(screen.getByRole("radio", { name: "Signal" })).toBeChecked();
     expect(container.querySelector('[data-view="signal"]')).not.toBeNull();
   });
 
-  it("switching to Control room persists", () => {
-    const { container, unmount } = renderPage();
-    fireEvent.click(screen.getByRole("radio", { name: "Control room" }));
-
-    expect(localStorage.getItem("sunhouse_settings")).toContain('"defaultView":"control"');
+  it("shows the Control room when the device remembers it", () => {
+    localStorage.setItem("sunhouse_settings", JSON.stringify({ defaultView: "control" }));
+    const { container } = renderPage();
     expect(container.querySelector('[data-view="control"]')).not.toBeNull();
-
-    unmount();
-    const rerendered = renderPage();
-    expect(rerendered.container.querySelector('[data-view="control"]')).not.toBeNull();
-  });
-
-  it("keeps the arming intent another part of the app saved", () => {
-    renderPage();
-    localStorage.setItem(
-      "sunhouse_settings",
-      JSON.stringify({ alarmArmIntent: true, defaultView: "signal" }),
-    );
-    fireEvent.click(screen.getByRole("radio", { name: "Control room" }));
-
-    expect(localStorage.getItem("sunhouse_settings")).toContain('"alarmArmIntent":true');
   });
 });
