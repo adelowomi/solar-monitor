@@ -1,0 +1,130 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--shell-line);
+}
+
+@media (min-width: 768px) {
+  .header {
+    flex-wrap: nowrap;
+    height: 64px;
+    padding: 0 32px;
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-signal);
+  font-size: 18px;
+  font-weight: 700;
+  color: inherit;
+  text-decoration: none;
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--shell-ink);
+  color: var(--shell-bg);
+}
+
+/* On phones the switch drops to its own row under the brand and pill. */
+.viewSwitch {
+  display: flex;
+  order: 3;
+  width: 100%;
+  justify-content: center;
+}
+
+.viewSwitch:empty {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .viewSwitch {
+    order: 0;
+    width: auto;
+  }
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 13.5px;
+}
+
+/* The tab bar carries these links on phones. */
+.nav {
+  display: none;
+  gap: 18px;
+}
+
+@media (min-width: 768px) {
+  .nav {
+    display: flex;
+  }
+}
+
+.link {
+  color: inherit;
+  text-decoration: none;
+  opacity: 0.8;
+}
+
+.link:hover,
+.link[aria-current="page"] {
+  opacity: 1;
+}
+
+.link[aria-current="page"] {
+  font-weight: 600;
+}
+
+.refresh {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--shell-line);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.refresh:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.refresh:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 2px;
+}
+
+.refresh[aria-busy="true"] svg {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .refresh[aria-busy="true"] svg {
+    animation: none;
+  }
+}

@@ -1,0 +1,54 @@
+:root {
+  /* Signal palette */
+  --signal-green: #c8f2a0;
+  --signal-amber: #ffb000;
+  --signal-red: #ff5a3c;
+  --signal-grey: #c9cdd2;
+  --signal-ink: #0b1a10;
+  --signal-card: rgba(255, 255, 255, 0.55);
+  --signal-ink-amber: #1f1300;
+  --signal-ink-red: #1f0500;
+  --signal-ink-grey: #1b1e22;
+  --signal-hairline: rgba(0, 0, 0, 0.1);
+  --signal-track: rgba(0, 0, 0, 0.12);
+  --signal-mark: #ffffff;
+
+  /* Control room palette */
+  --control-bg: #07090c;
+  --control-panel: #0d1117;
+  --control-border: #1d232c;
+  --control-green: #3ddc84;
+  --control-amber: #ffb84d;
+  --control-red: #ff6b57;
+  --control-load: #c7a6ff;
+  --control-ink: #ffffff;
+  --control-muted: #6b7686;
+  --control-text: #d7dde6;
+  --control-subtle: #8893a3;
+  --control-cell: #0a0d12;
+  --control-wire-off: #2a313b;
+  --control-solar: #ffd166;
+  --control-grid: #5ab0ff;
+  --control-green-bg: #0f2a1a;
+  --control-amber-bg: #2e2008;
+  --control-red-bg: #3a1010;
+  --control-warn-border: #5a1d1d;
+  --control-warn-bg: #1a0b0b;
+  --control-warn-ink: #ffb4a8;
+
+  /* Neutral shell, so each Now view can own its state colour */
+  --shell-bg: #f3f4f1;
+  --shell-ink: #14181c;
+  --shell-line: rgba(0, 0, 0, 0.1);
+  --shell-control: rgba(0, 0, 0, 0.08);
+  --shell-control-active: rgba(255, 255, 255, 0.9);
+
+  /* Alarm pill: dark capsule with green text on the Signal view, warning ink on red */
+  --alarm-pill-bg: rgba(0, 0, 0, 0.82);
+  --alarm-pill-ink: var(--signal-green);
+  --alarm-pill-warning-ink: #1f0500;
+
+  --font-signal: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}

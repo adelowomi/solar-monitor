@@ -1,0 +1,33 @@
+.list {
+  margin: 0;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 0.5625rem 0;
+  border-top: 1.5px solid var(--signal-hairline);
+  font-size: 0.9375rem;
+}
+
+.row:first-child {
+  border-top: 0;
+}
+
+.value {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
+@media (min-width: 1024px) {
+  .row {
+    padding: 0.625rem 0;
+    font-size: 1.0625rem;
+  }
+
+  .value {
+    font-size: 1.5625rem;
+  }
+}

@@ -1,0 +1,19 @@
+.headline {
+  --verdict-color: var(--control-muted);
+  margin: 0;
+  text-align: center;
+  font: 600 1.75rem var(--font-signal);
+  color: var(--verdict-color);
+}
+
+.headline[data-verdict="comfortable"] {
+  --verdict-color: var(--control-green);
+}
+
+.headline[data-verdict="tight"] {
+  --verdict-color: var(--control-amber);
+}
+
+.headline[data-verdict="shortfall"] {
+  --verdict-color: var(--control-red);
+}

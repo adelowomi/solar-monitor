@@ -1,0 +1,68 @@
+.scroller {
+  overflow-x: auto;
+}
+
+.heatmap {
+  width: 100%;
+  min-width: 36rem;
+  border-collapse: collapse;
+  font: 400 0.625rem var(--font-mono);
+}
+
+.hourLabel,
+.dayLabel {
+  font-weight: 400;
+  color: var(--control-muted);
+}
+
+.hourLabel {
+  padding-bottom: 0.25rem;
+  text-align: center;
+}
+
+.dayLabel {
+  padding-right: 0.5rem;
+  text-align: left;
+}
+
+.cellSlot {
+  padding: 0.125rem;
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.25rem;
+  border-radius: 0.125rem;
+  background: var(--control-cell);
+  font-size: 0.5625rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--control-text);
+}
+
+.cell[data-level="1"] {
+  background: color-mix(in srgb, var(--control-red) 30%, var(--control-cell));
+}
+
+.cell[data-level="2"] {
+  background: color-mix(in srgb, var(--control-red) 50%, var(--control-cell));
+}
+
+.cell[data-level="3"] {
+  background: color-mix(in srgb, var(--control-red) 70%, var(--control-cell));
+}
+
+.cell[data-level="4"] {
+  background: var(--control-red);
+  color: var(--control-bg);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

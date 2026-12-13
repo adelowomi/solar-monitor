@@ -1,0 +1,40 @@
+.page {
+  /* The shared segmented control is themed for the light shell, so it is re-themed here. */
+  --shell-control: var(--control-panel);
+  --shell-control-active: var(--control-border);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: 100%;
+  padding: 1rem 0.875rem 1.5rem;
+  background: var(--control-bg);
+  color: var(--control-text);
+  font-family: var(--font-body);
+}
+
+.title {
+  margin: 0;
+  font: 600 1.5rem var(--font-signal);
+  color: var(--control-ink);
+}
+
+.subtitle {
+  margin: 0.25rem 0 0;
+  font: 400 0.72rem var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--control-muted);
+}
+
+/* Nine options do not fit a phone, so the control scrolls sideways inside this strip. */
+.sections {
+  overflow-x: auto;
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+@media (min-width: 1024px) {
+  .page {
+    padding: 1.5rem 2rem 2rem;
+  }
+}

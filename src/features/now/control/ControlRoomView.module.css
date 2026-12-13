@@ -1,0 +1,201 @@
+.root {
+  --control-state: var(--control-green);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 100%;
+  padding: 0.75rem 0.875rem 1rem;
+  background: var(--control-bg);
+  color: var(--control-text);
+  font-family: var(--font-body);
+}
+
+.root[data-house-state="battery_ok"] {
+  --control-state: var(--control-amber);
+}
+
+.root[data-house-state="battery_shed"],
+.root[data-house-state="fault"] {
+  --control-state: var(--control-red);
+}
+
+.root[data-house-state="stale"] {
+  --control-state: var(--control-muted);
+}
+
+.panel {
+  border: 1px solid var(--control-border);
+  border-radius: 0.75rem;
+  background: var(--control-panel);
+  padding: 0.75rem 0.875rem;
+}
+
+.label {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 0.5rem;
+  font: 600 0.656rem var(--font-mono);
+  color: var(--control-muted);
+  letter-spacing: 0.08em;
+}
+
+.status {
+  composes: panel;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.status[data-tone="bad"] {
+  border-color: var(--control-warn-border);
+}
+
+.headline {
+  color: var(--control-ink);
+}
+
+.tag {
+  flex: none;
+  padding: 0.3rem 0.5rem;
+  border-radius: 0.375rem;
+  font: 600 0.656rem var(--font-mono);
+}
+
+.tag[data-tone="good"] {
+  background: var(--control-green-bg);
+  color: var(--control-green);
+}
+
+.tag[data-tone="warning"] {
+  background: var(--control-amber-bg);
+  color: var(--control-amber);
+}
+
+.tag[data-tone="bad"] {
+  background: var(--control-red-bg);
+  color: var(--control-red);
+}
+
+.tag[data-tone="idle"] {
+  background: var(--control-border);
+  color: var(--control-subtle);
+}
+
+.flow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.flow > .panel {
+  padding: 0.375rem 0.75rem;
+}
+
+.warn {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.75rem;
+  border: 1px solid var(--control-warn-border);
+  border-radius: 0.75rem;
+  background: var(--control-warn-bg);
+  color: var(--control-warn-ink);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.warn b {
+  color: var(--control-red);
+  font: 600 1.125rem var(--font-mono);
+  white-space: nowrap;
+}
+
+.chart {
+  composes: panel;
+  min-height: 0;
+}
+
+/* The tall laptop chart fills whatever the centre column has left. */
+@media (min-width: 1024px) {
+  .root {
+    display: grid;
+    grid-template-columns: 330px 1fr 300px;
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas:
+      "status status status"
+      "flow banner alarm"
+      "flow cells alarm"
+      "flow chart log";
+    gap: 0.75rem;
+    height: 100%;
+    padding: 0.875rem 1.125rem 1.125rem;
+  }
+
+  .status {
+    grid-area: status;
+    font-size: 0.9375rem;
+  }
+
+  .flow {
+    grid-area: flow;
+    gap: 0.75rem;
+  }
+
+  .banner {
+    grid-area: banner;
+  }
+
+  .cells {
+    grid-area: cells;
+  }
+
+  .chart {
+    grid-area: chart;
+  }
+
+  .alarm {
+    grid-area: alarm;
+  }
+
+  .log {
+    grid-area: log;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .log > * {
+    flex: 1;
+  }
+
+  .warn {
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 0.875rem;
+    font-size: 0.875rem;
+  }
+
+  .warn b {
+    font-size: 1.375rem;
+  }
+
+  .tag {
+    font-size: 0.6875rem;
+    padding: 0.3rem 0.5625rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  /* With no reading there is no flow column or banner, so let the chart start at the top. */
+  .root[data-house-state="stale"] {
+    grid-template-columns: 1fr 300px;
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      "status status"
+      "chart alarm"
+      "chart log";
+  }
+}

@@ -1,0 +1,40 @@
+.panel {
+  margin-top: 1.125rem;
+  padding: 1.125rem;
+  border-radius: 1.375rem;
+  background: var(--signal-ink-red);
+  color: var(--signal-mark);
+}
+
+.title {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.detail {
+  margin: 0.375rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  opacity: 0.8;
+}
+
+@media (min-width: 1024px) {
+  .panel {
+    max-width: 38.75rem;
+    margin-top: 1.75rem;
+    padding: 1.5rem 1.75rem;
+    border-radius: 1.625rem;
+  }
+
+  .title {
+    font-size: 2rem;
+    line-height: 1.1;
+  }
+
+  .detail {
+    margin-top: 0.5rem;
+    font-size: 1.0625rem;
+  }
+}

@@ -1,0 +1,52 @@
+.guide {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--control-border);
+  border-radius: 0.75rem;
+  background: var(--control-cell);
+}
+
+.title {
+  margin: 0;
+  font: 600 0.72rem var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--control-subtle);
+}
+
+.outcome {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--control-ink);
+}
+
+.note {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--control-muted);
+}
+
+.browsers {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.375rem 1rem;
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.browsers dt {
+  font-weight: 600;
+  color: var(--control-text);
+}
+
+.browsers dd {
+  margin: 0;
+  color: var(--control-subtle);
+}
+
+.policy {
+  font-family: var(--font-mono);
+  color: var(--control-text);
+}

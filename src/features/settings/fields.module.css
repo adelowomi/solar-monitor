@@ -1,0 +1,109 @@
+.field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.375rem 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--control-border);
+}
+
+.field:last-child {
+  border-bottom: none;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+  flex: 1 1 12rem;
+}
+
+.label {
+  font-size: 0.875rem;
+  color: var(--control-text);
+}
+
+.hint {
+  font-size: 0.72rem;
+  color: var(--control-muted);
+}
+
+.control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.unit {
+  min-width: 2.5rem;
+  font: 400 0.72rem var(--font-mono);
+  color: var(--control-muted);
+}
+
+.input,
+.select {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--control-border);
+  border-radius: 0.5rem;
+  background: var(--control-cell);
+  color: var(--control-ink);
+  font: 400 0.875rem var(--font-mono);
+}
+
+.input {
+  width: 9rem;
+}
+
+.wideInput {
+  composes: input;
+  width: 100%;
+  flex: 1 1 100%;
+}
+
+.checkbox {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--control-green);
+}
+
+.range {
+  width: 10rem;
+  accent-color: var(--control-green);
+}
+
+.input:focus-visible,
+.select:focus-visible,
+.checkbox:focus-visible,
+.range:focus-visible {
+  outline: 2px solid var(--control-green);
+  outline-offset: 2px;
+}
+
+.offButton {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--control-border);
+  border-radius: 0.5rem;
+  background: var(--control-cell);
+  color: var(--control-subtle);
+  font: 600 0.65rem var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.offButton:focus-visible {
+  outline: 2px solid var(--control-green);
+  outline-offset: 2px;
+}
+
+.fieldError {
+  flex: 1 1 100%;
+  font-size: 0.72rem;
+  color: var(--control-red);
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--control-red);
+}

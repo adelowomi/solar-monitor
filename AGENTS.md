@@ -25,11 +25,9 @@ src/app/                 routes, providers, composition: one-line re-exports of 
 src/features/<feature>/  a feature's screens, hooks, api wrappers, types and tests
 src/shared/              code used by two or more features (ui, styles, format helpers)
 src/lib/api/             generated client (never hand-edited, lint-ignored)
-src/api/generated/       old generated schema, lint-ignored, removed with the legacy code
 ```
 
 - Imports flow one way: `shared` -> `features` -> `app`. Features never import each other; compose them in `src/app/`.
-- `src/components`, `src/hooks`, `src/api`, `src/lib/*.ts` and `src/features/load` are **legacy**. They are being replaced by the visual overhaul and are deleted in its Task 14. Legacy code may import anything, and new features may import legacy until then. Don't add new code to legacy folders.
 - No barrel files (`export *`). Named exports only; default exports only in `src/app/**` and `*.config.*`.
 
 ## Rules the tools enforce
@@ -54,7 +52,7 @@ CSS modules only: `Component.module.css` beside the component. No Tailwind in ne
 
 ## Branching
 
-Tasks 1-4 of the visual overhaul merge to `main` with no behaviour change, after checking that the live dashboard still arms and streams. Tasks 5-14 run on `feat/visual-overhaul`, are checked on Netlify branch deploy previews, and merge at Task 14.
+`main` deploys straight to production (Netlify, solar.adelowomi.com). Do work on a branch and merge only when build, lint and tests pass. For anything touching the alarm, also check arm → reload → click or tap anywhere in a real browser first.
 
 ## Git
 

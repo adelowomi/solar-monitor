@@ -9,18 +9,9 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 
 const BOOLEAN_PREFIXES = ['is', 'has', 'can', 'should', 'did', 'will']
 
-// Order matters: the first matching element wins, so `legacy` (including the
-// load feature) must come before `feature`.
-// Ruling R1: legacy (old app code, plus the not-yet-migrated load feature) may
-// import anything until Task 14 deletes it.
 const BOUNDARY_ELEMENTS = [
-  // `src/lib/api` is the generated client, so it must match before `src/lib`.
+  // `src/lib/api` is the generated client, treated as shared code.
   { type: 'shared', partialMatch: false, pattern: ['src/shared', 'src/lib/api'] },
-  {
-    type: 'legacy',
-    partialMatch: false,
-    pattern: ['src/components', 'src/hooks', 'src/api', 'src/lib', 'src/features/load'],
-  },
   {
     type: 'feature',
     partialMatch: false,
@@ -40,7 +31,7 @@ const BARE_BOOLEAN_ARGUMENT_MESSAGE =
 const NOT_A_SETTER = ':not([callee.name=/^set/]):not([callee.property.name=/^set/])'
 
 export default defineConfig([
-  globalIgnores(['dist', 'src/lib/api/**', 'src/api/generated/**']),
+  globalIgnores(['dist', 'src/lib/api/**']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -103,23 +94,19 @@ export default defineConfig([
           default: 'disallow',
           policies: [
             {
-              from: { element: { type: 'legacy' } },
-              allow: { to: { element: { types: ['legacy', 'shared', 'feature', 'app'] } } },
-            },
-            {
               from: { element: { type: 'shared' } },
               allow: { to: { element: { type: 'shared' } } },
             },
             {
               from: { element: { type: 'feature' } },
               allow: [
-                { to: { element: { types: ['shared', 'legacy'] } } },
+                { to: { element: { type: 'shared' } } },
                 { to: { element: SAME_FEATURE } },
               ],
             },
             {
               from: { element: { type: 'app' } },
-              allow: { to: { element: { types: ['legacy', 'shared', 'feature', 'app'] } } },
+              allow: { to: { element: { types: ['shared', 'feature', 'app'] } } },
             },
           ],
         },

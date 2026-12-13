@@ -1,0 +1,50 @@
+.balanced {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--control-green);
+}
+
+.scroller {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 26rem;
+  border-collapse: collapse;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: 0.375rem 0.5rem 0.375rem 0;
+  border-top: 1px solid var(--control-border);
+  text-align: left;
+  color: var(--control-subtle);
+}
+
+.table thead th {
+  border-top: none;
+  font: 600 0.656rem var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--control-muted);
+}
+
+.table tbody th {
+  font-weight: 400;
+  color: var(--control-text);
+}
+
+.muted {
+  color: var(--control-muted);
+}
+
+.driftUp {
+  color: var(--control-amber);
+}
+
+.driftDown {
+  color: var(--control-red);
+}

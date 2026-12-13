@@ -1,83 +1,52 @@
 # Sunhouse
 
-A calm, personal dashboard for monitoring a Lutian WF-series hybrid solar inverter. Replaces the slow official "Solar of Things" app with a faster, dark-themed, notification-enabled interface built for Lagos power conditions.
+A personal dashboard for a Lutian WF-series hybrid solar inverter, built for Lagos power conditions. It shows whether the grid is on, how long the battery will last, and raises an alarm when power is lost.
 
 ## Architecture
 
-```
- Browser (Vite + React + TS + Tailwind)
-    |
-    | HTTPS (fetch, 30s polling)
-    v
- Cloudflare Worker (CORS proxy)
-    |
-    | HTTPS (forwarded as-is)
-    v
- solar.siseli.com (Siseli IoT API)
-```
+The app is a React 19 + Vite + TypeScript single-page app. It talks to the Sunhouse API (.NET, in the separate `sunhouse-api` repo) through a generated hey-api client. The client is generated from the committed OpenAPI snapshot `openapi/sunhouse-v1.json` into `src/lib/api/` and is never hand-edited. Data fetching uses TanStack Query. Styling is CSS modules with tokens in `src/shared/styles/tokens.css`.
 
-- **Frontend:** Single-page app. No backend. Session stored in localStorage.
-- **Proxy:** Thin Cloudflare Worker that forwards requests and adds CORS headers.
-- **API:** Reverse-engineered JSON API from the Solar of Things web app.
+Code is grouped by feature (`src/features/<feature>/`), shared code lives in `src/shared/`, and `src/app/` composes the features into routes. Features never import each other.
 
-## Features
+## What it does
 
-- Live solar/battery/grid/load monitoring with 30s polling
-- Plain-English status summary ("Grid is out -- running on battery ~3.2h left")
-- Browser notifications: grid restored, grid lost, low battery, high temp, fault
-- Settings panel: battery capacity, alert thresholds, notification toggles
-- Dark theme with Fraunces display font
-- Pauses polling when tab is hidden
-- Mobile-responsive (360px+)
+- **Now** (`/`): two views of the same live data. The Signal view is a big status screen for a glance. The Control room view is a denser instrument panel. Both show the load chart.
+- **History** (`/history`): outages, solar and consumption over a date range, with CSV download.
+- **Settings** (`/settings`): device settings, battery and alert configuration, email and webhook recipients, and push devices.
+- **Alarm**: sounds when the grid drops. It auto-arms on load, keeps the screen awake with a wake lock, and re-arms on the first click if the browser blocks sound.
+- **Web push**: alerts reach the phone through the service worker in `public/sw.js`, which shares its de-duplication store with the app.
 
-## Deploy the proxy
+## Configuration
 
-1. Sign up at [Cloudflare](https://dash.cloudflare.com/) (free tier).
-2. Go to **Workers & Pages > Create > Create Worker**.
-3. Name it `sunhouse-proxy`, click **Deploy**.
-4. Click **Edit code**, paste the contents of `../sunhouse_proxy_worker.js`, click **Deploy**.
-5. Copy your worker URL: `https://sunhouse-proxy.YOURNAME.workers.dev`
+Set these in `.env.local` (see `.env.local.example`):
 
-## Deploy the frontend
+| Variable | Description |
+|---|---|
+| `VITE_SUNHOUSE_API_BASE` | Base URL of the Sunhouse API |
+| `VITE_SUNHOUSE_API_KEY` | API key the client sends with every secured call |
 
-### Option A: Local dev
-
-```bash
-cp .env.local.example .env.local
-# Edit .env.local -- set VITE_API_BASE to your worker URL + /apis
-
-npm install
-npm run dev
-```
-
-### Option B: Cloudflare Pages / Vercel
-
-1. Push this repo to GitHub.
-2. Connect the repo in Cloudflare Pages or Vercel.
-3. Set the build command to `npm run build` and the output directory to `dist`.
-4. Add the environment variable `VITE_API_BASE` with your proxy URL + `/apis`.
-5. Deploy. Auto-deploys on push to `main`.
+Vite builds every `VITE_` variable into the public JavaScript bundle, so `VITE_SUNHOUSE_API_KEY` is visible to anyone who loads the site. Treat it as public: anyone with the URL can read it and call the API with it.
 
 ## Scripts
 
 | Command | Description |
 |---|---|
-| `npm run dev` | Start dev server with HMR |
-| `npm run build` | TypeScript check + production build |
-| `npm run test` | Run Vitest tests |
+| `npm run dev` | Start the dev server |
+| `npm run build` | Typecheck and production build |
+| `npm test` | Run the Vitest tests |
 | `npm run test:watch` | Run tests in watch mode |
+| `npm run lint` | ESLint plus the API-auth guard (`scripts/check-api-auth.mjs`) |
 | `npm run format` | Format source with Prettier |
-| `npm run lint` | ESLint check |
-| `npm run preview` | Preview production build locally |
+| `npm run preview` | Preview the production build locally |
+| `npm run gen-api` | Regenerate `src/lib/api/` from `openapi/sunhouse-v1.json` |
+| `npm run api:snapshot` | Re-download the OpenAPI snapshot (override the source with `SUNHOUSE_OPENAPI_URL`) |
 
-## Open questions
+After an API route change, run `api:snapshot` then `gen-api` and commit both together.
 
-1. **Battery capacity** defaults to 5 kWh. Configurable in Settings.
-2. **Refresh token** endpoint not yet captured. Auth errors kick to login for now.
-3. **Two-phase output** -- if your setup is two-phase, L2 fields need to be surfaced. Currently single-phase only.
+## Deploy
+
+Netlify builds `npm run build` and publishes `dist/` on every push to `main`. Other branches get deploy previews. `public/_redirects` serves `index.html` for deep links such as `/history`.
 
 ## Security
 
-- Your password (MD5'd) passes through your own Cloudflare Worker to Siseli. Cloudflare doesn't log request bodies by default.
-- Access tokens live in localStorage. Fine for a single-user personal app.
-- No secrets should ever be committed. `.env*` and `*.har` are gitignored.
+No secrets are committed; `.env*` and `*.har` are gitignored. The API key is a per-deployment value injected at build time.
