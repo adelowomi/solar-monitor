@@ -10,7 +10,7 @@ import { describeLoadError } from "../../shared/api/describeLoadError";
 import { selectData } from "../../shared/api/envelope";
 import fieldStyles from "./fields.module.css";
 import { GroupPanel } from "./GroupPanel";
-import { ErrorNotice, LoadingNotice, SuccessNotice } from "./Notice";
+import { ErrorNotice, LoadingNotice, SuccessNotice } from "../../shared/ui/Notice";
 import styles from "./PollerSection.module.css";
 
 function orDash(value: string | number | null | undefined): string {

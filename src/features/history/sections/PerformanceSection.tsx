@@ -2,7 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { getApiV1AnalyticsPerformanceByDateOptions } from "../../../lib/api/@tanstack/react-query.gen";
 import { selectData } from "../../../shared/api/envelope";
 import { formatLocalDate } from "../dateRange";
-import { ErrorNotice, LoadingNotice } from "../Notice";
+import { ErrorNotice, LoadingNotice } from "../../../shared/ui/Notice";
+import { describeLoadError } from "../../../shared/api/describeLoadError";
 import stack from "../SectionStack.module.css";
 import { StatTile } from "../StatTile";
 import { TileGrid } from "../TileGrid";
@@ -24,7 +25,7 @@ export function PerformanceSection() {
     select: selectData,
   });
   if (query.isPending) return <LoadingNotice />;
-  if (query.isError) return <ErrorNotice error={query.error} />;
+  if (query.isError) return <ErrorNotice message={describeLoadError(query.error)} />;
   const data = query.data;
   const ratio = data.performanceRatio;
 

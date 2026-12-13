@@ -5,7 +5,7 @@ import {
   getApiEventsPushDevicesOptions,
 } from "../../lib/api/@tanstack/react-query.gen";
 import { describeLoadError } from "../../shared/api/describeLoadError";
-import { ErrorNotice, LoadingNotice } from "./Notice";
+import { ErrorNotice, LoadingNotice } from "../../shared/ui/Notice";
 import styles from "./PushDevices.module.css";
 
 function firstNonBlank(...candidates: (string | null | undefined)[]): string | null {

@@ -11,7 +11,9 @@ import {
   TOOLTIP_CURSOR,
   TOOLTIP_STYLE,
 } from "../chartStyle";
-import { EmptyNotice, ErrorNotice, LoadingNotice } from "../Notice";
+import { EmptyNotice } from "../EmptyNotice";
+import { ErrorNotice, LoadingNotice } from "../../../shared/ui/Notice";
+import { describeLoadError } from "../../../shared/api/describeLoadError";
 import { SectionPanel } from "../SectionPanel";
 import stack from "../SectionStack.module.css";
 import { StatTile } from "../StatTile";
@@ -28,7 +30,7 @@ export function ConsumptionSection() {
     select: selectData,
   });
   if (query.isPending) return <LoadingNotice />;
-  if (query.isError) return <ErrorNotice error={query.error} />;
+  if (query.isError) return <ErrorNotice message={describeLoadError(query.error)} />;
   const data = query.data;
 
   const chart = data.days.map((day) => ({

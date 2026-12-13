@@ -5,7 +5,9 @@ import {
 } from "../../../lib/api/@tanstack/react-query.gen";
 import { selectData } from "../../../shared/api/envelope";
 import { useLastThirtyDays } from "../dateRange";
-import { EmptyNotice, ErrorNotice, LoadingNotice } from "../Notice";
+import { EmptyNotice } from "../EmptyNotice";
+import { ErrorNotice, LoadingNotice } from "../../../shared/ui/Notice";
+import { describeLoadError } from "../../../shared/api/describeLoadError";
 import { SectionPanel } from "../SectionPanel";
 import stack from "../SectionStack.module.css";
 import { StatTile } from "../StatTile";
@@ -38,8 +40,8 @@ export function OutagesSection() {
     select: selectData,
   });
   if (summaryQuery.isPending || heatmapQuery.isPending) return <LoadingNotice />;
-  if (summaryQuery.isError) return <ErrorNotice error={summaryQuery.error} />;
-  if (heatmapQuery.isError) return <ErrorNotice error={heatmapQuery.error} />;
+  if (summaryQuery.isError) return <ErrorNotice message={describeLoadError(summaryQuery.error)} />;
+  if (heatmapQuery.isError) return <ErrorNotice message={describeLoadError(heatmapQuery.error)} />;
   const summary = summaryQuery.data;
   const heatmap = heatmapQuery.data;
   if (heatmap.cells.length === 0) return <EmptyNotice />;

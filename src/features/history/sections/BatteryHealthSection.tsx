@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { getApiV1AnalyticsBatteryHealthOptions } from "../../../lib/api/@tanstack/react-query.gen";
 import { selectData } from "../../../shared/api/envelope";
-import { ErrorNotice, LoadingNotice } from "../Notice";
+import { ErrorNotice, LoadingNotice } from "../../../shared/ui/Notice";
+import { describeLoadError } from "../../../shared/api/describeLoadError";
 import { SectionPanel } from "../SectionPanel";
 import stack from "../SectionStack.module.css";
 import { StatTile } from "../StatTile";
@@ -14,7 +15,7 @@ function volts(value: number | null | undefined): string {
 export function BatteryHealthSection() {
   const query = useQuery({ ...getApiV1AnalyticsBatteryHealthOptions(), select: selectData });
   if (query.isPending) return <LoadingNotice />;
-  if (query.isError) return <ErrorNotice error={query.error} />;
+  if (query.isError) return <ErrorNotice message={describeLoadError(query.error)} />;
   const data = query.data;
 
   return (

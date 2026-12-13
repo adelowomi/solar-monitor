@@ -7,7 +7,7 @@ import { describeLoadError } from "../../shared/api/describeLoadError";
 import styles from "./EmailSection.module.css";
 import fieldStyles from "./fields.module.css";
 import { GroupPanel } from "./GroupPanel";
-import { ErrorNotice, LoadingNotice, SuccessNotice } from "./Notice";
+import { ErrorNotice, LoadingNotice, SuccessNotice } from "../../shared/ui/Notice";
 import { RecipientsField } from "./RecipientsField";
 import { SaveBar } from "./SaveBar";
 import { TimeField } from "./TimeField";

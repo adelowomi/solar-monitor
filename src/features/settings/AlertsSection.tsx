@@ -1,5 +1,5 @@
 import { GroupPanel } from "./GroupPanel";
-import { ErrorNotice, LoadingNotice } from "./Notice";
+import { ErrorNotice, LoadingNotice } from "../../shared/ui/Notice";
 import { NumberField } from "./NumberField";
 import { SaveBar } from "./SaveBar";
 import { useInvalidFields } from "./useInvalidFields";

@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { getApiV1AnalyticsRecordsOptions } from "../../../lib/api/@tanstack/react-query.gen";
 import { selectData } from "../../../shared/api/envelope";
-import { ErrorNotice, LoadingNotice } from "../Notice";
+import { ErrorNotice, LoadingNotice } from "../../../shared/ui/Notice";
+import { describeLoadError } from "../../../shared/api/describeLoadError";
 import stack from "../SectionStack.module.css";
 import styles from "./RecordsSection.module.css";
 
@@ -10,7 +11,7 @@ const MAX_FRACTION_DIGITS = 1;
 export function RecordsSection() {
   const query = useQuery({ ...getApiV1AnalyticsRecordsOptions(), select: selectData });
   if (query.isPending) return <LoadingNotice />;
-  if (query.isError) return <ErrorNotice error={query.error} />;
+  if (query.isError) return <ErrorNotice message={describeLoadError(query.error)} />;
   const data = query.data;
 
   return (

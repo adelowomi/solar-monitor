@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import fieldStyles from "./fields.module.css";
 import { GroupPanel } from "./GroupPanel";
-import { ErrorNotice, LoadingNotice, SuccessNotice } from "./Notice";
+import { ErrorNotice, LoadingNotice, SuccessNotice } from "../../shared/ui/Notice";
 import { SaveBar } from "./SaveBar";
 import { ToggleField } from "./ToggleField";
 import { useConfigurationForm } from "./useConfigurationForm";

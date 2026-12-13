@@ -13,7 +13,9 @@ import {
 } from "../chartStyle";
 import { CsvDownloadButton } from "../CsvDownloadButton";
 import { useLastThirtyDays } from "../dateRange";
-import { EmptyNotice, ErrorNotice, LoadingNotice } from "../Notice";
+import { EmptyNotice } from "../EmptyNotice";
+import { ErrorNotice, LoadingNotice } from "../../../shared/ui/Notice";
+import { describeLoadError } from "../../../shared/api/describeLoadError";
 import { SectionPanel } from "../SectionPanel";
 import stack from "../SectionStack.module.css";
 import { StatTile } from "../StatTile";
@@ -28,7 +30,7 @@ export function SolarHistorySection() {
   const range = useLastThirtyDays();
   const query = useQuery({ ...getApiV1DaysOptions({ query: range }), select: selectData });
   if (query.isPending) return <LoadingNotice />;
-  if (query.isError) return <ErrorNotice error={query.error} />;
+  if (query.isError) return <ErrorNotice message={describeLoadError(query.error)} />;
   const days = query.data;
   if (days.length === 0) return <EmptyNotice />;
 

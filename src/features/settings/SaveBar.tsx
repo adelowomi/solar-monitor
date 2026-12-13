@@ -1,5 +1,5 @@
 import { Save } from "lucide-react";
-import { ErrorNotice } from "./Notice";
+import { ErrorNotice } from "../../shared/ui/Notice";
 import styles from "./SaveBar.module.css";
 
 interface SaveBarProps {
