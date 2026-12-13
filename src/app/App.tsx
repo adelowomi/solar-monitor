@@ -6,7 +6,7 @@ import { createQueryClient } from "../shared/api/queryClient";
 import { readApiConfig } from "../shared/env";
 import type { ApiConfig } from "../shared/env";
 import { ConfigMissing } from "./ConfigMissing";
-import { routes } from "./routes";
+import { createRoutes } from "./routes";
 
 const environmentConfig = readApiConfig();
 if (environmentConfig) configureApiClient(environmentConfig);
@@ -17,9 +17,9 @@ interface AppProps {
 
 export function App({ apiConfig = environmentConfig }: AppProps) {
   const [queryClient] = useState(createQueryClient);
-  const [router] = useState(() => createBrowserRouter(routes));
+  const [router] = useState(() => (apiConfig ? createBrowserRouter(createRoutes(apiConfig)) : null));
 
-  if (!apiConfig) return <ConfigMissing />;
+  if (!apiConfig || !router) return <ConfigMissing />;
 
   return (
     <QueryClientProvider client={queryClient}>

@@ -1,18 +1,95 @@
-import { render, screen, within } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { AlarmController } from "../features/alerts/useAlarm";
+import type { HouseData } from "../features/now/useHouseData";
+import { getApiEventsPushDevicesOptions } from "../lib/api/@tanstack/react-query.gen";
+import type { AlertEvent } from "../shared/alertEvent";
 import { App } from "./App";
-import { routes } from "./routes";
+import { createRoutes } from "./routes";
+
+const API_CONFIG = { baseUrl: "https://api.test", apiKey: "test-key" };
+
+const arm = vi.fn(() => Promise.resolve());
+const testAlarm = vi.fn();
+const dismiss = vi.fn();
+const useAlarmMock = vi.fn();
+
+vi.mock("../features/alerts/useAlarm", () => ({
+  useAlarm: (options: unknown): AlarmController => useAlarmMock(options) as AlarmController,
+}));
+
+const HOUSE_DATA: HouseData = {
+  state: { kind: "stale", lastReadingAt: null },
+  samples: [],
+  loadSteps: [],
+  forecast: null,
+  todaySolar: [],
+  weekGridUptimePercent: null,
+};
+
+vi.mock("../features/now/useHouseData", () => ({ useHouseData: () => HOUSE_DATA }));
+
+const GRID_LOST: AlertEvent = {
+  id: "event-1",
+  type: "grid_lost",
+  occurredAt: "2026-12-13T21:00:00Z",
+  severity: "critical",
+  title: "Grid power lost",
+  body: "The house is on battery.",
+  replay: false,
+  sample: {
+    gridOn: false,
+    batterySoc: 80,
+    generationPowerKw: 0,
+    totalActivePowerKw: 1,
+    faultId: 0,
+    acInputVoltage: 0,
+    maxHeatSinkTempC: 40,
+  },
+};
+
+function controllerFor(overrides: Partial<AlarmController>): AlarmController {
+  return {
+    status: "never_armed",
+    isStreamConnected: false,
+    isPushUnavailable: false,
+    activeAlert: null,
+    recentEvents: [],
+    lastAutoArmOutcome: null,
+    wakeLockStatus: "idle",
+    arm,
+    testAlarm,
+    dismiss,
+    ...overrides,
+  } as AlarmController;
+}
 
 function renderAt(path: string) {
-  const router = createMemoryRouter(routes, { initialEntries: [path] });
-  render(<RouterProvider router={router} />);
+  const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+  queryClient.setQueryData(getApiEventsPushDevicesOptions().queryKey, []);
+  const router = createMemoryRouter(createRoutes(API_CONFIG), { initialEntries: [path] });
+  render(
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  );
 }
 
 describe("AppShell", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    useAlarmMock.mockReturnValue(controllerFor({}));
+  });
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+  });
+
   it("renders the Now page at / with History in the main nav", () => {
     renderAt("/");
-    expect(screen.getByRole("heading", { name: "Now" })).toBeInTheDocument();
+    expect(screen.getByRole("radiogroup", { name: "View" })).toBeInTheDocument();
     const mainNav = screen.getByRole("navigation", { name: "Main" });
     expect(within(mainNav).getByRole("link", { name: "History" })).toBeInTheDocument();
   });
@@ -36,5 +113,47 @@ describe("AppShell", () => {
   it("shows the config-missing screen when env is absent", () => {
     render(<App apiConfig={null} />);
     expect(screen.getByText(/VITE_SUNHOUSE_API_BASE/)).toBeInTheDocument();
+  });
+
+  it("mounts one alarm with the API config and saves the arming intent", () => {
+    renderAt("/history");
+
+    expect(useAlarmMock).toHaveBeenCalled();
+    const options = useAlarmMock.mock.calls[0]?.[0] as {
+      apiBase: string;
+      apiKey: string;
+      onArmIntent: () => void;
+    };
+    expect(options.apiBase).toBe(API_CONFIG.baseUrl);
+    expect(options.apiKey).toBe(API_CONFIG.apiKey);
+    act(() => {
+      options.onArmIntent();
+    });
+    expect(localStorage.getItem("sunhouse_settings")).toContain('"alarmArmIntent":true');
+  });
+
+  it("arms from the pill on every route", () => {
+    renderAt("/settings");
+    fireEvent.click(screen.getByRole("button", { name: /enable alarm/i }));
+    expect(arm).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows the banner for an active alert", () => {
+    useAlarmMock.mockReturnValue(controllerFor({ status: "armed", activeAlert: GRID_LOST }));
+    renderAt("/history");
+    expect(screen.getByText("Grid power lost")).toBeInTheDocument();
+  });
+
+  it("gives the Control room the alarm summary and recent events", () => {
+    useAlarmMock.mockReturnValue(
+      controllerFor({ status: "armed", isStreamConnected: true, recentEvents: [GRID_LOST] }),
+    );
+    localStorage.setItem("sunhouse_settings", JSON.stringify({ defaultView: "control" }));
+    renderAt("/");
+
+    expect(screen.getByText("ARMED")).toBeInTheDocument();
+    expect(screen.getByText(/Stream connected/)).toBeInTheDocument();
+    expect(screen.getByText(/Sounds on: grid lost, load added\./)).toBeInTheDocument();
+    expect(screen.getByText(/no phones get push/)).toBeInTheDocument();
   });
 });

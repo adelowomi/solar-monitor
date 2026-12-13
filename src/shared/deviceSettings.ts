@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useSyncExternalStore } from "react";
 import {
   ALERT_EVENT_TYPES,
   type AlarmEventSetting,
@@ -82,34 +82,68 @@ export function mergeStoredSettings(stored: unknown): DeviceSettings {
   };
 }
 
-function loadSettings(): DeviceSettings {
+const listeners = new Set<() => void>();
+let cachedRaw: string | null = null;
+let cachedSettings: DeviceSettings = DEFAULT_DEVICE_SETTINGS;
+// Held only when storage refuses writes, so the change still applies for this session.
+let unsavedSettings: DeviceSettings | null = null;
+
+function readRaw(): string | null {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_DEVICE_SETTINGS;
-    return mergeStoredSettings(JSON.parse(raw));
+    return localStorage.getItem(STORAGE_KEY);
   } catch (error) {
     console.warn("Could not read stored device settings", error);
+    return null;
+  }
+}
+
+function parseSettings(raw: string | null): DeviceSettings {
+  if (!raw) return DEFAULT_DEVICE_SETTINGS;
+  try {
+    return mergeStoredSettings(JSON.parse(raw));
+  } catch (error) {
+    console.warn("Could not parse stored device settings", error);
     return DEFAULT_DEVICE_SETTINGS;
   }
+}
+
+// Re-reads storage on every snapshot (cached by raw text), so every component
+// sees one source of truth and a write from one never clobbers another's.
+function getSnapshot(): DeviceSettings {
+  if (unsavedSettings) return unsavedSettings;
+  const raw = readRaw();
+  if (raw !== cachedRaw) {
+    cachedRaw = raw;
+    cachedSettings = parseSettings(raw);
+  }
+  return cachedSettings;
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function saveSettings(patch: Partial<DeviceSettings>): void {
+  const next = { ...getSnapshot(), ...patch };
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    unsavedSettings = null;
+  } catch (error) {
+    console.warn("Could not save device settings", error);
+    unsavedSettings = next;
+  }
+  listeners.forEach((listener) => {
+    listener();
+  });
 }
 
 export function useDeviceSettings(): {
   settings: DeviceSettings;
   updateSettings: (patch: Partial<DeviceSettings>) => void;
 } {
-  const [settings, setSettingsState] = useState<DeviceSettings>(loadSettings);
-
-  const updateSettings = useCallback((patch: Partial<DeviceSettings>) => {
-    setSettingsState((previous) => {
-      const next = { ...previous, ...patch };
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      } catch (error) {
-        console.warn("Could not save device settings", error);
-      }
-      return next;
-    });
-  }, []);
-
-  return { settings, updateSettings };
+  const settings = useSyncExternalStore(subscribe, getSnapshot);
+  return { settings, updateSettings: saveSettings };
 }
