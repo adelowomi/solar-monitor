@@ -42,7 +42,6 @@ function budgetSentence(budget: BatteryBudget, hoursLeft: number | null, takenAt
   }
 }
 
-/** The words on the Signal screen for each house state. */
 /** A low battery is never reassured: only the sunrise time, when known. */
 function lowBatterySentence(budget: BatteryBudget): string {
   if (budget.kind === "within" || budget.kind === "over") {
@@ -51,6 +50,7 @@ function lowBatterySentence(budget: BatteryBudget): string {
   return "";
 }
 
+/** The words on the Signal screen for each house state. */
 export function describeSignal(state: HouseState): SignalCopy {
   switch (state.kind) {
     case "stale":
