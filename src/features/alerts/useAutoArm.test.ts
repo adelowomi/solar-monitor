@@ -92,6 +92,27 @@ describe("useAutoArm", () => {
     expect(alarm.unlock).toHaveBeenCalledTimes(2);
   });
 
+  it("arms on a phone tap, where the browser only allows sound at the end of the tap", async () => {
+    // Touch input grants user activation on pointerup/touchend, not pointerdown,
+    // so the pointerdown unlock is refused and the tap's end must try again.
+    const alarm = createFakeAlarm("blocked", "blocked", "arms");
+    const { result } = renderHook(() => useAutoArm({ alarm, isArmIntended: true }));
+    await waitFor(() => { expect(result.current.lastLoadOutcome).toBe("needed_click"); });
+
+    await settleAfter(() => { fireEvent.pointerDown(document, { pointerType: "touch" }); });
+    await settleAfter(() => { fireEvent.pointerUp(document, { pointerType: "touch" }); });
+    expect(alarm.unlock).toHaveBeenCalledTimes(3);
+    expect(alarm.isArmed()).toBe(true);
+  });
+
+  it("arms on touchend for browsers without pointer events", async () => {
+    const alarm = createFakeAlarm("blocked", "arms");
+    const { result } = renderHook(() => useAutoArm({ alarm, isArmIntended: true }));
+    await waitFor(() => { expect(result.current.lastLoadOutcome).toBe("needed_click"); });
+    await settleAfter(() => { fireEvent.touchEnd(document); });
+    expect(alarm.unlock).toHaveBeenCalledTimes(2);
+  });
+
   it("keeps waiting for a gesture when the gesture's own unlock fails", async () => {
     const alarm = createFakeAlarm("blocked", "blocked", "arms");
     const { result } = renderHook(() => useAutoArm({ alarm, isArmIntended: true }));

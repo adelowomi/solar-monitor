@@ -4,6 +4,11 @@ import type { Alarm } from "./alarm";
 
 const STORAGE_KEY = "sunhouse_autoarm_last_load";
 
+// Browsers allow sound from different moments of a gesture: a mouse press on
+// pointerdown, a touch tap only on pointerup/touchend, a key on keydown.
+// Listening to all of them means whichever one carries the permission arms it.
+const ARMING_GESTURES = ["pointerdown", "pointerup", "touchend", "keydown"] as const;
+
 interface UseAutoArmOptions {
   alarm: Alarm;
   isArmIntended: boolean;
@@ -74,15 +79,13 @@ export function useAutoArm({ alarm, isArmIntended }: UseAutoArmOptions): {
 
     const detachGestureListeners = () => {
       hasGestureListeners = false;
-      document.removeEventListener("pointerdown", handleGesture);
-      document.removeEventListener("keydown", handleGesture);
+      for (const gesture of ARMING_GESTURES) document.removeEventListener(gesture, handleGesture);
     };
 
     const attachGestureListeners = () => {
       if (hasGestureListeners || isDisposed) return;
       hasGestureListeners = true;
-      document.addEventListener("pointerdown", handleGesture);
-      document.addEventListener("keydown", handleGesture);
+      for (const gesture of ARMING_GESTURES) document.addEventListener(gesture, handleGesture);
     };
 
     const attemptUnlock = async (): Promise<boolean> => {
