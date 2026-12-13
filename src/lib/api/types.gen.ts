@@ -4,6 +4,11 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
+export type AddPhoneRecipientRequest = {
+    name: string;
+    userKey: string;
+};
+
 export type ApiResponse = {
     success: boolean;
     message: string;
@@ -45,6 +50,8 @@ export type ConfigurationDto = {
     webhookOnGridRestored: boolean;
     webhookOnFault: boolean;
     pvStringDriftPercentThreshold: number;
+    phoneAlarmsEnabled: boolean;
+    pushoverConfigured: boolean;
     recipients: Array<string>;
     emailConfigured: boolean;
     emailOnGridLost: boolean;
@@ -341,6 +348,41 @@ export type PerformanceRatioDtoApiResponse = {
     statusCode: number;
 };
 
+export type PhoneAlarmTestDto = {
+    recipientCount: number;
+};
+
+export type PhoneAlarmTestDtoApiResponse = {
+    success: boolean;
+    message: string;
+    data?: PhoneAlarmTestDto;
+    error?: ErrorResponse;
+    statusCode: number;
+};
+
+export type PhoneRecipientDto = {
+    id: number;
+    name: string;
+    userKeyMasked: string;
+    enabled: boolean;
+};
+
+export type PhoneRecipientDtoApiResponse = {
+    success: boolean;
+    message: string;
+    data?: PhoneRecipientDto;
+    error?: ErrorResponse;
+    statusCode: number;
+};
+
+export type PhoneRecipientDtoIReadOnlyListApiResponse = {
+    success: boolean;
+    message: string;
+    data?: Array<PhoneRecipientDto> | null;
+    error?: ErrorResponse;
+    statusCode: number;
+};
+
 export type PollerStatusDto = {
     credentialsConfigured: boolean;
     account?: string | null;
@@ -506,6 +548,9 @@ export type UpdateConfigurationRequest = {
     webhookOnGridRestored?: boolean | null;
     webhookOnFault?: boolean | null;
     pvStringDriftPercentThreshold?: number | null;
+    phoneAlarmsEnabled?: boolean | null;
+    pushoverAppToken?: string | null;
+    clearPushoverAppToken?: boolean | null;
     recipients?: Array<string> | null;
     emailOnGridLost?: boolean | null;
     emailOnGridRestored?: boolean | null;
@@ -888,6 +933,128 @@ export type GetHealthResponses = {
      */
     200: unknown;
 };
+
+export type GetApiV1PhoneAlarmsRecipientsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/phone-alarms/recipients';
+};
+
+export type GetApiV1PhoneAlarmsRecipientsErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ApiResponse;
+};
+
+export type GetApiV1PhoneAlarmsRecipientsError = GetApiV1PhoneAlarmsRecipientsErrors[keyof GetApiV1PhoneAlarmsRecipientsErrors];
+
+export type GetApiV1PhoneAlarmsRecipientsResponses = {
+    /**
+     * OK
+     */
+    200: PhoneRecipientDtoIReadOnlyListApiResponse;
+};
+
+export type GetApiV1PhoneAlarmsRecipientsResponse = GetApiV1PhoneAlarmsRecipientsResponses[keyof GetApiV1PhoneAlarmsRecipientsResponses];
+
+export type PostApiV1PhoneAlarmsRecipientsData = {
+    body?: AddPhoneRecipientRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/phone-alarms/recipients';
+};
+
+export type PostApiV1PhoneAlarmsRecipientsErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ApiResponse;
+    /**
+     * Conflict
+     */
+    409: ApiResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ApiResponse;
+};
+
+export type PostApiV1PhoneAlarmsRecipientsError = PostApiV1PhoneAlarmsRecipientsErrors[keyof PostApiV1PhoneAlarmsRecipientsErrors];
+
+export type PostApiV1PhoneAlarmsRecipientsResponses = {
+    /**
+     * Created
+     */
+    201: PhoneRecipientDtoApiResponse;
+};
+
+export type PostApiV1PhoneAlarmsRecipientsResponse = PostApiV1PhoneAlarmsRecipientsResponses[keyof PostApiV1PhoneAlarmsRecipientsResponses];
+
+export type DeleteApiV1PhoneAlarmsRecipientsByIdData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/v1/phone-alarms/recipients/{id}';
+};
+
+export type DeleteApiV1PhoneAlarmsRecipientsByIdErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ApiResponse;
+    /**
+     * Not Found
+     */
+    404: ApiResponse;
+};
+
+export type DeleteApiV1PhoneAlarmsRecipientsByIdError = DeleteApiV1PhoneAlarmsRecipientsByIdErrors[keyof DeleteApiV1PhoneAlarmsRecipientsByIdErrors];
+
+export type DeleteApiV1PhoneAlarmsRecipientsByIdResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponse;
+};
+
+export type DeleteApiV1PhoneAlarmsRecipientsByIdResponse = DeleteApiV1PhoneAlarmsRecipientsByIdResponses[keyof DeleteApiV1PhoneAlarmsRecipientsByIdResponses];
+
+export type PostApiV1PhoneAlarmsTestData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/phone-alarms/test';
+};
+
+export type PostApiV1PhoneAlarmsTestErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ApiResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ApiResponse;
+    /**
+     * Too Many Requests
+     */
+    429: ApiResponse;
+};
+
+export type PostApiV1PhoneAlarmsTestError = PostApiV1PhoneAlarmsTestErrors[keyof PostApiV1PhoneAlarmsTestErrors];
+
+export type PostApiV1PhoneAlarmsTestResponses = {
+    /**
+     * OK
+     */
+    200: PhoneAlarmTestDtoApiResponse;
+};
+
+export type PostApiV1PhoneAlarmsTestResponse = PostApiV1PhoneAlarmsTestResponses[keyof PostApiV1PhoneAlarmsTestResponses];
 
 export type GetApiV1PollerStatusData = {
     body?: never;

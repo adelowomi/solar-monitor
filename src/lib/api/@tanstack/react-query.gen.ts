@@ -3,8 +3,8 @@
 import { type DefaultError, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { deleteApiEventsPushSubscribe, getApiEventsPushDevices, getApiEventsPushKey, getApiEventsStream, getApiV1AnalyticsBatteryHealth, getApiV1AnalyticsConsumption, getApiV1AnalyticsForecastOvernight, getApiV1AnalyticsOutagesHeatmap, getApiV1AnalyticsOutagesSummary, getApiV1AnalyticsPerformanceByDate, getApiV1AnalyticsRecords, getApiV1AnalyticsSavings, getApiV1AnalyticsStringsAnomalies, getApiV1Configuration, getApiV1Current, getApiV1Days, getApiV1DaysByDate, getApiV1ExportDaysCsv, getApiV1MonthsByYearByMonth, getApiV1Outages, getApiV1PollerStatus, getApiV1Samples, getApiV1YearsByYear, getHealth, type Options, patchApiV1Configuration, postApiEventsPresence, postApiEventsPushSubscribe, postApiV1DaysRecomputeEnergy, postApiV1EmailTest, postApiV1PollerCredentials, postApiV1PollerRefresh } from '../sdk.gen';
-import type { DeleteApiEventsPushSubscribeData, GetApiEventsPushDevicesData, GetApiEventsPushDevicesResponse, GetApiEventsPushKeyData, GetApiEventsPushKeyResponse, GetApiEventsStreamData, GetApiV1AnalyticsBatteryHealthData, GetApiV1AnalyticsBatteryHealthResponse, GetApiV1AnalyticsConsumptionData, GetApiV1AnalyticsConsumptionResponse, GetApiV1AnalyticsForecastOvernightData, GetApiV1AnalyticsForecastOvernightError, GetApiV1AnalyticsForecastOvernightResponse, GetApiV1AnalyticsOutagesHeatmapData, GetApiV1AnalyticsOutagesHeatmapError, GetApiV1AnalyticsOutagesHeatmapResponse, GetApiV1AnalyticsOutagesSummaryData, GetApiV1AnalyticsOutagesSummaryError, GetApiV1AnalyticsOutagesSummaryResponse, GetApiV1AnalyticsPerformanceByDateData, GetApiV1AnalyticsPerformanceByDateError, GetApiV1AnalyticsPerformanceByDateResponse, GetApiV1AnalyticsRecordsData, GetApiV1AnalyticsRecordsResponse, GetApiV1AnalyticsSavingsData, GetApiV1AnalyticsSavingsError, GetApiV1AnalyticsSavingsResponse, GetApiV1AnalyticsStringsAnomaliesData, GetApiV1AnalyticsStringsAnomaliesError, GetApiV1AnalyticsStringsAnomaliesResponse, GetApiV1ConfigurationData, GetApiV1ConfigurationError, GetApiV1ConfigurationResponse, GetApiV1CurrentData, GetApiV1CurrentError, GetApiV1CurrentResponse, GetApiV1DaysByDateData, GetApiV1DaysByDateError, GetApiV1DaysByDateResponse, GetApiV1DaysData, GetApiV1DaysError, GetApiV1DaysResponse, GetApiV1ExportDaysCsvData, GetApiV1ExportDaysCsvError, GetApiV1ExportDaysCsvResponse, GetApiV1MonthsByYearByMonthData, GetApiV1MonthsByYearByMonthError, GetApiV1MonthsByYearByMonthResponse, GetApiV1OutagesData, GetApiV1OutagesError, GetApiV1OutagesResponse, GetApiV1PollerStatusData, GetApiV1PollerStatusError, GetApiV1PollerStatusResponse, GetApiV1SamplesData, GetApiV1SamplesError, GetApiV1SamplesResponse, GetApiV1YearsByYearData, GetApiV1YearsByYearError, GetApiV1YearsByYearResponse, GetHealthData, PatchApiV1ConfigurationData, PatchApiV1ConfigurationError, PatchApiV1ConfigurationResponse, PostApiEventsPresenceData, PostApiEventsPushSubscribeData, PostApiV1DaysRecomputeEnergyData, PostApiV1DaysRecomputeEnergyError, PostApiV1DaysRecomputeEnergyResponse, PostApiV1EmailTestData, PostApiV1EmailTestError, PostApiV1EmailTestResponse, PostApiV1PollerCredentialsData, PostApiV1PollerCredentialsError, PostApiV1PollerCredentialsResponse, PostApiV1PollerRefreshData, PostApiV1PollerRefreshError, PostApiV1PollerRefreshResponse } from '../types.gen';
+import { deleteApiEventsPushSubscribe, deleteApiV1PhoneAlarmsRecipientsById, getApiEventsPushDevices, getApiEventsPushKey, getApiEventsStream, getApiV1AnalyticsBatteryHealth, getApiV1AnalyticsConsumption, getApiV1AnalyticsForecastOvernight, getApiV1AnalyticsOutagesHeatmap, getApiV1AnalyticsOutagesSummary, getApiV1AnalyticsPerformanceByDate, getApiV1AnalyticsRecords, getApiV1AnalyticsSavings, getApiV1AnalyticsStringsAnomalies, getApiV1Configuration, getApiV1Current, getApiV1Days, getApiV1DaysByDate, getApiV1ExportDaysCsv, getApiV1MonthsByYearByMonth, getApiV1Outages, getApiV1PhoneAlarmsRecipients, getApiV1PollerStatus, getApiV1Samples, getApiV1YearsByYear, getHealth, type Options, patchApiV1Configuration, postApiEventsPresence, postApiEventsPushSubscribe, postApiV1DaysRecomputeEnergy, postApiV1EmailTest, postApiV1PhoneAlarmsRecipients, postApiV1PhoneAlarmsTest, postApiV1PollerCredentials, postApiV1PollerRefresh } from '../sdk.gen';
+import type { DeleteApiEventsPushSubscribeData, DeleteApiV1PhoneAlarmsRecipientsByIdData, DeleteApiV1PhoneAlarmsRecipientsByIdError, DeleteApiV1PhoneAlarmsRecipientsByIdResponse, GetApiEventsPushDevicesData, GetApiEventsPushDevicesResponse, GetApiEventsPushKeyData, GetApiEventsPushKeyResponse, GetApiEventsStreamData, GetApiV1AnalyticsBatteryHealthData, GetApiV1AnalyticsBatteryHealthResponse, GetApiV1AnalyticsConsumptionData, GetApiV1AnalyticsConsumptionResponse, GetApiV1AnalyticsForecastOvernightData, GetApiV1AnalyticsForecastOvernightError, GetApiV1AnalyticsForecastOvernightResponse, GetApiV1AnalyticsOutagesHeatmapData, GetApiV1AnalyticsOutagesHeatmapError, GetApiV1AnalyticsOutagesHeatmapResponse, GetApiV1AnalyticsOutagesSummaryData, GetApiV1AnalyticsOutagesSummaryError, GetApiV1AnalyticsOutagesSummaryResponse, GetApiV1AnalyticsPerformanceByDateData, GetApiV1AnalyticsPerformanceByDateError, GetApiV1AnalyticsPerformanceByDateResponse, GetApiV1AnalyticsRecordsData, GetApiV1AnalyticsRecordsResponse, GetApiV1AnalyticsSavingsData, GetApiV1AnalyticsSavingsError, GetApiV1AnalyticsSavingsResponse, GetApiV1AnalyticsStringsAnomaliesData, GetApiV1AnalyticsStringsAnomaliesError, GetApiV1AnalyticsStringsAnomaliesResponse, GetApiV1ConfigurationData, GetApiV1ConfigurationError, GetApiV1ConfigurationResponse, GetApiV1CurrentData, GetApiV1CurrentError, GetApiV1CurrentResponse, GetApiV1DaysByDateData, GetApiV1DaysByDateError, GetApiV1DaysByDateResponse, GetApiV1DaysData, GetApiV1DaysError, GetApiV1DaysResponse, GetApiV1ExportDaysCsvData, GetApiV1ExportDaysCsvError, GetApiV1ExportDaysCsvResponse, GetApiV1MonthsByYearByMonthData, GetApiV1MonthsByYearByMonthError, GetApiV1MonthsByYearByMonthResponse, GetApiV1OutagesData, GetApiV1OutagesError, GetApiV1OutagesResponse, GetApiV1PhoneAlarmsRecipientsData, GetApiV1PhoneAlarmsRecipientsError, GetApiV1PhoneAlarmsRecipientsResponse, GetApiV1PollerStatusData, GetApiV1PollerStatusError, GetApiV1PollerStatusResponse, GetApiV1SamplesData, GetApiV1SamplesError, GetApiV1SamplesResponse, GetApiV1YearsByYearData, GetApiV1YearsByYearError, GetApiV1YearsByYearResponse, GetHealthData, PatchApiV1ConfigurationData, PatchApiV1ConfigurationError, PatchApiV1ConfigurationResponse, PostApiEventsPresenceData, PostApiEventsPushSubscribeData, PostApiV1DaysRecomputeEnergyData, PostApiV1DaysRecomputeEnergyError, PostApiV1DaysRecomputeEnergyResponse, PostApiV1EmailTestData, PostApiV1EmailTestError, PostApiV1EmailTestResponse, PostApiV1PhoneAlarmsRecipientsData, PostApiV1PhoneAlarmsRecipientsError, PostApiV1PhoneAlarmsRecipientsResponse, PostApiV1PhoneAlarmsTestData, PostApiV1PhoneAlarmsTestError, PostApiV1PhoneAlarmsTestResponse, PostApiV1PollerCredentialsData, PostApiV1PollerCredentialsError, PostApiV1PollerCredentialsResponse, PostApiV1PollerRefreshData, PostApiV1PollerRefreshError, PostApiV1PollerRefreshResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -260,6 +260,63 @@ export const getHealthOptions = (options?: Options<GetHealthData>) => queryOptio
     },
     queryKey: getHealthQueryKey(options)
 });
+
+export const getApiV1PhoneAlarmsRecipientsQueryKey = (options?: Options<GetApiV1PhoneAlarmsRecipientsData>) => createQueryKey('getApiV1PhoneAlarmsRecipients', options);
+
+export const getApiV1PhoneAlarmsRecipientsOptions = (options?: Options<GetApiV1PhoneAlarmsRecipientsData>) => queryOptions<GetApiV1PhoneAlarmsRecipientsResponse, GetApiV1PhoneAlarmsRecipientsError, GetApiV1PhoneAlarmsRecipientsResponse, ReturnType<typeof getApiV1PhoneAlarmsRecipientsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getApiV1PhoneAlarmsRecipients({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getApiV1PhoneAlarmsRecipientsQueryKey(options)
+});
+
+export const postApiV1PhoneAlarmsRecipientsMutation = (options?: Partial<Options<PostApiV1PhoneAlarmsRecipientsData>>): UseMutationOptions<PostApiV1PhoneAlarmsRecipientsResponse, PostApiV1PhoneAlarmsRecipientsError, Options<PostApiV1PhoneAlarmsRecipientsData>> => {
+    const mutationOptions: UseMutationOptions<PostApiV1PhoneAlarmsRecipientsResponse, PostApiV1PhoneAlarmsRecipientsError, Options<PostApiV1PhoneAlarmsRecipientsData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await postApiV1PhoneAlarmsRecipients({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const deleteApiV1PhoneAlarmsRecipientsByIdMutation = (options?: Partial<Options<DeleteApiV1PhoneAlarmsRecipientsByIdData>>): UseMutationOptions<DeleteApiV1PhoneAlarmsRecipientsByIdResponse, DeleteApiV1PhoneAlarmsRecipientsByIdError, Options<DeleteApiV1PhoneAlarmsRecipientsByIdData>> => {
+    const mutationOptions: UseMutationOptions<DeleteApiV1PhoneAlarmsRecipientsByIdResponse, DeleteApiV1PhoneAlarmsRecipientsByIdError, Options<DeleteApiV1PhoneAlarmsRecipientsByIdData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteApiV1PhoneAlarmsRecipientsById({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const postApiV1PhoneAlarmsTestMutation = (options?: Partial<Options<PostApiV1PhoneAlarmsTestData>>): UseMutationOptions<PostApiV1PhoneAlarmsTestResponse, PostApiV1PhoneAlarmsTestError, Options<PostApiV1PhoneAlarmsTestData>> => {
+    const mutationOptions: UseMutationOptions<PostApiV1PhoneAlarmsTestResponse, PostApiV1PhoneAlarmsTestError, Options<PostApiV1PhoneAlarmsTestData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await postApiV1PhoneAlarmsTest({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
 
 export const getApiV1PollerStatusQueryKey = (options?: Options<GetApiV1PollerStatusData>) => createQueryKey('getApiV1PollerStatus', options);
 
