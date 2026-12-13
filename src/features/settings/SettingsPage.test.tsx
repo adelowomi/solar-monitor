@@ -1,0 +1,195 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { client } from "../../lib/api/client.gen";
+import type { ConfigurationDto, PollerStatusDto, PushDeviceDto } from "../../lib/api/types.gen";
+import type { AutoArmOutcome, WakeLockStatus } from "../../shared/alertEvent";
+import { SettingsPage } from "./SettingsPage";
+
+const HTTP_OK = 200;
+const HTTP_BAD_REQUEST = 400;
+const CUTOFF_PERCENT = 12;
+
+const CONFIGURATION: ConfigurationDto = {
+  gridTariffNgnPerKwh: 225,
+  dieselTariffNgnPerKwh: 900,
+  installedCapacityKwp: 6.6,
+  batteryNominalKwh: 10,
+  batteryCutoffSocPercent: 10,
+  assumedSunHoursPerDay: 5,
+  sundownLocal: "18:30:00",
+  sunriseLocal: "06:30:00",
+  webhookUrl: null,
+  webhookSecretConfigured: false,
+  webhookOnGridLost: true,
+  webhookOnGridRestored: false,
+  webhookOnFault: true,
+  pvStringDriftPercentThreshold: 15,
+  recipients: ["owner@example.com"],
+  emailConfigured: true,
+  emailOnGridLost: true,
+  emailOnGridRestored: true,
+  emailOnFault: true,
+  emailOnLowBattery: true,
+  lowBatterySocThreshold: 30,
+  alertOnHighTemp: true,
+  highTempThreshold: 70,
+  alertOnLoadAdded: true,
+  loadAddedThresholdKw: 1,
+  emailOnLongOutage: true,
+  longOutageMinutesThreshold: 120,
+  emailDailySummaryAtLocal: "07:00:00",
+  emailMidDaySummaryAtLocal: null,
+  emailWeeklySummaryAtLocal: null,
+  emailWeeklySummaryDay: "sunday",
+};
+
+const POLLER_STATUS: PollerStatusDto = {
+  credentialsConfigured: true,
+  account: "owner@siseli.test",
+  pollIntervalSeconds: 60,
+};
+
+const PUSH_DEVICE: PushDeviceDto = {
+  id: 1,
+  deviceId: "device-1",
+  label: "Kitchen laptop",
+  userAgent: null,
+  lastSeenAt: "2026-12-13T10:00:00Z",
+  enabled: true,
+  endpoint: "https://push.example/endpoint-1",
+};
+
+interface RecordedRequest {
+  method: string;
+  path: string;
+  search: string;
+  body: unknown;
+}
+
+function envelope(data: unknown): Response {
+  return Response.json({ success: true, message: "ok", data, statusCode: HTTP_OK });
+}
+
+function installServer(options: { patchStatus?: number } = {}): RecordedRequest[] {
+  const recorded: RecordedRequest[] = [];
+  client.setConfig({
+    baseUrl: "https://api.test",
+    fetch: async (resource: RequestInfo | URL) => {
+      const input = new Request(resource);
+      const url = new URL(input.url);
+      const text = await input.clone().text();
+      const body: unknown = text ? JSON.parse(text) : undefined;
+      recorded.push({ method: input.method, path: url.pathname, search: url.search, body });
+      if (url.pathname === "/api/v1/configuration") {
+        if (input.method === "PATCH" && options.patchStatus === HTTP_BAD_REQUEST) {
+          return Response.json(
+            { success: false, message: "bad", error: { code: "invalid", message: "Cutoff is out of range" } },
+            { status: HTTP_BAD_REQUEST },
+          );
+        }
+        return envelope(input.method === "PATCH" ? { ...CONFIGURATION, ...(body as object) } : CONFIGURATION);
+      }
+      if (url.pathname === "/api/v1/poller/status") return envelope(POLLER_STATUS);
+      if (url.pathname === "/api/events/push/devices") return Response.json([PUSH_DEVICE]);
+      return Response.json({}, { status: HTTP_OK });
+    },
+  });
+  return recorded;
+}
+
+function renderSettings(props: { lastAutoArmOutcome?: AutoArmOutcome | null; wakeLockStatus?: WakeLockStatus } = {}) {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  render(
+    <QueryClientProvider client={queryClient}>
+      <SettingsPage
+        onTestAlarm={vi.fn()}
+        lastAutoArmOutcome={props.lastAutoArmOutcome ?? null}
+        wakeLockStatus={props.wakeLockStatus ?? "idle"}
+      />
+    </QueryClientProvider>,
+  );
+}
+
+function groupNamed(name: string): HTMLElement {
+  return screen.getByRole("region", { name });
+}
+
+describe("SettingsPage", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+  afterEach(() => {
+    cleanup();
+    client.setConfig({ fetch: undefined });
+  });
+
+  it("saves home system fields", async () => {
+    const recorded = installServer();
+    renderSettings();
+    const cutoff = await screen.findByLabelText("Inverter cutoff");
+    fireEvent.change(cutoff, { target: { value: String(CUTOFF_PERCENT) } });
+    fireEvent.click(within(groupNamed("Home system")).getByRole("button", { name: "Save" }));
+    await waitFor(() => {
+      expect(recorded.some((request) => request.method === "PATCH")).toBe(true);
+    });
+    const patch = recorded.find((request) => request.method === "PATCH");
+    const body = patch?.body as Record<string, unknown>;
+    expect(body.batteryCutoffSocPercent).toBe(CUTOFF_PERCENT);
+    expect(Object.keys(body).filter((key) => key.startsWith("email") || key === "recipients")).toEqual([]);
+  });
+
+  it("recipients round-trip as a list", async () => {
+    const recorded = installServer();
+    renderSettings();
+    const recipients = await screen.findByLabelText("Recipient emails");
+    fireEvent.change(recipients, { target: { value: "a@x.com, b@x.com" } });
+    fireEvent.click(within(groupNamed("Email")).getByRole("button", { name: "Save" }));
+    await waitFor(() => {
+      expect(recorded.some((request) => request.method === "PATCH")).toBe(true);
+    });
+    const body = recorded.find((request) => request.method === "PATCH")?.body as Record<string, unknown>;
+    expect(body.recipients).toEqual(["a@x.com", "b@x.com"]);
+  });
+
+  it("keeps a trailing comma while typing recipients", async () => {
+    installServer();
+    renderSettings();
+    const recipients = await screen.findByLabelText<HTMLInputElement>("Recipient emails");
+    fireEvent.change(recipients, { target: { value: "a@x.com," } });
+    expect(recipients.value).toBe("a@x.com,");
+  });
+
+  it("revoking a push device calls delete", async () => {
+    const recorded = installServer();
+    renderSettings();
+    fireEvent.click(await screen.findByRole("button", { name: /Revoke/ }));
+    await waitFor(() => {
+      expect(recorded.some((request) => request.method === "DELETE")).toBe(true);
+    });
+    const request = recorded.find((candidate) => candidate.method === "DELETE");
+    expect(new URLSearchParams(request?.search).get("endpoint")).toBe(PUSH_DEVICE.endpoint);
+  });
+
+  it("guide reports last load", () => {
+    installServer();
+    renderSettings({ lastAutoArmOutcome: "needed_click" });
+    expect(screen.getByText(/needed a click/)).toBeInTheDocument();
+  });
+
+  it("guide reports an automatic arm", () => {
+    installServer();
+    renderSettings({ lastAutoArmOutcome: "armed_without_click" });
+    expect(screen.getByText(/armed by itself/)).toBeInTheDocument();
+  });
+
+  it("save failure is visible", async () => {
+    installServer({ patchStatus: HTTP_BAD_REQUEST });
+    renderSettings();
+    const cutoff = await screen.findByLabelText("Inverter cutoff");
+    fireEvent.change(cutoff, { target: { value: "99" } });
+    fireEvent.click(within(groupNamed("Home system")).getByRole("button", { name: "Save" }));
+    const alert = await within(groupNamed("Home system")).findByRole("alert");
+    expect(alert.textContent).toContain("Cutoff is out of range");
+  });
+});

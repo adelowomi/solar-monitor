@@ -5,7 +5,6 @@ import { AppShell } from "./AppShell";
 import { NowRoute } from "./NowRoute";
 import { SettingsRoute } from "./SettingsRoute";
 
-// Settings is a placeholder that a later task replaces with a feature page.
 export function createRoutes(apiConfig: ApiConfig): RouteObject[] {
   return [
     {

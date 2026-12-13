@@ -9,6 +9,7 @@ import { useDeviceSettings } from "../shared/deviceSettings";
 import type { ApiConfig } from "../shared/env";
 import styles from "./AppShell.module.css";
 import type { NowRouteContext } from "./NowRoute";
+import type { SettingsRouteContext } from "./SettingsRoute";
 import { TabBar } from "./TabBar";
 import { TopBar } from "./TopBar";
 import { useAlarmSummary } from "./useAlarmSummary";
@@ -36,7 +37,13 @@ export function AppShell({ apiConfig }: AppShellProps) {
     await alarm.arm();
     await queryClient.invalidateQueries({ queryKey: getApiEventsPushDevicesQueryKey() });
   }
-  const outletContext: NowRouteContext = { recentEvents: alarm.recentEvents, alarmSummary };
+  const outletContext: NowRouteContext & SettingsRouteContext = {
+    recentEvents: alarm.recentEvents,
+    alarmSummary,
+    onTestAlarm: alarm.testAlarm,
+    lastAutoArmOutcome: alarm.lastAutoArmOutcome,
+    wakeLockStatus: alarm.wakeLockStatus,
+  };
 
   return (
     <div className={styles.shell}>

@@ -1,4 +1,4 @@
-import { toSunhouseApiError } from "../../shared/api/envelope";
+import { toSunhouseApiError } from "./envelope";
 
 // The generated client throws the raw response body, which carries no status.
 const STATUS_UNKNOWN = 0;

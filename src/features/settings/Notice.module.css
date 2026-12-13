@@ -1,0 +1,26 @@
+.loading {
+  margin: 0;
+  font: 400 0.75rem var(--font-mono);
+  letter-spacing: 0.08em;
+  color: var(--control-muted);
+}
+
+.error,
+.success {
+  margin: 0;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.error {
+  border: 1px solid var(--control-warn-border);
+  background: var(--control-warn-bg);
+  color: var(--control-warn-ink);
+}
+
+.success {
+  border: 1px solid var(--control-border);
+  background: var(--control-green-bg);
+  color: var(--control-green);
+}

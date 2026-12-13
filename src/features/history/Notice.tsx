@@ -1,4 +1,4 @@
-import { describeLoadError } from "./describeLoadError";
+import { describeLoadError } from "../../shared/api/describeLoadError";
 import styles from "./Notice.module.css";
 
 export function LoadingNotice() {

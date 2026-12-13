@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Download } from "lucide-react";
 import { getApiV1ExportDaysCsv } from "../../lib/api/sdk.gen";
 import type { DateRange } from "./dateRange";
-import { describeLoadError } from "./describeLoadError";
+import { describeLoadError } from "../../shared/api/describeLoadError";
 import styles from "./CsvDownloadButton.module.css";
 
 async function downloadDaysCsv(range: DateRange): Promise<void> {

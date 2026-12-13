@@ -1,0 +1,33 @@
+.note {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--control-muted);
+}
+
+.note code {
+  font-family: var(--font-mono);
+  color: var(--control-subtle);
+}
+
+.clearButton {
+  align-self: flex-start;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--control-warn-border);
+  border-radius: 0.75rem;
+  background: var(--control-warn-bg);
+  color: var(--control-warn-ink);
+  font: 600 0.7rem var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.clearButton:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.clearButton:focus-visible {
+  outline: 2px solid var(--control-green);
+  outline-offset: 2px;
+}

@@ -1,0 +1,42 @@
+.note {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--control-muted);
+}
+
+.testRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.testButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--control-border);
+  border-radius: 0.75rem;
+  background: var(--control-cell);
+  color: var(--control-text);
+  font: 600 0.7rem var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.testButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.testButton:focus-visible {
+  outline: 2px solid var(--control-green);
+  outline-offset: 2px;
+}
+
+.badge {
+  font: 400 0.7rem var(--font-mono);
+  color: var(--control-green);
+}
