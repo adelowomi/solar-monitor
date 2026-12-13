@@ -415,6 +415,35 @@ const DAYS: { value: DayOfWeek; label: string }[] = [
   { value: "saturday", label: "Saturday" },
 ];
 
+// Holds the raw text so a trailing comma survives while typing the next address.
+function RecipientsInput({
+  recipients,
+  onChange,
+}: {
+  recipients: string[];
+  onChange: (recipients: string[]) => void;
+}) {
+  const [text, setText] = useState(() => recipients.join(", "));
+  return (
+    <input
+      type="text"
+      aria-label="Recipient emails"
+      value={text}
+      onChange={(e) => {
+        setText(e.target.value);
+        onChange(
+          e.target.value
+            .split(",")
+            .map((address) => address.trim())
+            .filter((address) => address.length > 0),
+        );
+      }}
+      placeholder="you@example.com, partner@example.com"
+      className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-amber-400/50"
+    />
+  );
+}
+
 function EmailTab({ client }: { client: SunhouseClient }) {
   const { config, setConfig, error, loading } = useConfig(client);
   const [saving, setSaving] = useState(false);
@@ -430,7 +459,7 @@ function EmailTab({ client }: { client: SunhouseClient }) {
     setStatus(null);
     try {
       const patch: UpdateConfigurationRequest = {
-        recipientEmail: config.recipientEmail ?? "",
+        recipients: config.recipients,
         emailOnGridLost: config.emailOnGridLost,
         emailOnGridRestored: config.emailOnGridRestored,
         emailOnFault: config.emailOnFault,
@@ -463,7 +492,7 @@ function EmailTab({ client }: { client: SunhouseClient }) {
       const result = await client.sendTestEmail({ to: null });
       setStatus({
         kind: result.sent ? "ok" : "err",
-        text: result.sent ? `Sent test email to ${result.recipient}` : "Test email was not sent",
+        text: result.sent ? `Sent test email to ${result.recipients.join(", ")}` : "Test email was not sent",
       });
     } catch (e) {
       setStatus({ kind: "err", text: e instanceof Error ? e.message : "Test send failed" });
@@ -476,22 +505,19 @@ function EmailTab({ client }: { client: SunhouseClient }) {
     <div className="space-y-4">
       <div className="rounded-3xl bg-white/[0.04] border border-white/[0.06] p-6">
         <h3 className="text-sm tracking-wide text-slate-400 mb-2 flex items-center gap-2">
-          <Mail className="w-4 h-4 text-emerald-300" /> Recipient
+          <Mail className="w-4 h-4 text-emerald-300" /> Recipients
         </h3>
         <p className="text-xs text-slate-500 mb-4">
-          The single inbox that receives every alert and summary email.
+          Every inbox here receives each alert and summary email. Separate addresses with commas.
         </p>
-        <input
-          type="email"
-          value={config.recipientEmail ?? ""}
-          onChange={(e) => setConfig({ ...config, recipientEmail: e.target.value })}
-          placeholder="you@example.com"
-          className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-amber-400/50"
+        <RecipientsInput
+          recipients={config.recipients}
+          onChange={(recipients) => setConfig({ ...config, recipients })}
         />
         <div className="flex gap-2 mt-3">
           <button
             onClick={sendTest}
-            disabled={testing || !config.recipientEmail}
+            disabled={testing || config.recipients.length === 0}
             className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-slate-200 hover:bg-white/10 disabled:opacity-40 transition text-sm"
           >
             <Send className="w-3.5 h-3.5" /> {testing ? "Sending…" : "Send test email"}
