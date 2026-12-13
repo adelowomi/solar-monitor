@@ -1,0 +1,59 @@
+.note {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--page-muted);
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: 0.8rem;
+  color: var(--page-ink);
+}
+
+.clearButton {
+  align-self: flex-start;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--page-danger-border);
+  border-radius: 0.75rem;
+  background: var(--page-danger-bg);
+  color: var(--page-danger-ink);
+  font: 600 0.7rem var(--page-font-label);
+  letter-spacing: var(--page-label-spacing);
+  text-transform: var(--page-label-transform);
+  cursor: pointer;
+}
+
+.test {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.testButton {
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--page-action-border);
+  border-radius: 0.75rem;
+  background: var(--page-action-bg);
+  color: var(--page-action-ink);
+  font: 600 0.7rem var(--page-font-label);
+  letter-spacing: var(--page-label-spacing);
+  text-transform: var(--page-label-transform);
+  cursor: pointer;
+}
+
+.clearButton:disabled,
+.testButton:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.clearButton:focus-visible,
+.testButton:focus-visible {
+  outline: 2px solid var(--page-accent);
+  outline-offset: 2px;
+}

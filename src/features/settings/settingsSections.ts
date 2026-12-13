@@ -9,6 +9,7 @@ export const HOME_SYSTEM_SECTION: SettingsSection = { title: "Home system", anch
 export const ALERTS_SECTION: SettingsSection = { title: "Alerts", anchorId: "alerts" };
 export const EMAIL_SECTION: SettingsSection = { title: "Email", anchorId: "email" };
 export const WEBHOOK_SECTION: SettingsSection = { title: "Webhook", anchorId: "webhook" };
+export const PHONE_ALARMS_SECTION: SettingsSection = { title: "Phone alarms", anchorId: "phone-alarms" };
 export const POLLER_SECTION: SettingsSection = { title: "Poller", anchorId: "poller" };
 
 export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
@@ -17,5 +18,6 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   ALERTS_SECTION,
   EMAIL_SECTION,
   WEBHOOK_SECTION,
+  PHONE_ALARMS_SECTION,
   POLLER_SECTION,
 ];

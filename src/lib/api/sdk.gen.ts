@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { DeleteApiEventsPushSubscribeData, DeleteApiEventsPushSubscribeResponses, GetApiEventsPushDevicesData, GetApiEventsPushDevicesResponses, GetApiEventsPushKeyData, GetApiEventsPushKeyResponses, GetApiEventsStreamData, GetApiEventsStreamResponses, GetApiV1AnalyticsBatteryHealthData, GetApiV1AnalyticsBatteryHealthResponses, GetApiV1AnalyticsConsumptionData, GetApiV1AnalyticsConsumptionResponses, GetApiV1AnalyticsForecastOvernightData, GetApiV1AnalyticsForecastOvernightErrors, GetApiV1AnalyticsForecastOvernightResponses, GetApiV1AnalyticsOutagesHeatmapData, GetApiV1AnalyticsOutagesHeatmapErrors, GetApiV1AnalyticsOutagesHeatmapResponses, GetApiV1AnalyticsOutagesSummaryData, GetApiV1AnalyticsOutagesSummaryErrors, GetApiV1AnalyticsOutagesSummaryResponses, GetApiV1AnalyticsPerformanceByDateData, GetApiV1AnalyticsPerformanceByDateErrors, GetApiV1AnalyticsPerformanceByDateResponses, GetApiV1AnalyticsRecordsData, GetApiV1AnalyticsRecordsResponses, GetApiV1AnalyticsSavingsData, GetApiV1AnalyticsSavingsErrors, GetApiV1AnalyticsSavingsResponses, GetApiV1AnalyticsStringsAnomaliesData, GetApiV1AnalyticsStringsAnomaliesErrors, GetApiV1AnalyticsStringsAnomaliesResponses, GetApiV1ConfigurationData, GetApiV1ConfigurationErrors, GetApiV1ConfigurationResponses, GetApiV1CurrentData, GetApiV1CurrentErrors, GetApiV1CurrentResponses, GetApiV1DaysByDateData, GetApiV1DaysByDateErrors, GetApiV1DaysByDateResponses, GetApiV1DaysData, GetApiV1DaysErrors, GetApiV1DaysResponses, GetApiV1ExportDaysCsvData, GetApiV1ExportDaysCsvErrors, GetApiV1ExportDaysCsvResponses, GetApiV1MonthsByYearByMonthData, GetApiV1MonthsByYearByMonthErrors, GetApiV1MonthsByYearByMonthResponses, GetApiV1OutagesData, GetApiV1OutagesErrors, GetApiV1OutagesResponses, GetApiV1PollerStatusData, GetApiV1PollerStatusErrors, GetApiV1PollerStatusResponses, GetApiV1SamplesData, GetApiV1SamplesErrors, GetApiV1SamplesResponses, GetApiV1YearsByYearData, GetApiV1YearsByYearErrors, GetApiV1YearsByYearResponses, GetHealthData, GetHealthResponses, PatchApiV1ConfigurationData, PatchApiV1ConfigurationErrors, PatchApiV1ConfigurationResponses, PostApiEventsPresenceData, PostApiEventsPresenceResponses, PostApiEventsPushSubscribeData, PostApiEventsPushSubscribeResponses, PostApiV1DaysRecomputeEnergyData, PostApiV1DaysRecomputeEnergyErrors, PostApiV1DaysRecomputeEnergyResponses, PostApiV1EmailTestData, PostApiV1EmailTestErrors, PostApiV1EmailTestResponses, PostApiV1PollerCredentialsData, PostApiV1PollerCredentialsErrors, PostApiV1PollerCredentialsResponses, PostApiV1PollerRefreshData, PostApiV1PollerRefreshErrors, PostApiV1PollerRefreshResponses } from './types.gen';
+import type { DeleteApiEventsPushSubscribeData, DeleteApiEventsPushSubscribeResponses, DeleteApiV1PhoneAlarmsRecipientsByIdData, DeleteApiV1PhoneAlarmsRecipientsByIdErrors, DeleteApiV1PhoneAlarmsRecipientsByIdResponses, GetApiEventsPushDevicesData, GetApiEventsPushDevicesResponses, GetApiEventsPushKeyData, GetApiEventsPushKeyResponses, GetApiEventsStreamData, GetApiEventsStreamResponses, GetApiV1AnalyticsBatteryHealthData, GetApiV1AnalyticsBatteryHealthResponses, GetApiV1AnalyticsConsumptionData, GetApiV1AnalyticsConsumptionResponses, GetApiV1AnalyticsForecastOvernightData, GetApiV1AnalyticsForecastOvernightErrors, GetApiV1AnalyticsForecastOvernightResponses, GetApiV1AnalyticsOutagesHeatmapData, GetApiV1AnalyticsOutagesHeatmapErrors, GetApiV1AnalyticsOutagesHeatmapResponses, GetApiV1AnalyticsOutagesSummaryData, GetApiV1AnalyticsOutagesSummaryErrors, GetApiV1AnalyticsOutagesSummaryResponses, GetApiV1AnalyticsPerformanceByDateData, GetApiV1AnalyticsPerformanceByDateErrors, GetApiV1AnalyticsPerformanceByDateResponses, GetApiV1AnalyticsRecordsData, GetApiV1AnalyticsRecordsResponses, GetApiV1AnalyticsSavingsData, GetApiV1AnalyticsSavingsErrors, GetApiV1AnalyticsSavingsResponses, GetApiV1AnalyticsStringsAnomaliesData, GetApiV1AnalyticsStringsAnomaliesErrors, GetApiV1AnalyticsStringsAnomaliesResponses, GetApiV1ConfigurationData, GetApiV1ConfigurationErrors, GetApiV1ConfigurationResponses, GetApiV1CurrentData, GetApiV1CurrentErrors, GetApiV1CurrentResponses, GetApiV1DaysByDateData, GetApiV1DaysByDateErrors, GetApiV1DaysByDateResponses, GetApiV1DaysData, GetApiV1DaysErrors, GetApiV1DaysResponses, GetApiV1ExportDaysCsvData, GetApiV1ExportDaysCsvErrors, GetApiV1ExportDaysCsvResponses, GetApiV1MonthsByYearByMonthData, GetApiV1MonthsByYearByMonthErrors, GetApiV1MonthsByYearByMonthResponses, GetApiV1OutagesData, GetApiV1OutagesErrors, GetApiV1OutagesResponses, GetApiV1PhoneAlarmsRecipientsData, GetApiV1PhoneAlarmsRecipientsErrors, GetApiV1PhoneAlarmsRecipientsResponses, GetApiV1PollerStatusData, GetApiV1PollerStatusErrors, GetApiV1PollerStatusResponses, GetApiV1SamplesData, GetApiV1SamplesErrors, GetApiV1SamplesResponses, GetApiV1YearsByYearData, GetApiV1YearsByYearErrors, GetApiV1YearsByYearResponses, GetHealthData, GetHealthResponses, PatchApiV1ConfigurationData, PatchApiV1ConfigurationErrors, PatchApiV1ConfigurationResponses, PostApiEventsPresenceData, PostApiEventsPresenceResponses, PostApiEventsPushSubscribeData, PostApiEventsPushSubscribeResponses, PostApiV1DaysRecomputeEnergyData, PostApiV1DaysRecomputeEnergyErrors, PostApiV1DaysRecomputeEnergyResponses, PostApiV1EmailTestData, PostApiV1EmailTestErrors, PostApiV1EmailTestResponses, PostApiV1PhoneAlarmsRecipientsData, PostApiV1PhoneAlarmsRecipientsErrors, PostApiV1PhoneAlarmsRecipientsResponses, PostApiV1PhoneAlarmsTestData, PostApiV1PhoneAlarmsTestErrors, PostApiV1PhoneAlarmsTestResponses, PostApiV1PollerCredentialsData, PostApiV1PollerCredentialsErrors, PostApiV1PollerCredentialsResponses, PostApiV1PollerRefreshData, PostApiV1PollerRefreshErrors, PostApiV1PollerRefreshResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -117,6 +117,34 @@ export const postApiEventsPresence = <ThrowOnError extends boolean = false>(opti
 export const getHealth = <ThrowOnError extends boolean = false>(options?: Options<GetHealthData, ThrowOnError>): RequestResult<GetHealthResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetHealthResponses, unknown, ThrowOnError>({
     security: [{ name: 'X-Api-Key', type: 'apiKey' }],
     url: '/health',
+    ...options
+});
+
+export const getApiV1PhoneAlarmsRecipients = <ThrowOnError extends boolean = false>(options?: Options<GetApiV1PhoneAlarmsRecipientsData, ThrowOnError>): RequestResult<GetApiV1PhoneAlarmsRecipientsResponses, GetApiV1PhoneAlarmsRecipientsErrors, ThrowOnError> => (options?.client ?? client).get<GetApiV1PhoneAlarmsRecipientsResponses, GetApiV1PhoneAlarmsRecipientsErrors, ThrowOnError>({
+    security: [{ name: 'X-Api-Key', type: 'apiKey' }],
+    url: '/api/v1/phone-alarms/recipients',
+    ...options
+});
+
+export const postApiV1PhoneAlarmsRecipients = <ThrowOnError extends boolean = false>(options?: Options<PostApiV1PhoneAlarmsRecipientsData, ThrowOnError>): RequestResult<PostApiV1PhoneAlarmsRecipientsResponses, PostApiV1PhoneAlarmsRecipientsErrors, ThrowOnError> => (options?.client ?? client).post<PostApiV1PhoneAlarmsRecipientsResponses, PostApiV1PhoneAlarmsRecipientsErrors, ThrowOnError>({
+    security: [{ name: 'X-Api-Key', type: 'apiKey' }],
+    url: '/api/v1/phone-alarms/recipients',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+export const deleteApiV1PhoneAlarmsRecipientsById = <ThrowOnError extends boolean = false>(options: Options<DeleteApiV1PhoneAlarmsRecipientsByIdData, ThrowOnError>): RequestResult<DeleteApiV1PhoneAlarmsRecipientsByIdResponses, DeleteApiV1PhoneAlarmsRecipientsByIdErrors, ThrowOnError> => (options.client ?? client).delete<DeleteApiV1PhoneAlarmsRecipientsByIdResponses, DeleteApiV1PhoneAlarmsRecipientsByIdErrors, ThrowOnError>({
+    security: [{ name: 'X-Api-Key', type: 'apiKey' }],
+    url: '/api/v1/phone-alarms/recipients/{id}',
+    ...options
+});
+
+export const postApiV1PhoneAlarmsTest = <ThrowOnError extends boolean = false>(options?: Options<PostApiV1PhoneAlarmsTestData, ThrowOnError>): RequestResult<PostApiV1PhoneAlarmsTestResponses, PostApiV1PhoneAlarmsTestErrors, ThrowOnError> => (options?.client ?? client).post<PostApiV1PhoneAlarmsTestResponses, PostApiV1PhoneAlarmsTestErrors, ThrowOnError>({
+    security: [{ name: 'X-Api-Key', type: 'apiKey' }],
+    url: '/api/v1/phone-alarms/test',
     ...options
 });
 

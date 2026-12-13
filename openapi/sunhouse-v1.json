@@ -524,6 +524,210 @@
                 }
             }
         },
+        "/api/v1/phone-alarms/recipients": {
+            "get": {
+                "tags": [
+                    "PhoneAlarms"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PhoneRecipientDtoIReadOnlyListApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "PhoneAlarms"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AddPhoneRecipientRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PhoneRecipientDtoApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "duplicate_recipient",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "VALIDATION_ERROR, invalid_user_key, phone_alarms_not_configured (no app token) or invalid_app_token (Pushover rejected the token)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "502": {
+                        "description": "pushover_unreachable",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/phone-alarms/recipients/{id}": {
+            "delete": {
+                "tags": [
+                    "PhoneAlarms"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/phone-alarms/test": {
+            "post": {
+                "tags": [
+                    "PhoneAlarms"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PhoneAlarmTestDtoApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "phone_alarms_not_configured (no app token or no enabled phone)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "502": {
+                        "description": "pushover_send_failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/poller/status": {
             "get": {
                 "tags": [
@@ -1163,6 +1367,22 @@
     },
     "components": {
         "schemas": {
+            "AddPhoneRecipientRequest": {
+                "required": [
+                    "name",
+                    "userKey"
+                ],
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "userKey": {
+                        "type": "string"
+                    }
+                },
+                "additionalProperties": false
+            },
             "ApiResponse": {
                 "required": [
                     "message",
@@ -1283,6 +1503,8 @@
                     "loadAddedThresholdKw",
                     "longOutageMinutesThreshold",
                     "lowBatterySocThreshold",
+                    "phoneAlarmsEnabled",
+                    "pushoverConfigured",
                     "pvStringDriftPercentThreshold",
                     "recipients",
                     "sundownLocal",
@@ -1345,6 +1567,12 @@
                     "pvStringDriftPercentThreshold": {
                         "type": "number",
                         "format": "double"
+                    },
+                    "phoneAlarmsEnabled": {
+                        "type": "boolean"
+                    },
+                    "pushoverConfigured": {
+                        "type": "boolean"
                     },
                     "recipients": {
                         "type": "array",
@@ -2538,6 +2766,129 @@
                 },
                 "additionalProperties": false
             },
+            "PhoneAlarmTestDto": {
+                "required": [
+                    "recipientCount"
+                ],
+                "type": "object",
+                "properties": {
+                    "recipientCount": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "PhoneAlarmTestDtoApiResponse": {
+                "required": [
+                    "message",
+                    "statusCode",
+                    "success"
+                ],
+                "type": "object",
+                "properties": {
+                    "success": {
+                        "type": "boolean"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/PhoneAlarmTestDto"
+                    },
+                    "error": {
+                        "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    "statusCode": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "PhoneRecipientDto": {
+                "required": [
+                    "enabled",
+                    "id",
+                    "name",
+                    "userKeyMasked"
+                ],
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "userKeyMasked": {
+                        "type": "string"
+                    },
+                    "enabled": {
+                        "type": "boolean"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "PhoneRecipientDtoApiResponse": {
+                "required": [
+                    "message",
+                    "statusCode",
+                    "success"
+                ],
+                "type": "object",
+                "properties": {
+                    "success": {
+                        "type": "boolean"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/PhoneRecipientDto"
+                    },
+                    "error": {
+                        "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    "statusCode": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "PhoneRecipientDtoIReadOnlyListApiResponse": {
+                "required": [
+                    "message",
+                    "statusCode",
+                    "success"
+                ],
+                "type": "object",
+                "properties": {
+                    "success": {
+                        "type": "boolean"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PhoneRecipientDto"
+                        },
+                        "nullable": true
+                    },
+                    "error": {
+                        "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    "statusCode": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "additionalProperties": false
+            },
             "PollerStatusDto": {
                 "required": [
                     "credentialsConfigured",
@@ -3181,6 +3532,18 @@
                         "format": "double",
                         "nullable": true
                     },
+                    "phoneAlarmsEnabled": {
+                        "type": "boolean",
+                        "nullable": true
+                    },
+                    "pushoverAppToken": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "clearPushoverAppToken": {
+                        "type": "boolean",
+                        "nullable": true
+                    },
                     "recipients": {
                         "type": "array",
                         "items": {
@@ -3381,6 +3744,9 @@
         },
         {
             "name": "Health"
+        },
+        {
+            "name": "PhoneAlarms"
         },
         {
             "name": "Poller"
