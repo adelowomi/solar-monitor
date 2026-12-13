@@ -3,6 +3,7 @@ import type { SamplePointDto } from "../../../lib/api/types.gen";
 import { fmtClock, fmtKwh } from "../../../shared/format";
 import { SignalCard } from "./SignalCard";
 import styles from "./SunTodayCard.module.css";
+import { AREA_CHART_MARGIN } from "../chartMargin";
 
 const MIN_POINTS = 2;
 const MIN_TICK_GAP_PX = 50;
@@ -27,7 +28,7 @@ export function SunTodayCard({ todaySolar, todaySolarKwh }: SunTodayCardProps) {
       ) : (
         <div className={styles.chart} role="img" aria-label="Solar power so far today">
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={points} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
+            <AreaChart data={points} margin={AREA_CHART_MARGIN}>
               <XAxis
                 dataKey="at"
                 type="number"

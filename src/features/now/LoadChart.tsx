@@ -3,6 +3,7 @@ import { Area, AreaChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YA
 import type { SamplePointDto } from "../../lib/api/types.gen";
 import { fmtClock, fmtKw } from "../../shared/format";
 import styles from "./LoadChart.module.css";
+import { AREA_CHART_MARGIN } from "./chartMargin";
 
 const MIN_POINTS = 2;
 const MIN_TICK_GAP_PX = 40;
@@ -32,7 +33,7 @@ export function LoadChart({ samples, budgetKw, tone }: LoadChartProps) {
   return (
     <div className={styles.chart} data-tone={tone} role="img" aria-label="House load over the last hour">
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={points} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
+        <AreaChart data={points} margin={AREA_CHART_MARGIN}>
           <defs>
             <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="var(--chart-line)" stopOpacity={FILL_TOP_OPACITY} />
