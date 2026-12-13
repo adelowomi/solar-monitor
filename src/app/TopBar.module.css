@@ -35,8 +35,8 @@
   width: 26px;
   height: 26px;
   border-radius: 8px;
-  background: var(--page-accent);
-  color: var(--page-accent-ink);
+  background: var(--page-ink);
+  color: var(--page-bg);
 }
 
 /* On phones the switch drops to its own row under the brand and pill. */

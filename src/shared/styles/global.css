@@ -28,3 +28,25 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+/* Overscroll shows the body, so it follows the shell's page colour. */
+body:has([data-theme="control"]) {
+  background: var(--control-bg);
+}
+
+body:has([data-theme="signal"]) {
+  background: var(--signal-green);
+}
+
+body:has([data-theme="signal"][data-house-state="battery_ok"]) {
+  background: var(--signal-amber);
+}
+
+body:has([data-theme="signal"][data-house-state="battery_shed"]),
+body:has([data-theme="signal"][data-house-state="fault"]) {
+  background: var(--signal-red);
+}
+
+body:has([data-theme="signal"][data-house-state="stale"]) {
+  background: var(--signal-grey);
+}

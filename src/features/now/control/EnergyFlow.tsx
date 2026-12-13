@@ -146,7 +146,6 @@ export function EnergyFlow({ reading, mode }: EnergyFlowProps) {
           key={`idle-${route.from}-${route.to}`}
           d={pathData(route.from, route.to)}
           className={styles.idle}
-         
         />
       ))}
       {livePaths.map((path) => {
