@@ -71,7 +71,7 @@ export function HistoryPage() {
           options={[...SECTIONS]}
           value={section}
           onChange={(next) => {
-            setSearchParams({ [SECTION_PARAM]: next });
+            setSearchParams({ [SECTION_PARAM]: next }, { replace: true });
           }}
         />
       </div>

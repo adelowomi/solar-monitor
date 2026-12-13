@@ -1,8 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { Download } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { getApiV1DaysOptions } from "../../../lib/api/@tanstack/react-query.gen";
-import { client } from "../../../lib/api/client.gen";
 import { selectData } from "../../../shared/api/envelope";
 import {
   BAR_TOP_RADIUS,
@@ -13,6 +11,7 @@ import {
   TOOLTIP_CURSOR,
   TOOLTIP_STYLE,
 } from "../chartStyle";
+import { CsvDownloadButton } from "../CsvDownloadButton";
 import { useLastThirtyDays } from "../dateRange";
 import { EmptyNotice, ErrorNotice, LoadingNotice } from "../Notice";
 import { SectionPanel } from "../SectionPanel";
@@ -24,15 +23,6 @@ import styles from "./SolarHistorySection.module.css";
 const MONTH_DAY_START = 5;
 const CHART_DECIMALS = 2;
 const HOURS_PER_DAY = 24;
-
-/**
- * The CSV is a plain browser download, so it carries no API key header.
- * That matches the legacy Insights panel.
- */
-function exportDaysCsvUrl(range: { from: string; to: string }): string {
-  const baseUrl = (client.getConfig().baseUrl ?? "").replace(/\/$/, "");
-  return `${baseUrl}/api/v1/export/days.csv?from=${range.from}&to=${range.to}`;
-}
 
 export function SolarHistorySection() {
   const range = useLastThirtyDays();
@@ -94,9 +84,7 @@ export function SolarHistorySection() {
         </div>
       </SectionPanel>
 
-      <a className={styles.export} href={exportDaysCsvUrl(range)} target="_blank" rel="noopener noreferrer">
-        <Download size={14} aria-hidden="true" /> Export CSV
-      </a>
+      <CsvDownloadButton range={range} />
     </div>
   );
 }
