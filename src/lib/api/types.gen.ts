@@ -146,6 +146,21 @@ export type CurrentReadingDtoApiResponse = {
     statusCode: number;
 };
 
+export type DailyEnergyRecomputeDto = {
+    from: string;
+    to: string;
+    daysUpdated: number;
+    readingsUsed: number;
+};
+
+export type DailyEnergyRecomputeDtoApiResponse = {
+    success: boolean;
+    message: string;
+    data?: DailyEnergyRecomputeDto;
+    error?: ErrorResponse;
+    statusCode: number;
+};
+
 export type DailyStatDto = {
     date: string;
     solarKwh: number;
@@ -1238,3 +1253,31 @@ export type GetApiV1ExportDaysCsvResponses = {
 };
 
 export type GetApiV1ExportDaysCsvResponse = GetApiV1ExportDaysCsvResponses[keyof GetApiV1ExportDaysCsvResponses];
+
+export type PostApiV1DaysRecomputeEnergyData = {
+    body?: never;
+    path?: never;
+    query?: {
+        from?: string;
+        to?: string;
+    };
+    url: '/api/v1/days/recompute-energy';
+};
+
+export type PostApiV1DaysRecomputeEnergyErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ApiResponse;
+};
+
+export type PostApiV1DaysRecomputeEnergyError = PostApiV1DaysRecomputeEnergyErrors[keyof PostApiV1DaysRecomputeEnergyErrors];
+
+export type PostApiV1DaysRecomputeEnergyResponses = {
+    /**
+     * OK
+     */
+    200: DailyEnergyRecomputeDtoApiResponse;
+};
+
+export type PostApiV1DaysRecomputeEnergyResponse = PostApiV1DaysRecomputeEnergyResponses[keyof PostApiV1DaysRecomputeEnergyResponses];

@@ -1112,6 +1112,53 @@
                     }
                 }
             }
+        },
+        "/api/v1/days/recompute-energy": {
+            "post": {
+                "tags": [
+                    "Readings"
+                ],
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DailyEnergyRecomputeDtoApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Content",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -1694,6 +1741,61 @@
                     },
                     "data": {
                         "$ref": "#/components/schemas/CurrentReadingDto"
+                    },
+                    "error": {
+                        "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    "statusCode": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "DailyEnergyRecomputeDto": {
+                "required": [
+                    "daysUpdated",
+                    "from",
+                    "readingsUsed",
+                    "to"
+                ],
+                "type": "object",
+                "properties": {
+                    "from": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "to": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "daysUpdated": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "readingsUsed": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "DailyEnergyRecomputeDtoApiResponse": {
+                "required": [
+                    "message",
+                    "statusCode",
+                    "success"
+                ],
+                "type": "object",
+                "properties": {
+                    "success": {
+                        "type": "boolean"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/DailyEnergyRecomputeDto"
                     },
                     "error": {
                         "$ref": "#/components/schemas/ErrorResponse"
