@@ -1,0 +1,18 @@
+.loading,
+.empty {
+  margin: 0;
+  padding: 1.5rem 0;
+  font: 400 0.75rem var(--font-mono);
+  letter-spacing: 0.08em;
+  color: var(--control-muted);
+}
+
+.error {
+  margin: 0;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--control-warn-border);
+  border-radius: 0.75rem;
+  background: var(--control-warn-bg);
+  color: var(--control-warn-ink);
+  font-size: 0.875rem;
+}

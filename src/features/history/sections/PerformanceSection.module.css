@@ -1,0 +1,25 @@
+.gauge {
+  --tone-color: var(--control-green);
+  text-align: center;
+}
+
+.gauge[data-tone="ok"] {
+  --tone-color: var(--control-amber);
+}
+
+.gauge[data-tone="investigate"] {
+  --tone-color: var(--control-red);
+}
+
+.caption {
+  font: 400 0.72rem var(--font-mono);
+  letter-spacing: 0.04em;
+  color: var(--control-subtle);
+}
+
+.ratio {
+  margin: 0.5rem 0;
+  font: 600 3rem var(--font-signal);
+  font-variant-numeric: tabular-nums;
+  color: var(--tone-color);
+}
