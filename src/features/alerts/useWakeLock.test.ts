@@ -1,9 +1,19 @@
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { resolveWakeLockActive, useWakeLock } from "./useWakeLock";
 
 function setWakeLock(value: unknown): void {
   Object.defineProperty(navigator, "wakeLock", { value, configurable: true });
+}
+
+/** A sentinel the browser can release, which fires "release" like the real one. */
+class FakeSentinel extends EventTarget {
+  released = false;
+  release(): Promise<void> {
+    this.released = true;
+    this.dispatchEvent(new Event("release"));
+    return Promise.resolve();
+  }
 }
 
 afterEach(() => {
@@ -44,14 +54,24 @@ describe("useWakeLock", () => {
   });
 
   it("requests again when the tab becomes visible after the lock was released", async () => {
-    const sentinel = { release: () => Promise.resolve(), released: false };
-    const request = vi.fn().mockResolvedValue(sentinel);
+    const firstSentinel = new FakeSentinel();
+    const request = vi.fn().mockResolvedValueOnce(firstSentinel).mockResolvedValue(new FakeSentinel());
     setWakeLock({ request });
     const { result } = renderHook(() => useWakeLock({ isActive: true }));
     await waitFor(() => { expect(result.current.status).toBe("held"); });
-    sentinel.released = true;
+    await act(async () => { await firstSentinel.release(); });
     document.dispatchEvent(new Event("visibilitychange"));
     await waitFor(() => { expect(request).toHaveBeenCalledTimes(2); });
+    await waitFor(() => { expect(result.current.status).toBe("held"); });
+  });
+
+  it("stops reporting held when the browser releases the lock", async () => {
+    const sentinel = new FakeSentinel();
+    setWakeLock({ request: vi.fn().mockResolvedValue(sentinel) });
+    const { result } = renderHook(() => useWakeLock({ isActive: true }));
+    await waitFor(() => { expect(result.current.status).toBe("held"); });
+    await act(async () => { await sentinel.release(); });
+    expect(result.current.status).toBe("idle");
   });
 
   it("stays idle and does not request when inactive", () => {

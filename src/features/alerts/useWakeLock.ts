@@ -39,6 +39,11 @@ export function useWakeLock({ isActive }: { isActive: boolean }): { status: Wake
     let isDisposed = false;
     let sentinel: WakeLockSentinel | null = null;
 
+    // The browser drops the lock on its own (tab hidden, battery saver), so "held" must follow it.
+    const handleRelease = () => {
+      if (!isDisposed) setOutcome("pending");
+    };
+
     const acquire = async () => {
       if (document.visibilityState !== "visible" || (sentinel && !sentinel.released)) return;
       try {
@@ -48,6 +53,7 @@ export function useWakeLock({ isActive }: { isActive: boolean }): { status: Wake
           return;
         }
         sentinel = acquired;
+        acquired.addEventListener("release", handleRelease);
         setOutcome("held");
       } catch (error) {
         console.warn("Could not keep the screen awake", error);

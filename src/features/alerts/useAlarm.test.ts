@@ -110,7 +110,9 @@ describe("useAlarm", () => {
 
   describe("wake lock", () => {
     function installWakeLock() {
-      const request = vi.fn().mockResolvedValue({ release: () => Promise.resolve(), released: false });
+      const request = vi.fn().mockResolvedValue(
+        Object.assign(new EventTarget(), { release: () => Promise.resolve(), released: false }),
+      );
       Object.defineProperty(navigator, "wakeLock", { value: { request }, configurable: true });
       return request;
     }
