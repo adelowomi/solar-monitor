@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { AlarmStatus, AlertEvent, AutoArmOutcome, WakeLockStatus } from "../../shared/alertEvent";
 import type { DeviceSettings } from "../../shared/deviceSettings";
+import type { NotificationControls } from "../../shared/notificationControls";
 import { createAlarm, type Alarm } from "./alarm";
 import { registerPush } from "./push";
 import { deviceId, useAlertStream } from "./useAlertStream";
@@ -32,6 +33,7 @@ export interface AlarmController {
   isPushUnavailable: boolean;
   lastAutoArmOutcome: AutoArmOutcome | null;
   wakeLockStatus: WakeLockStatus;
+  notifications: NotificationControls;
   activeAlert: AlertEvent | null;
   recentEvents: AlertEvent[];
   arm: () => Promise<void>;
@@ -135,6 +137,12 @@ export function useAlarm({ apiBase, apiKey, settings, onArmIntent, seams }: UseA
     isPushUnavailable,
     lastAutoArmOutcome: lastLoadOutcome,
     wakeLockStatus,
+    notifications: {
+      permission: notifications.permission,
+      isEnabled: notifications.isEnabled,
+      toggle: notifications.toggle,
+      requestPermission: notifications.requestPermission,
+    },
     activeAlert,
     recentEvents,
     arm,

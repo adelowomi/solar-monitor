@@ -24,3 +24,15 @@
   outline: 2px solid var(--control-green);
   outline-offset: 2px;
 }
+
+.testRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.testButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

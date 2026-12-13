@@ -41,8 +41,10 @@ export function AppShell({ apiConfig }: AppShellProps) {
     recentEvents: alarm.recentEvents,
     alarmSummary,
     onTestAlarm: alarm.testAlarm,
+    isAlarmArmed: alarm.status === "armed" || alarm.status === "armed_reconnecting",
     lastAutoArmOutcome: alarm.lastAutoArmOutcome,
     wakeLockStatus: alarm.wakeLockStatus,
+    notifications: alarm.notifications,
   };
 
   return (

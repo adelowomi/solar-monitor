@@ -8,6 +8,10 @@ import { describeLoadError } from "../../shared/api/describeLoadError";
 import { ErrorNotice, LoadingNotice } from "./Notice";
 import styles from "./PushDevices.module.css";
 
+function firstNonBlank(...candidates: (string | null | undefined)[]): string | null {
+  return candidates.find((candidate): candidate is string => (candidate?.trim() ?? "") !== "") ?? null;
+}
+
 export function PushDevices() {
   const queryClient = useQueryClient();
   const devicesOptions = getApiEventsPushDevicesOptions();
@@ -30,7 +34,7 @@ export function PushDevices() {
       {devicesQuery.data && devicesQuery.data.length > 0 ? (
         <ul className={styles.list}>
           {devicesQuery.data.map((device) => {
-            const name = device.label ?? device.userAgent ?? "Unknown device";
+            const name = firstNonBlank(device.label, device.userAgent) ?? "Unknown device";
             return (
               <li key={device.endpoint} className={styles.row}>
                 <Smartphone size={16} aria-hidden="true" className={styles.icon} />

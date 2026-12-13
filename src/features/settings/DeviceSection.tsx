@@ -2,6 +2,7 @@ import { Volume2 } from "lucide-react";
 import { useId } from "react";
 import type { AutoArmOutcome, WakeLockStatus } from "../../shared/alertEvent";
 import { useDeviceSettings, type NowView, type WakeLockPreference } from "../../shared/deviceSettings";
+import type { NotificationControls } from "../../shared/notificationControls";
 import { SegmentedControl } from "../../shared/ui/SegmentedControl";
 import { AutoArmGuide } from "./AutoArmGuide";
 import styles from "./DeviceSection.module.css";
@@ -9,6 +10,7 @@ import { EventSoundList } from "./EventSoundList";
 import fieldStyles from "./fields.module.css";
 import { GroupPanel } from "./GroupPanel";
 import { PushDevices } from "./PushDevices";
+import { ToggleField } from "./ToggleField";
 
 const VIEW_OPTIONS: { value: NowView; label: string }[] = [
   { value: "signal", label: "Signal" },
@@ -39,11 +41,19 @@ function isWakeLockPreference(value: string): value is WakeLockPreference {
 
 interface DeviceSectionProps {
   onTestAlarm: () => void;
+  isAlarmArmed: boolean;
   lastAutoArmOutcome: AutoArmOutcome | null;
   wakeLockStatus: WakeLockStatus;
+  notifications: NotificationControls;
 }
 
-export function DeviceSection({ onTestAlarm, lastAutoArmOutcome, wakeLockStatus }: DeviceSectionProps) {
+export function DeviceSection({
+  onTestAlarm,
+  isAlarmArmed,
+  lastAutoArmOutcome,
+  wakeLockStatus,
+  notifications,
+}: DeviceSectionProps) {
   const { settings, updateSettings } = useDeviceSettings();
   const volumeId = useId();
   const durationId = useId();
@@ -100,10 +110,42 @@ export function DeviceSection({ onTestAlarm, lastAutoArmOutcome, wakeLockStatus 
           }}
         />
       </div>
-      <button type="button" className={styles.testButton} onClick={onTestAlarm}>
-        <Volume2 size={14} aria-hidden="true" />
-        Test alarm
-      </button>
+      <div className={styles.testRow}>
+        <button type="button" className={styles.testButton} disabled={!isAlarmArmed} onClick={onTestAlarm}>
+          <Volume2 size={14} aria-hidden="true" />
+          Test alarm
+        </button>
+        {isAlarmArmed ? null : <span className={fieldStyles.hint}>Arm the alarm first (top bar)</span>}
+      </div>
+      {notifications.permission === "granted" ? (
+        <ToggleField
+          label="Browser notifications"
+          hint="Show a desktop notification when an alert arrives."
+          isChecked={notifications.isEnabled}
+          onChange={notifications.toggle}
+        />
+      ) : (
+        <div className={fieldStyles.field}>
+          <div className={fieldStyles.text}>
+            <span className={fieldStyles.label}>Browser notifications</span>
+            <span className={fieldStyles.hint}>
+              {notifications.permission === "denied"
+                ? "Blocked in the browser settings for this site."
+                : "Allow notifications to see alerts when this tab is in the background."}
+            </span>
+          </div>
+          {notifications.permission === "denied" ? null : (
+            <button
+              type="button"
+              className={styles.testButton}
+              aria-label="Enable browser notifications"
+              onClick={() => void notifications.requestPermission()}
+            >
+              Enable
+            </button>
+          )}
+        </div>
+      )}
       <EventSoundList />
       <div className={fieldStyles.field}>
         <div className={fieldStyles.text}>

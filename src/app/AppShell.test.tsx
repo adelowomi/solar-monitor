@@ -59,6 +59,7 @@ function controllerFor(overrides: Partial<AlarmController>): AlarmController {
     recentEvents: [],
     lastAutoArmOutcome: null,
     wakeLockStatus: "idle",
+    notifications: { permission: "default", isEnabled: false, toggle: vi.fn(), requestPermission: vi.fn(() => Promise.resolve()) },
     arm,
     testAlarm,
     dismiss,
@@ -120,6 +121,17 @@ describe("AppShell", () => {
     renderAt("/settings");
     const header = screen.getByRole("banner");
     expect(within(header).getByRole("button", { name: /enable alarm/i })).toBeInTheDocument();
+  });
+
+  it("passes the armed state and notification controls to Settings", () => {
+    const { unmount } = renderAt("/settings");
+    expect(screen.getByRole("button", { name: "Test alarm" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Enable browser notifications" })).toBeInTheDocument();
+    unmount();
+
+    useAlarmMock.mockReturnValue(controllerFor({ status: "armed" }));
+    renderAt("/settings");
+    expect(screen.getByRole("button", { name: "Test alarm" })).toBeEnabled();
   });
 
   it("renders History at /history and Settings at /settings", () => {

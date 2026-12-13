@@ -1,4 +1,5 @@
 import type { AutoArmOutcome, WakeLockStatus } from "../../shared/alertEvent";
+import type { NotificationControls } from "../../shared/notificationControls";
 import { AlertsSection } from "./AlertsSection";
 import { DeviceSection } from "./DeviceSection";
 import { EmailSection } from "./EmailSection";
@@ -10,11 +11,19 @@ import { WebhookSection } from "./WebhookSection";
 
 interface SettingsPageProps {
   onTestAlarm: () => void;
+  isAlarmArmed: boolean;
   lastAutoArmOutcome: AutoArmOutcome | null;
   wakeLockStatus: WakeLockStatus;
+  notifications: NotificationControls;
 }
 
-export function SettingsPage({ onTestAlarm, lastAutoArmOutcome, wakeLockStatus }: SettingsPageProps) {
+export function SettingsPage({
+  onTestAlarm,
+  isAlarmArmed,
+  lastAutoArmOutcome,
+  wakeLockStatus,
+  notifications,
+}: SettingsPageProps) {
   return (
     <div className={styles.page}>
       <div>
@@ -23,8 +32,10 @@ export function SettingsPage({ onTestAlarm, lastAutoArmOutcome, wakeLockStatus }
       </div>
       <DeviceSection
         onTestAlarm={onTestAlarm}
+        isAlarmArmed={isAlarmArmed}
         lastAutoArmOutcome={lastAutoArmOutcome}
         wakeLockStatus={wakeLockStatus}
+        notifications={notifications}
       />
       <HomeSystemSection />
       <GroupPanel title="Alerts">

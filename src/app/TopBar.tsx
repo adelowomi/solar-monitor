@@ -1,6 +1,7 @@
+import { useIsFetching, useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { NavLink } from "react-router";
-import { Sun } from "lucide-react";
+import { RefreshCw, Sun } from "lucide-react";
 import styles from "./TopBar.module.css";
 
 interface TopBarProps {
@@ -9,6 +10,8 @@ interface TopBarProps {
 }
 
 export function TopBar({ viewSwitch, alarmPill }: TopBarProps) {
+  const queryClient = useQueryClient();
+  const isRefreshing = useIsFetching() > 0;
   return (
     <header className={styles.header}>
       <NavLink to="/" className={styles.brand}>
@@ -27,6 +30,16 @@ export function TopBar({ viewSwitch, alarmPill }: TopBarProps) {
             Settings
           </NavLink>
         </nav>
+        <button
+          type="button"
+          className={styles.refresh}
+          aria-label="Refresh"
+          aria-busy={isRefreshing}
+          disabled={isRefreshing}
+          onClick={() => void queryClient.invalidateQueries()}
+        >
+          <RefreshCw size={16} aria-hidden="true" />
+        </button>
         {alarmPill}
       </div>
     </header>
