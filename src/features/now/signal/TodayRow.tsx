@@ -24,12 +24,12 @@ function figuresFor({ state, today, usableBatteryKwh }: TodayRowProps): TodayFig
     case "fault":
       return [];
     case "grid_on":
-    case "battery_ok":
       return [
         { label: "Sun today", value: fmtKwh(state.reading.todaySolarKwh) },
         usedToday,
         { label: "Grid today", value: today ? `${today.gridOnHours.toFixed(1)} h` : MISSING },
       ];
+    case "battery_ok":
     case "battery_shed":
       return [
         { label: "Battery", value: `${String(Math.round(state.reading.socPercent))}%` },

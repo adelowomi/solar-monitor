@@ -199,11 +199,8 @@ describe("SignalView", () => {
       return within(row).getAllByRole("term").map((label) => label.textContent);
     }
 
-    it.each([
-      ["grid_on", { kind: "grid_on", reading: { ...READING, gridVoltage: 228 } }],
-      ["battery_ok", { kind: "battery_ok", reading: READING, hoursLeft: 9, budget: { kind: "solar_helping" } }],
-    ] satisfies [string, HouseState][])("%s shows sun, used and grid hours", (_name, state) => {
-      renderSignal(state);
+    it("grid_on shows sun, used and grid hours", () => {
+      renderSignal({ kind: "grid_on", reading: { ...READING, gridVoltage: 228 } });
       expect(todayLabels()).toEqual(["Sun today", "Used today", "Grid today"]);
       const row = screen.getByRole("region", { name: "Today" });
       expect(within(row).getByText("9.8 kWh")).toBeInTheDocument();
@@ -211,8 +208,11 @@ describe("SignalView", () => {
       expect(within(row).getByText("9.4 h")).toBeInTheDocument();
     });
 
-    it("battery_shed shows battery, usable and used", () => {
-      renderSignal(SHED_STATE);
+    it.each([
+      ["battery_ok", { kind: "battery_ok", reading: READING, hoursLeft: 9, budget: { kind: "solar_helping" } }],
+      ["battery_shed", SHED_STATE],
+    ] satisfies [string, HouseState][])("%s shows battery, usable and used", (_name, state) => {
+      renderSignal(state);
       expect(todayLabels()).toEqual(["Battery", "Usable", "Used today"]);
       const row = screen.getByRole("region", { name: "Today" });
       expect(within(row).getByText("42%")).toBeInTheDocument();
