@@ -5,6 +5,7 @@ import { DeviceSection } from "./DeviceSection";
 import { EmailSection } from "./EmailSection";
 import { GroupPanel } from "./GroupPanel";
 import { HomeSystemSection } from "./HomeSystemSection";
+import { PhoneAlarmsSection } from "./PhoneAlarmsSection";
 import { PollerSection } from "./PollerSection";
 import { SettingsNav } from "./SettingsNav";
 import { ALERTS_SECTION } from "./settingsSections";
@@ -51,6 +52,9 @@ export function SettingsPage({
                 <WebhookSection />
               </div>
             </GroupPanel>
+          </div>
+          <div className={styles.wide}>
+            <PhoneAlarmsSection />
           </div>
           <PollerSection />
         </div>

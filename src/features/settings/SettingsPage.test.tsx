@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { client } from "../../lib/api/client.gen";
-import type { ConfigurationDto, PollerStatusDto, PushDeviceDto } from "../../lib/api/types.gen";
+import type { ConfigurationDto, PhoneRecipientDto, PollerStatusDto, PushDeviceDto } from "../../lib/api/types.gen";
 import type { AutoArmOutcome, WakeLockStatus } from "../../shared/alertEvent";
 import type { NotificationControls } from "../../shared/notificationControls";
 import { SettingsPage } from "./SettingsPage";
@@ -11,6 +11,9 @@ import styles from "./SettingsPage.module.css";
 
 const HTTP_OK = 200;
 const HTTP_BAD_REQUEST = 400;
+const HTTP_CONFLICT = 409;
+const HTTP_UNPROCESSABLE = 422;
+const TEST_RECIPIENT_COUNT = 2;
 const CUTOFF_PERCENT = 12;
 
 const CONFIGURATION: ConfigurationDto = {
@@ -27,6 +30,8 @@ const CONFIGURATION: ConfigurationDto = {
   webhookOnGridLost: true,
   webhookOnGridRestored: false,
   webhookOnFault: true,
+  phoneAlarmsEnabled: false,
+  pushoverConfigured: true,
   pvStringDriftPercentThreshold: 15,
   recipients: ["owner@example.com"],
   emailConfigured: true,
@@ -63,6 +68,8 @@ const PUSH_DEVICE: PushDeviceDto = {
   endpoint: "https://push.example/endpoint-1",
 };
 
+const PHONE_RECIPIENT: PhoneRecipientDto = { id: 7, name: "Ada", userKeyMasked: "••••ab12", enabled: true };
+
 interface RecordedRequest {
   method: string;
   path: string;
@@ -74,12 +81,19 @@ function envelope(data: unknown): Response {
   return Response.json({ success: true, message: "ok", data, statusCode: HTTP_OK });
 }
 
+function phoneAlarmFailure({ status, code }: { status: number; code: string }): Response {
+  return Response.json({ success: false, message: "failed", error: { code, message: code } }, { status });
+}
+
 function installServer(
   options: {
     patchStatus?: number;
     configuration?: Partial<ConfigurationDto>;
     /** Fields the server rewrites in its PATCH reply, as it does when it normalizes input. */
     patchReply?: Partial<ConfigurationDto>;
+    /** Status and error code the server answers a new phone recipient with; omitted means it is created. */
+    addPhoneFailure?: { status: number; code: string };
+    phoneTestFailure?: { status: number; code: string };
   } = {},
 ): RecordedRequest[] {
   const configuration = { ...CONFIGURATION, ...options.configuration };
@@ -102,6 +116,16 @@ function installServer(
         return envelope(
           input.method === "PATCH" ? { ...configuration, ...(body as object), ...options.patchReply } : configuration,
         );
+      }
+      if (url.pathname === "/api/v1/phone-alarms/recipients") {
+        const failure = options.addPhoneFailure;
+        if (input.method === "POST" && failure) return phoneAlarmFailure(failure);
+        return envelope(input.method === "POST" ? PHONE_RECIPIENT : [PHONE_RECIPIENT]);
+      }
+      if (url.pathname.startsWith("/api/v1/phone-alarms/recipients/")) return envelope(null);
+      if (url.pathname === "/api/v1/phone-alarms/test") {
+        const failure = options.phoneTestFailure;
+        return failure ? phoneAlarmFailure(failure) : envelope({ recipientCount: TEST_RECIPIENT_COUNT });
       }
       if (url.pathname === "/api/v1/poller/status") return envelope(POLLER_STATUS);
       if (url.pathname === "/api/events/push/devices") return Response.json([PUSH_DEVICE]);
@@ -384,6 +408,122 @@ describe("SettingsPage", () => {
     expect(enable).toHaveTextContent("Enable browser notifications");
   });
 
+  describe("phone alarms", () => {
+    function phoneAlarms(): HTMLElement {
+      return groupNamed("Phone alarms");
+    }
+
+    async function addPhone(name: string, userKey: string) {
+      const group = phoneAlarms();
+      fireEvent.change(await within(group).findByLabelText("Name"), { target: { value: name } });
+      fireEvent.change(within(group).getByLabelText("Pushover user key"), { target: { value: userKey } });
+      fireEvent.click(within(group).getByRole("button", { name: "Add phone" }));
+    }
+
+    it("lists each recipient by name and masked key", async () => {
+      installServer();
+      renderSettings();
+      expect(await within(phoneAlarms()).findByText("Ada")).toBeInTheDocument();
+      expect(within(phoneAlarms()).getByText("••••ab12")).toBeInTheDocument();
+    });
+
+    it("adding a phone posts the name and key, then reloads the list", async () => {
+      const recorded = installServer();
+      renderSettings();
+      await addPhone("Bola", "uQiRzpo4DXghDmr9QzzfQu27cmVRsG");
+      await waitFor(() => {
+        expect(recorded.filter((request) => request.method === "POST" && request.path.includes("phone-alarms"))).toHaveLength(1);
+      });
+      const post = recorded.find((request) => request.method === "POST");
+      expect(post?.body).toEqual({ name: "Bola", userKey: "uQiRzpo4DXghDmr9QzzfQu27cmVRsG" });
+      await waitFor(() => {
+        const listCalls = recorded.filter(
+          (request) => request.method === "GET" && request.path === "/api/v1/phone-alarms/recipients",
+        );
+        expect(listCalls.length).toBeGreaterThan(1);
+      });
+    });
+
+    it("shows a readable alert when Pushover rejects the user key", async () => {
+      installServer({ addPhoneFailure: { status: HTTP_UNPROCESSABLE, code: "invalid_user_key" } });
+      renderSettings();
+      await addPhone("Bola", "nope");
+      expect(await within(phoneAlarms()).findByRole("alert")).toHaveTextContent(/user key/i);
+    });
+
+    it("shows a readable alert for a duplicate recipient", async () => {
+      installServer({ addPhoneFailure: { status: HTTP_CONFLICT, code: "duplicate_recipient" } });
+      renderSettings();
+      await addPhone("Bola", "dup");
+      expect(await within(phoneAlarms()).findByRole("alert")).toHaveTextContent(/already/i);
+    });
+
+    it("removing a phone calls delete with its id", async () => {
+      const recorded = installServer();
+      renderSettings();
+      fireEvent.click(await within(phoneAlarms()).findByRole("button", { name: "Remove Ada" }));
+      await waitFor(() => {
+        expect(recorded.some((request) => request.method === "DELETE")).toBe(true);
+      });
+      expect(recorded.find((request) => request.method === "DELETE")?.path).toBe(
+        "/api/v1/phone-alarms/recipients/7",
+      );
+    });
+
+    it("the test button reports how many phones it reached", async () => {
+      installServer();
+      renderSettings();
+      fireEvent.click(await within(phoneAlarms()).findByRole("button", { name: "Send test" }));
+      expect(await within(phoneAlarms()).findByText("Sent to 2 phones")).toBeInTheDocument();
+    });
+
+    it("the test button explains a missing setup", async () => {
+      installServer({ phoneTestFailure: { status: HTTP_UNPROCESSABLE, code: "phone_alarms_not_configured" } });
+      renderSettings();
+      fireEvent.click(await within(phoneAlarms()).findByRole("button", { name: "Send test" }));
+      expect(await within(phoneAlarms()).findByRole("alert")).toHaveTextContent(/token/i);
+    });
+
+    it("a save with a blank token leaves the token out", async () => {
+      const recorded = installServer();
+      renderSettings();
+      const toggle = await within(phoneAlarms()).findByRole("checkbox", { name: "Phone alarms" });
+      fireEvent.click(toggle);
+      const body = await patchBodyAfter(recorded, () => {
+        fireEvent.click(within(phoneAlarms()).getByRole("button", { name: "Save" }));
+      });
+      expect(body).toEqual({ phoneAlarmsEnabled: true });
+    });
+
+    it("a typed token is sent on save", async () => {
+      const recorded = installServer();
+      renderSettings();
+      fireEvent.change(await within(phoneAlarms()).findByLabelText("Pushover app token"), {
+        target: { value: "azGDORePK8gMaC0QOYAMyEEuzJnyUi" },
+      });
+      const body = await patchBodyAfter(recorded, () => {
+        fireEvent.click(within(phoneAlarms()).getByRole("button", { name: "Save" }));
+      });
+      expect(body.pushoverAppToken).toBe("azGDORePK8gMaC0QOYAMyEEuzJnyUi");
+    });
+
+    it("Clear token sends only the clear flag", async () => {
+      const recorded = installServer();
+      renderSettings();
+      const clearButton = await within(phoneAlarms()).findByRole("button", { name: "Clear token" });
+      const body = await patchBodyAfter(recorded, () => {
+        fireEvent.click(clearButton);
+      });
+      expect(body).toEqual({ clearPushoverAppToken: true });
+    });
+
+    it("shows the setup steps", () => {
+      installServer();
+      renderSettings();
+      expect(within(phoneAlarms()).getByText(/Critical Alerts/)).toBeInTheDocument();
+    });
+  });
+
   describe("section navigation and layout", () => {
     const SECTIONS = [
       { name: "This device", id: "this-device" },
@@ -391,6 +531,7 @@ describe("SettingsPage", () => {
       { name: "Alerts", id: "alerts" },
       { name: "Email", id: "email" },
       { name: "Webhook", id: "webhook" },
+      { name: "Phone alarms", id: "phone-alarms" },
       { name: "Poller", id: "poller" },
     ];
 
