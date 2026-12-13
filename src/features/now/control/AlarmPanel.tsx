@@ -22,7 +22,8 @@ function describePush(pushDeviceCount: number | null): string | null {
 function describeSounding(list: string, status: AlarmStatus): string {
   if (list === "") return "No events are set to sound.";
   // Not armed means nothing is sounding yet, so don't read as if it were.
-  return status === "armed" ? `Sounds on: ${list}.` : `Will sound on: ${list} once armed.`;
+  const isArmed = status === "armed" || status === "armed_reconnecting";
+  return isArmed ? `Sounds on: ${list}.` : `Will sound on: ${list} once armed.`;
 }
 
 interface AlarmPanelProps {

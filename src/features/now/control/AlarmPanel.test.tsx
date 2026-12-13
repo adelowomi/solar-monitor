@@ -24,4 +24,11 @@ describe("AlarmPanel", () => {
     expect(screen.getByText("ARMED")).toBeInTheDocument();
     expect(screen.getByText(/Sounds on: grid lost\./)).toBeInTheDocument();
   });
+
+  it("reconnecting is still armed and still says what sounds", () => {
+    render(<AlarmPanel summary={summaryWith("armed_reconnecting")} />);
+    expect(screen.getByText("RECONNECTING")).toBeInTheDocument();
+    expect(screen.getByText(/Sounds on: grid lost\./)).toBeInTheDocument();
+    expect(screen.queryByText(/once armed/)).not.toBeInTheDocument();
+  });
 });

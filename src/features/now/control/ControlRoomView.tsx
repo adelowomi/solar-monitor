@@ -157,6 +157,7 @@ export function ControlRoomView({
   const status = describeStatus(state);
   const statusHeadline = headline(state);
   const budgetKw = sunriseBudgetKw(state);
+  const keyCells = buildKeyCells(state);
 
   return (
     <div className={styles.root} data-house-state={state.kind}>
@@ -179,9 +180,11 @@ export function ControlRoomView({
           <ShedBanner state={state} />
         </div>
       ) : null}
-      <div className={styles.cells}>
-        <KeyCells cells={buildKeyCells(state)} size="main" />
-      </div>
+      {keyCells.length > 0 ? (
+        <div className={styles.cells}>
+          <KeyCells cells={keyCells} size="main" />
+        </div>
+      ) : null}
       <section className={styles.chart} aria-labelledby="control-load-label">
         <h2 id="control-load-label" className={styles.label}>
           <span>HOUSE LOAD · 60 MIN</span>
