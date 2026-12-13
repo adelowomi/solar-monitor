@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sunhouse directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root { --ink: var(--foreground, #e8eaed); --muted: var(--muted-foreground, #8a919c); --line: var(--border, #22262d); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { color: var(--ink); font-family: Inter, system-ui, sans-serif; padding: 4px 0 24px; }
+  .top { max-width: 1280px; margin: 0 auto 28px; display: flex; flex-wrap: wrap; gap: 16px; align-items: end; justify-content: space-between; }
+  .top h1 { font-family: Fraunces, serif; font-weight: 500; font-size: 28px; letter-spacing: -0.01em; }
+  .top p { color: var(--muted); font-size: 14px; margin-top: 6px; max-width: 620px; line-height: 1.5; }
+  .switch { display: inline-flex; background: var(--secondary, #15181d); border: 1px solid var(--line); border-radius: 999px; padding: 4px; }
+  .switch button { border: 0; background: transparent; color: var(--muted); font: 500 13px Inter, sans-serif; padding: 8px 16px; border-radius: 999px; cursor: pointer; }
+  .switch button[aria-pressed="true"] { background: var(--foreground, #e8eaed); color: var(--background, #0b0d10); }
+  .grid { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 32px 24px; }
+  .option h2 { font-size: 15px; font-weight: 600; }
+  .option .why { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 6px 0 16px; min-height: 58px; }
+  .phone { width: 340px; max-width: 100%; height: 760px; margin: 0 auto; border-radius: 44px; border: 10px solid #1c1f24; overflow: hidden; position: relative; box-shadow: 0 30px 60px rgba(0,0,0,.45); }
+  .screen { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; }
+  .screen::-webkit-scrollbar { display: none; }
+  .notch { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 96px; height: 26px; background: #000; border-radius: 20px; z-index: 5; }
+  .tabbar { position: sticky; bottom: 0; display: flex; justify-content: space-around; padding: 10px 0 22px; font-size: 11px; }
+  .tabbar span { display: flex; flex-direction: column; align-items: center; gap: 4px; opacity: .55; }
+  .tabbar span.on { opacity: 1; }
+  .tabbar i { width: 22px; height: 22px; border-radius: 7px; border: 1.6px solid currentColor; display: block; }
+
+  /* ---------- A: Calm ---------- */
+  .a { background: #f6f1e9; color: #2a241d; font-family: Inter, sans-serif; }
+  .a .wrap { padding: 54px 22px 12px; }
+  .a .eyebrow { font-size: 12px; color: #8b7e6e; display: flex; justify-content: space-between; }
+  .a .say { font-family: Fraunces, serif; font-weight: 300; font-size: 34px; line-height: 1.12; letter-spacing: -0.02em; margin: 18px 0 22px; }
+  .a .say b { font-weight: 600; }
+  .a .ring { display: flex; align-items: center; gap: 18px; background: #fffaf3; border-radius: 26px; padding: 18px; box-shadow: 0 1px 0 #eadfce; }
+  .a .ring svg { flex: none; }
+  .a .ring .big { font-family: Fraunces, serif; font-size: 30px; font-weight: 500; }
+  .a .ring small { display: block; color: #8b7e6e; font-size: 12.5px; margin-top: 2px; line-height: 1.4; }
+  .a .tiles { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .a .tile { background: #fffaf3; border-radius: 20px; padding: 14px 12px; box-shadow: 0 1px 0 #eadfce; }
+  .a .tile label { font-size: 11.5px; color: #8b7e6e; }
+  .a .tile div { font-family: Fraunces, serif; font-size: 18px; margin-top: 6px; white-space: nowrap; }
+  .a .section { margin-top: 22px; font-size: 12px; color: #8b7e6e; text-transform: uppercase; letter-spacing: .08em; }
+  .a .day { margin-top: 10px; background: #fffaf3; border-radius: 22px; padding: 14px; box-shadow: 0 1px 0 #eadfce; }
+  .a.out { background: #2a1f16; color: #fbefe1; }
+  .a.out .eyebrow, .a.out .ring small, .a.out .tile label, .a.out .section { color: #c9ab8c; }
+  .a.out .ring, .a.out .tile, .a.out .day { background: #382a1e; box-shadow: none; }
+  .a .shed { margin-top: 12px; background: #e8603c; color: #fff; border-radius: 22px; padding: 16px; }
+  .a .shed strong { font-family: Fraunces, serif; font-size: 22px; font-weight: 500; display: block; margin-bottom: 4px; }
+  .a .shed p { font-size: 13px; opacity: .92; line-height: 1.45; }
+  .a .jump { display: flex; justify-content: space-between; font-size: 13px; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.08); }
+  .a .jump:first-child { border-top: 0; }
+  .a .tabbar { background: inherit; color: inherit; border-top: 1px solid rgba(0,0,0,.06); }
+  .a.out .tabbar { border-top-color: rgba(255,255,255,.08); }
+
+  /* ---------- B: Control room ---------- */
+  .b { background: #07090c; color: #d7dde6; font-family: Inter, sans-serif; }
+  .b .wrap { padding: 50px 14px 12px; }
+  .b .bar { display: flex; justify-content: space-between; align-items: center; font: 600 11px "JetBrains Mono", monospace; color: #6b7686; letter-spacing: .06em; }
+  .b .dot { width: 7px; height: 7px; border-radius: 50%; background: #3ddc84; display: inline-block; margin-right: 6px; box-shadow: 0 0 8px #3ddc84; }
+  .b .status { margin: 12px 0; padding: 12px 14px; border-radius: 12px; border: 1px solid #1d232c; background: #0d1117; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+  .b .status .tag { font: 600 10.5px "JetBrains Mono", monospace; padding: 4px 8px; border-radius: 6px; }
+  .b .flow { border: 1px solid #1d232c; border-radius: 14px; background: #0d1117; padding: 6px; }
+  .b .cells { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .b .cell { border: 1px solid #1d232c; border-radius: 12px; background: #0d1117; padding: 10px 12px; }
+  .b .cell label { font: 600 10px "JetBrains Mono", monospace; color: #6b7686; letter-spacing: .08em; }
+  .b .cell .v { font: 600 24px "JetBrains Mono", monospace; margin-top: 4px; }
+  .b .cell .v small { font-size: 12px; color: #6b7686; margin-left: 3px; }
+  .b .cell .s { font-size: 11.5px; color: #8893a3; margin-top: 2px; }
+  .b .chart { margin-top: 8px; border: 1px solid #1d232c; border-radius: 12px; background: #0d1117; padding: 10px 12px; }
+  .b .chart label { font: 600 10px "JetBrains Mono", monospace; color: #6b7686; letter-spacing: .08em; display: flex; justify-content: space-between; }
+  .b .warn { margin-top: 8px; border: 1px solid #5a1d1d; background: #1a0b0b; color: #ffb4a8; border-radius: 12px; padding: 12px; font-size: 13px; line-height: 1.45; }
+  .b .warn b { color: #ff6b57; font: 600 18px "JetBrains Mono", monospace; display: block; margin-bottom: 2px; }
+  .b .log { font: 400 11.5px "JetBrains Mono", monospace; color: #8893a3; margin-top: 8px; line-height: 1.8; }
+  .b .tabbar { background: #07090c; color: #d7dde6; border-top: 1px solid #1d232c; }
+
+  /* ---------- C: Signal ---------- */
+  .c { font-family: "Space Grotesk", sans-serif; color: #0b1a10; background: #c8f2a0; transition: background .3s; }
+  .c.out { background: #ffb000; color: #1f1300; }
+  .c.over { background: #ff5a3c; color: #1f0500; }
+  .c .wrap { padding: 54px 22px 12px; }
+  .c .state { font-weight: 700; font-size: 15px; letter-spacing: .02em; text-transform: uppercase; display: flex; justify-content: space-between; }
+  .c .huge { font-weight: 700; font-size: 104px; line-height: .9; letter-spacing: -0.05em; margin: 22px 0 4px; }
+  .c .huge small { font-size: 34px; letter-spacing: -0.02em; margin-left: 4px; }
+  .c .under { font-size: 19px; font-weight: 500; line-height: 1.25; }
+  .c .card { background: rgba(255,255,255,.55); border-radius: 22px; padding: 16px; margin-top: 18px; }
+  .c .row { display: flex; justify-content: space-between; align-items: baseline; padding: 9px 0; border-top: 1.5px solid rgba(0,0,0,.1); font-size: 15px; }
+  .c .row:first-child { border-top: 0; }
+  .c .row b { font-size: 22px; }
+  .c .meter { height: 18px; border-radius: 9px; background: rgba(0,0,0,.12); position: relative; margin: 12px 0 6px; overflow: visible; }
+  .c .meter span { position: absolute; inset: 0 auto 0 0; border-radius: 9px; background: #1f0500; }
+  .c .meter em { position: absolute; top: -6px; bottom: -6px; width: 3px; background: #fff; border-radius: 2px; }
+  .c .legend { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 500; }
+  .c .action { margin-top: 18px; background: #1f0500; color: #fff; border-radius: 22px; padding: 18px; font-size: 22px; font-weight: 700; line-height: 1.15; }
+  .c .action small { display: block; font-size: 14px; font-weight: 400; opacity: .8; margin-top: 6px; }
+  .c .tabbar { background: inherit; color: inherit; border-top: 1.5px solid rgba(0,0,0,.12); }
+
+  .notes { max-width: 1280px; margin: 40px auto 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .notes div { border: 1px solid var(--line); border-radius: var(--radius, 16px); padding: 16px; font-size: 13px; line-height: 1.55; color: var(--muted); }
+  .notes b { color: var(--ink); }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div>
+      <h1>Sunhouse: three directions</h1>
+      <p>Same live numbers in each. Flip the state to see how each one behaves when the grid goes and the house is drawing more than the battery can sustain until sunrise. Each screen scrolls.</p>
+    </div>
+    <div class="switch" role="group" aria-label="House state">
+      <button type="button" data-state="normal" aria-pressed="true">Grid on</button>
+      <button type="button" data-state="outage" aria-pressed="false">Outage, over budget</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <section class="option">
+      <h2>A · Calm</h2>
+      <p class="why">Warm, quiet, one plain sentence at the top. When the grid goes the whole screen darkens and the first thing you read is what to switch off.</p>
+      <div class="phone"><div class="notch"></div><div class="screen" id="screen-a"></div></div>
+    </section>
+    <section class="option">
+      <h2>B · Control room</h2>
+      <p class="why">Dark instrument panel. Everything visible at once: live flow, every reading, the load chart and an event log. Best on a tablet or laptop left open.</p>
+      <div class="phone"><div class="notch"></div><div class="screen" id="screen-b"></div></div>
+    </section>
+    <section class="option">
+      <h2>C · Signal</h2>
+      <p class="why">Readable from across the room. The whole screen is the state colour: green on grid, amber on battery, red when you must shed load. One huge number.</p>
+      <div class="phone"><div class="notch"></div><div class="screen" id="screen-c"></div></div>
+    </section>
+  </div>
+
+  <div class="notes">
+    <div><b>Shared across all three.</b> One settings screen instead of three panels. Bottom tabs: Now, History, Settings. Built phone-first, widening to two columns on a laptop.</div>
+    <div><b>Outage numbers used here.</b> 42% battery, 10% cutoff, 32 kWh, so 10.2 kWh usable. House drawing 1.6 kW, so about 6.4 h left (empty around 03:35). Sunrise 06:30 needs it under 1.1 kW, so shed about 0.5 kW.</div>
+    <div><b>Mix and match.</b> Say which one feels closest, and what to steal from the others, for example "A, but with B's load chart" or "C's colours on A's layout".</div>
+  </div>
+
+<script>
+  const normal = {
+    sentence: "Grid is on. Battery is <b>charging</b>, full by about 12:40.",
+    soc: 86, socNote: "Charging at 1.1 kW",
+    solar: "2.4 kW", load: "0.9 kW", grid: "228 V", today: "9.8 kWh",
+  };
+  const outage = {
+    since: "1 h 12 m", soc: 42, usable: "10.2 kWh", load: 1.6, budget: 1.1, shed: "0.5 kW",
+    hoursLeft: "6.4 h", empty: "03:35", sunrise: "06:30",
+    jumps: [["21:04", "+1.2 kW", "to 1.6 kW"], ["20:41", "+0.4 kW", "to 0.4 kW"]],
+  };
+
+  // Last hour of load, kW: quiet, a small bump, then something big switched on.
+  const loadHour = [0.32,0.34,0.31,0.36,0.35,0.38,0.74,0.72,0.75,0.71,0.4,0.42,0.41,0.4,0.43,0.41,0.44,0.42,1.58,1.62,1.6,1.63,1.59,1.61];
+
+  function ring(percent, color, track, size = 92) {
+    const radius = size / 2 - 8, circumference = 2 * Math.PI * radius;
+    const filled = circumference * percent / 100;
+    return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">
+      <circle cx="${size/2}" cy="${size/2}" r="${radius}" fill="none" stroke="${track}" stroke-width="9"/>
+      <circle cx="${size/2}" cy="${size/2}" r="${radius}" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round"
+        stroke-dasharray="${filled} ${circumference}" transform="rotate(-90 ${size/2} ${size/2})"/>
+    </svg>`;
+  }
+
+  function sparkline({ width, height, color, fill, budget, budgetColor, values = loadHour }) {
+    const max = 2;
+    const step = width / (values.length - 1);
+    const y = (value) => height - (value / max) * (height - 6) - 2;
+    let path = `M0 ${y(values[0])}`;
+    values.forEach((value, index) => { if (index) path += ` H${index * step} V${y(value)}`; });
+    const area = `${path} V${height} H0 Z`;
+    const budgetLine = budget == null ? "" :
+      `<line x1="0" x2="${width}" y1="${y(budget)}" y2="${y(budget)}" stroke="${budgetColor}" stroke-dasharray="4 4" stroke-width="1.3"/>`;
+    return `<svg width="100%" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true">
+      <path d="${area}" fill="${fill}"/><path d="${path}" fill="none" stroke="${color}" stroke-width="1.8"/>${budgetLine}</svg>`;
+  }
+
+  function tabbar() {
+    return `<nav class="tabbar"><span class="on"><i></i>Now</span><span><i></i>History</span><span><i></i>Settings</span></nav>`;
+  }
+
+  function renderA(isOutage) {
+    const screen = document.getElementById("screen-a");
+    screen.className = "screen a" + (isOutage ? " out" : "");
+    if (!isOutage) {
+      screen.innerHTML = `<div class="wrap">
+        <div class="eyebrow"><span>Sunday, 13 Dec</span><span>updated 12s ago</span></div>
+        <h3 class="say">${normal.sentence}</h3>
+        <div class="ring">${ring(normal.soc, "#4f9d69", "#eadfce")}
+          <div><div class="big">${normal.soc}%</div><small>${normal.socNote}<br/>Plenty for tonight</small></div></div>
+        <div class="tiles">
+          <div class="tile"><label>Solar</label><div>${normal.solar}</div></div>
+          <div class="tile"><label>House</label><div>${normal.load}</div></div>
+          <div class="tile"><label>Grid</label><div>${normal.grid}</div></div>
+        </div>
+        <div class="section">Today</div>
+        <div class="day">${sparkline({ width: 300, height: 70, color: "#d08a2c", fill: "rgba(208,138,44,.15)", values: [0,0,0.1,0.4,0.9,1.5,2.1,2.4,2.5,2.4,2.3,2.4] })}
+          <p style="font-size:13px;color:#8b7e6e;margin-top:8px">${normal.today} from the sun so far · grid on all day</p></div>
+      </div>${tabbar()}`;
+      return;
+    }
+    screen.innerHTML = `<div class="wrap">
+      <div class="eyebrow"><span>Grid out for ${outage.since}</span><span>updated 9s ago</span></div>
+      <h3 class="say">On battery. At this rate it runs out around <b>${outage.empty}</b>, before sunrise.</h3>
+      <div class="shed"><strong>Switch off about ${outage.shed}</strong>
+        <p>Keep the house under ${outage.budget} kW to reach sunrise at ${outage.sunrise}. Something big came on at 21:04.</p></div>
+      <div class="ring" style="margin-top:12px">${ring(outage.soc, "#f0a35e", "#4a3828")}
+        <div><div class="big">${outage.soc}%</div><small>${outage.usable} usable before the 10% cutoff<br/>${outage.hoursLeft} left at ${outage.load} kW</small></div></div>
+      <div class="section">Last hour</div>
+      <div class="day">${sparkline({ width: 300, height: 80, color: "#f0a35e", fill: "rgba(240,163,94,.18)", budget: outage.budget, budgetColor: "#8fd19e" })}
+        <p style="font-size:12px;color:#c9ab8c;margin-top:6px">Dashed line: the most the house can draw to reach sunrise</p></div>
+      <div class="section">Switched on</div>
+      <div class="day">${outage.jumps.map(([time, step, to]) => `<div class="jump"><span>${time}</span><span>${step}</span><span style="color:#c9ab8c">${to}</span></div>`).join("")}</div>
+    </div>${tabbar()}`;
+  }
+
+  function flowDiagram(isOutage) {
+    const live = "#3ddc84", dim = "#2a313b", amber = "#ffb84d", red = "#ff6b57";
+    const solarColor = isOutage ? dim : "#ffd166";
+    const gridColor = isOutage ? dim : "#5ab0ff";
+    const batteryColor = isOutage ? amber : live;
+    const houseColor = isOutage ? red : "#c7a6ff";
+    const node = (x, y, color, label, value) => `
+      <circle cx="${x}" cy="${y}" r="22" fill="#0d1117" stroke="${color}" stroke-width="2"/>
+      <text x="${x}" y="${y + 4}" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="${color}">${value}</text>
+      <text x="${x}" y="${y + 38}" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" fill="#6b7686" letter-spacing="1">${label}</text>`;
+    const wire = (x1, y1, x2, y2, color, isActive) =>
+      `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="2" ${isActive ? 'stroke-dasharray="5 6"' : ""}>
+        ${isActive ? '<animate attributeName="stroke-dashoffset" from="22" to="0" dur="0.9s" repeatCount="indefinite"/>' : ""}</line>`;
+    return `<svg viewBox="0 0 320 190" width="100%" aria-hidden="true">
+      ${wire(70, 50, 160, 95, solarColor, !isOutage)}
+      ${wire(250, 50, 160, 95, gridColor, !isOutage)}
+      ${wire(70, 140, 160, 95, batteryColor, true)}
+      ${wire(250, 140, 160, 95, houseColor, true)}
+      <circle cx="160" cy="95" r="9" fill="#1d232c" stroke="#6b7686"/>
+      ${node(70, 40, solarColor, "SOLAR", isOutage ? "0" : "2.4")}
+      ${node(250, 40, gridColor, "GRID", isOutage ? "OFF" : "228V")}
+      ${node(70, 140, batteryColor, "BATT", isOutage ? "42%" : "86%")}
+      ${node(250, 140, houseColor, "HOUSE", isOutage ? "1.6" : "0.9")}
+    </svg>`;
+  }
+
+  function renderB(isOutage) {
+    const screen = document.getElementById("screen-b");
+    screen.className = "screen b";
+    const status = isOutage
+      ? `<div class="status" style="border-color:#5a1d1d"><span>On battery · ${outage.since}</span><span class="tag" style="background:#3a1010;color:#ff6b57">GRID OFF</span></div>`
+      : `<div class="status"><span>Grid on · battery charging</span><span class="tag" style="background:#0f2a1a;color:#3ddc84">NOMINAL</span></div>`;
+    const cells = isOutage ? [
+      ["BATTERY", "42", "%", "10.2 kWh usable"], ["RUNWAY", "6.4", "h", "empty ~03:35"],
+      ["HOUSE", "1.60", "kW", "50% of inverter"], ["BUDGET", "1.10", "kW", "to reach 06:30"],
+    ] : [
+      ["SOLAR", "2.40", "kW", "9.8 kWh today"], ["BATTERY", "86", "%", "+1.1 kW charging"],
+      ["HOUSE", "0.90", "kW", "28% of inverter"], ["GRID", "228", "V", "50.0 Hz"],
+    ];
+    screen.innerHTML = `<div class="wrap">
+      <div class="bar"><span><span class="dot" style="${isOutage ? "background:#ff6b57;box-shadow:0 0 8px #ff6b57" : ""}"></span>SUNHOUSE · LIVE</span><span>21:10:42</span></div>
+      ${status}
+      <div class="flow">${flowDiagram(isOutage)}</div>
+      ${isOutage ? `<div class="warn"><b>SHED 0.50 kW</b>Load is above the sunrise budget. At 1.6 kW the battery hits the 10% cutoff around 03:35.</div>` : ""}
+      <div class="cells">${cells.map(([label, value, unit, sub]) =>
+        `<div class="cell"><label>${label}</label><div class="v">${value}<small>${unit}</small></div><div class="s">${sub}</div></div>`).join("")}</div>
+      <div class="chart"><label><span>HOUSE LOAD · 60 MIN</span><span>${isOutage ? "— BUDGET 1.10" : "PEAK 1.63"}</span></label>
+        ${sparkline({ width: 300, height: 70, color: "#c7a6ff", fill: "rgba(199,166,255,.12)", budget: isOutage ? outage.budget : null, budgetColor: "#3ddc84" })}</div>
+      <div class="cells">
+        <div class="cell"><label>HEATSINK</label><div class="v">46<small>°C</small></div></div>
+        <div class="cell"><label>BATT V</label><div class="v">51.8<small>V</small></div></div>
+      </div>
+      <div class="log">${isOutage
+        ? "21:04  LOAD_ADDED  +1.2 kW → 1.6 kW<br/>20:41  LOAD_ADDED  +0.4 kW → 0.4 kW<br/>19:58  GRID_LOST"
+        : "19:58  GRID_RESTORED  after 2 h 14 m<br/>17:44  GRID_LOST<br/>06:52  SOLAR_START"}</div>
+    </div>${tabbar()}`;
+  }
+
+  function renderC(isOutage) {
+    const screen = document.getElementById("screen-c");
+    screen.className = "screen c" + (isOutage ? " over" : "");
+    if (!isOutage) {
+      screen.innerHTML = `<div class="wrap">
+        <div class="state"><span>Grid on</span><span>21:10</span></div>
+        <div class="huge">86<small>%</small></div>
+        <div class="under">Battery charging. Use what you like.</div>
+        <div class="card">
+          <div class="row"><span>Sun</span><b>2.4 kW</b></div>
+          <div class="row"><span>House</span><b>0.9 kW</b></div>
+          <div class="row"><span>Grid</span><b>228 V</b></div>
+          <div class="row"><span>Full by</span><b>12:40</b></div>
+        </div>
+        <div class="card" style="font-size:14px;line-height:1.4">Grid has been on for 1 h 12 m today after a 2 h 14 m cut.</div>
+      </div>${tabbar()}`;
+      return;
+    }
+    const loadPercent = outage.load / 2 * 100, budgetPercent = outage.budget / 2 * 100;
+    screen.innerHTML = `<div class="wrap">
+      <div class="state"><span>On battery · shed load</span><span>21:10</span></div>
+      <div class="huge">${outage.hoursLeft.replace(" h", "")}<small>h left</small></div>
+      <div class="under">Runs out about ${outage.empty}. Sunrise is ${outage.sunrise}.</div>
+      <div class="action">Switch something off<small>About ${outage.shed}. Something big came on at 21:04.</small></div>
+      <div class="card">
+        <div style="font-weight:700;font-size:15px">House is using ${outage.load} kW</div>
+        <div class="meter"><span style="width:${loadPercent}%"></span><em style="left:${budgetPercent}%"></em></div>
+        <div class="legend"><span>0</span><span>2 kW</span></div><div style="font-size:13px;margin-top:6px">White line: stay under ${outage.budget} kW to reach sunrise</div>
+      </div>
+      <div class="card">
+        <div class="row"><span>Battery</span><b>42%</b></div>
+        <div class="row"><span>Usable</span><b>10.2 kWh</b></div>
+        <div class="row"><span>Grid out</span><b>${outage.since}</b></div>
+      </div>
+    </div>${tabbar()}`;
+  }
+
+  function render(state) {
+    const isOutage = state === "outage";
+    renderA(isOutage); renderB(isOutage); renderC(isOutage);
+    document.querySelectorAll(".switch button").forEach((button) =>
+      button.setAttribute("aria-pressed", String(button.dataset.state === state)));
+  }
+
+  document.querySelectorAll(".switch button").forEach((button) =>
+    button.addEventListener("click", () => render(button.dataset.state)));
+  render("normal");
+</script>
+</body>
+</html>

@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sunhouse desktop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root { --ink: var(--foreground, #e8eaed); --muted: var(--muted-foreground, #8a919c); --line: var(--border, #22262d); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { color: var(--ink); font-family: Inter, system-ui, sans-serif; padding: 4px 0 24px; }
+  .top { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .top p { color: var(--muted); font-size: 13.5px; line-height: 1.5; max-width: 520px; }
+  .switch { display: inline-flex; background: var(--secondary, #15181d); border: 1px solid var(--line); border-radius: 999px; padding: 4px; }
+  .switch button { border: 0; background: transparent; color: var(--muted); font: 500 13px Inter, sans-serif; padding: 7px 14px; border-radius: 999px; cursor: pointer; }
+  .switch button[aria-pressed="true"] { background: var(--foreground, #e8eaed); color: var(--background, #0b0d10); }
+
+  .stage { width: 100%; position: relative; }
+  .window { width: 1280px; height: 800px; transform-origin: top left; position: absolute; top: 0; left: 0;
+    border-radius: 14px; overflow: hidden; border: 1px solid #2a2e35; box-shadow: 0 30px 70px rgba(0,0,0,.45); background: #111; }
+  .chrome { height: 38px; background: #1b1e23; display: flex; align-items: center; gap: 8px; padding: 0 14px; }
+  .chrome i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+  .chrome .url { margin-left: 18px; background: #0f1114; color: #8a919c; font-size: 12px; padding: 6px 14px; border-radius: 8px; width: 380px; }
+  .app { position: absolute; top: 38px; left: 0; right: 0; bottom: 0; overflow: hidden; }
+
+  /* App header, shared by both views */
+  .header { height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 32px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+  .brand b { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-size: 14px; }
+  .views { display: inline-flex; border-radius: 999px; padding: 3px; }
+  .views button { border: 0; background: transparent; font: inherit; font-size: 13.5px; font-weight: 500; padding: 7px 16px; border-radius: 999px; cursor: pointer; color: inherit; opacity: .7; }
+  .views button[aria-pressed="true"] { opacity: 1; }
+  .right { display: flex; align-items: center; gap: 14px; font-size: 13.5px; }
+  .armed { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; font-weight: 600; }
+  .armed .pulse { width: 9px; height: 9px; border-radius: 50%; background: currentColor; animation: pulse 1.6s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
+  .nav { display: flex; gap: 18px; opacity: .8; }
+
+  /* ---------- Signal ---------- */
+  .signal { font-family: "Space Grotesk", sans-serif; color: #0b1a10; background: #c8f2a0; }
+  .signal.over { background: #ff5a3c; color: #1f0500; }
+  .signal .brand b { background: #0b1a10; color: #c8f2a0; }
+  .signal.over .brand b { background: #1f0500; color: #ff5a3c; }
+  .signal .views { background: rgba(0,0,0,.1); }
+  .signal .views button[aria-pressed="true"] { background: rgba(255,255,255,.75); }
+  .signal .armed { background: rgba(0,0,0,.82); color: #c8f2a0; }
+  .signal.over .armed { color: #ffb4a8; }
+  .signal .body { display: grid; grid-template-columns: 1.15fr 1fr; gap: 28px; padding: 18px 32px 28px; height: calc(100% - 64px); }
+  .signal .state { font-weight: 700; font-size: 16px; letter-spacing: .03em; text-transform: uppercase; }
+  .signal .huge { font-weight: 700; font-size: 230px; line-height: .86; letter-spacing: -0.06em; margin: 26px 0 10px; }
+  .signal .huge small { font-size: 64px; letter-spacing: -0.02em; margin-left: 8px; }
+  .signal .under { font-size: 30px; font-weight: 500; line-height: 1.2; max-width: 600px; }
+  .signal .action { margin-top: 28px; background: #1f0500; color: #fff; border-radius: 26px; padding: 24px 28px; font-size: 32px; font-weight: 700; line-height: 1.1; max-width: 620px; }
+  .signal .action small { display: block; font-size: 17px; font-weight: 400; opacity: .8; margin-top: 8px; }
+  .signal .calm { margin-top: 28px; font-size: 19px; line-height: 1.45; max-width: 560px; opacity: .85; }
+  .signal .col { display: flex; flex-direction: column; gap: 16px; }
+  .signal .card { background: rgba(255,255,255,.55); border-radius: 24px; padding: 20px 22px; }
+  .signal .card h4 { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; display: flex; justify-content: space-between; margin-bottom: 8px; }
+  .signal .card h4 span { font-weight: 500; text-transform: none; letter-spacing: 0; }
+  .signal .row { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0; border-top: 1.5px solid rgba(0,0,0,.1); font-size: 17px; }
+  .signal .row:first-of-type { border-top: 0; }
+  .signal .row b { font-size: 25px; }
+  .signal .meter { height: 20px; border-radius: 10px; background: rgba(0,0,0,.12); position: relative; margin: 14px 0 8px; }
+  .signal .meter span { position: absolute; inset: 0 auto 0 0; border-radius: 10px; background: #1f0500; }
+  .signal .meter em { position: absolute; top: -7px; bottom: -7px; width: 4px; background: #fff; border-radius: 2px; }
+  .signal .legend { display: flex; justify-content: space-between; font-size: 13px; font-weight: 500; }
+  .signal .jump { display: flex; gap: 18px; font-size: 16px; padding: 7px 0; }
+  .signal .jump b { width: 60px; }
+
+  /* ---------- Control room ---------- */
+  .control { background: #07090c; color: #d7dde6; font-family: Inter, sans-serif; }
+  .control.over .header { box-shadow: inset 0 -2px 0 #ff6b57; }
+  .control .brand b { background: #1d232c; color: #3ddc84; }
+  .control.over .brand b { color: #ff6b57; }
+  .control .views { background: #0d1117; border: 1px solid #1d232c; }
+  .control .views button[aria-pressed="true"] { background: #1d232c; }
+  .control .armed { background: #0f2a1a; color: #3ddc84; border: 1px solid #1d4a2e; font-family: "JetBrains Mono", monospace; font-size: 12px; }
+  .control .header { border-bottom: 1px solid #1d232c; }
+  .control .body { display: grid; grid-template-columns: 330px 1fr 300px; grid-template-rows: auto 1fr; gap: 12px; padding: 14px 18px 18px; height: calc(100% - 64px); }
+  .control .panel { border: 1px solid #1d232c; border-radius: 12px; background: #0d1117; padding: 12px 14px; }
+  .control .panel > label { font: 600 10.5px "JetBrains Mono", monospace; color: #6b7686; letter-spacing: .08em; display: flex; justify-content: space-between; margin-bottom: 8px; }
+  .control .status { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; font-size: 15px; }
+  .control .tag { font: 600 11px "JetBrains Mono", monospace; padding: 5px 9px; border-radius: 6px; }
+  .control .cells { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .control .cell { border: 1px solid #1d232c; border-radius: 10px; padding: 10px 12px; background: #0a0d12; }
+  .control .cell label { font: 600 10px "JetBrains Mono", monospace; color: #6b7686; letter-spacing: .08em; }
+  .control .cell .v { font: 600 26px "JetBrains Mono", monospace; margin-top: 4px; }
+  .control .cell .v small { font-size: 12px; color: #6b7686; margin-left: 3px; }
+  .control .cell .s { font-size: 11.5px; color: #8893a3; margin-top: 2px; }
+  .control .center { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+  .control .warn { border: 1px solid #5a1d1d; background: #1a0b0b; color: #ffb4a8; border-radius: 12px; padding: 12px 14px; font-size: 14px; display: flex; gap: 16px; align-items: center; }
+  .control .warn b { color: #ff6b57; font: 600 22px "JetBrains Mono", monospace; white-space: nowrap; }
+  .control .log { font: 400 12px "JetBrains Mono", monospace; color: #8893a3; line-height: 2; }
+  .control .log .hot { color: #ffb84d; }
+  .control .side { display: flex; flex-direction: column; gap: 12px; }
+
+  .notes { margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .notes div { border: 1px solid var(--line); border-radius: var(--radius, 14px); padding: 14px; font-size: 13px; line-height: 1.55; color: var(--muted); }
+  .notes b { color: var(--ink); }
+</style>
+</head>
+<body>
+  <div class="top">
+    <p>Laptop size (1280 × 800), scaled to fit. Use the Signal / Control room switch inside the app's top bar. The switch on the right flips the house state.</p>
+    <div class="switch" role="group" aria-label="House state">
+      <button type="button" data-state="normal" aria-pressed="true">Grid on</button>
+      <button type="button" data-state="outage" aria-pressed="false">Outage, over budget</button>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="window" id="window">
+      <div class="chrome"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="url">solar.adelowomi.com</span></div>
+      <div class="app" id="app"></div>
+    </div>
+  </div>
+
+  <div class="notes">
+    <div><b>The view is remembered per device.</b> The laptop can stay on Control room while phones default to Signal. The switch sits in the top bar of both, on phones too.</div>
+    <div><b>Alarm status is always visible.</b> "Alarm armed on this computer" pulses in the top bar. If the tab loses its connection or the browser blocks sound, it turns into a warning you can't miss.</div>
+    <div><b>Signal stays readable from across the room.</b> On a big screen the number gets bigger and the detail moves to the right, so a glance from the sofa still tells you the state.</div>
+  </div>
+
+<script>
+  const loadHour = [0.32,0.34,0.31,0.36,0.35,0.38,0.74,0.72,0.75,0.71,0.4,0.42,0.41,0.4,0.43,0.41,0.44,0.42,1.58,1.62,1.6,1.63,1.59,1.61];
+  const solarDay = [0,0,0.05,0.3,0.8,1.4,1.9,2.3,2.5,2.4,2.4,2.4];
+  let houseState = "normal";
+  let view = "signal";
+
+  function chart({ width, height, values, color, fill, budget = null, budgetColor = "#fff", max = 2, isStepped = true }) {
+    const step = width / (values.length - 1);
+    const y = (value) => height - (value / max) * (height - 8) - 3;
+    let path = `M0 ${y(values[0])}`;
+    values.forEach((value, index) => {
+      if (!index) return;
+      path += isStepped ? ` H${index * step} V${y(value)}` : ` L${index * step} ${y(value)}`;
+    });
+    const budgetLine = budget === null ? "" :
+      `<line x1="0" x2="${width}" y1="${y(budget)}" y2="${y(budget)}" stroke="${budgetColor}" stroke-dasharray="6 6" stroke-width="2"/>`;
+    return `<svg width="100%" height="${height}" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true">
+      <path d="${path} V${height} H0 Z" fill="${fill}"/><path d="${path}" fill="none" stroke="${color}" stroke-width="2.5"/>${budgetLine}</svg>`;
+  }
+
+  function header(armedText) {
+    return `<div class="header">
+      <div class="brand"><b>☀</b>Sunhouse</div>
+      <div class="views" role="group" aria-label="View">
+        <button type="button" data-view="signal" aria-pressed="${view === "signal"}">Signal</button>
+        <button type="button" data-view="control" aria-pressed="${view === "control"}">Control room</button>
+      </div>
+      <div class="right"><span class="nav"><span>History</span><span>Settings</span></span>
+        <span class="armed"><span class="pulse"></span>${armedText}</span></div>
+    </div>`;
+  }
+
+  function signalView(isOutage) {
+    if (!isOutage) {
+      return `<div class="signal">${header("Alarm armed on this computer")}
+        <div class="body">
+          <div>
+            <div class="state">Grid on · 21:10</div>
+            <div class="huge">86<small>%</small></div>
+            <div class="under">Battery charging, full by about 12:40. Use what you like.</div>
+            <div class="calm">Grid came back at 19:58 after a 2 h 14 m cut. If it goes again, this screen turns amber and the alarm sounds.</div>
+          </div>
+          <div class="col">
+            <div class="card"><h4>Right now</h4>
+              <div class="row"><span>Sun</span><b>2.4 kW</b></div>
+              <div class="row"><span>House</span><b>0.9 kW</b></div>
+              <div class="row"><span>Grid</span><b>228 V</b></div>
+            </div>
+            <div class="card"><h4>Sun today <span>9.8 kWh</span></h4>
+              ${chart({ width: 500, height: 110, values: solarDay, color: "#0b1a10", fill: "rgba(11,26,16,.12)", max: 3, isStepped: false })}</div>
+            <div class="card"><h4>Grid this week <span>on 71% of the time</span></h4>
+              ${chart({ width: 500, height: 60, values: [1,1,0,0,1,1,1,0,1,1,1,1,0,1,1,1,1,1,0,0,1,1,1,1], color: "#0b1a10", fill: "rgba(11,26,16,.12)", max: 1.2 })}</div>
+          </div>
+        </div></div>`;
+    }
+    return `<div class="signal over">${header("Alarm armed on this computer")}
+      <div class="body">
+        <div>
+          <div class="state">On battery · shed load · grid out 1 h 12 m</div>
+          <div class="huge">6.4<small>h left</small></div>
+          <div class="under">Runs out about 03:35. Sunrise is 06:30.</div>
+          <div class="action">Switch something off<small>About 0.5 kW. Something big came on at 21:04.</small></div>
+        </div>
+        <div class="col">
+          <div class="card"><h4>House load <span>1.6 kW now</span></h4>
+            <div class="meter"><span style="width:80%"></span><em style="left:55%"></em></div>
+            <div class="legend"><span>0</span><span>2 kW</span></div>
+            <div style="font-size:15px;margin-top:6px">White line: stay under 1.1 kW to reach sunrise</div></div>
+          <div class="card"><h4>Last hour <span>dashed: sunrise limit</span></h4>
+            ${chart({ width: 500, height: 120, values: loadHour, color: "#1f0500", fill: "rgba(31,5,0,.14)", budget: 1.1 })}</div>
+          <div class="card"><h4>Switched on</h4>
+            <div class="jump"><b>21:04</b><span>+1.2 kW</span><span style="opacity:.7">to 1.6 kW</span></div>
+            <div class="jump"><b>20:41</b><span>+0.4 kW</span><span style="opacity:.7">to 0.4 kW</span></div>
+            <div class="row" style="margin-top:6px"><span>Battery</span><b>42% · 10.2 kWh usable</b></div>
+          </div>
+        </div>
+      </div></div>`;
+  }
+
+  function flow(isOutage) {
+    const dim = "#2a313b";
+    const colors = isOutage
+      ? { solar: dim, grid: dim, battery: "#ffb84d", house: "#ff6b57" }
+      : { solar: "#ffd166", grid: "#5ab0ff", battery: "#3ddc84", house: "#c7a6ff" };
+    const values = isOutage
+      ? { solar: "0", grid: "OFF", battery: "42%", house: "1.6" }
+      : { solar: "2.4", grid: "228V", battery: "86%", house: "0.9" };
+    const node = (x, y, key, label) => `
+      <circle cx="${x}" cy="${y}" r="27" fill="#0a0d12" stroke="${colors[key]}" stroke-width="2"/>
+      <text x="${x}" y="${y + 4}" text-anchor="middle" font-family="JetBrains Mono" font-size="12" fill="${colors[key]}">${values[key]}</text>
+      <text x="${x}" y="${y + 45}" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#6b7686" letter-spacing="1">${label}</text>`;
+    const wire = (x1, y1, key, isActive) => `<line x1="${x1}" y1="${y1}" x2="150" y2="110" stroke="${colors[key]}" stroke-width="2" ${isActive ? 'stroke-dasharray="5 6"' : ""}>
+      ${isActive ? '<animate attributeName="stroke-dashoffset" from="22" to="0" dur="0.9s" repeatCount="indefinite"/>' : ""}</line>`;
+    return `<svg viewBox="0 0 300 230" width="100%" aria-hidden="true">
+      ${wire(55, 50, "solar", !isOutage)}${wire(245, 50, "grid", !isOutage)}${wire(55, 170, "battery", true)}${wire(245, 170, "house", true)}
+      <circle cx="150" cy="110" r="10" fill="#1d232c" stroke="#6b7686"/>
+      ${node(55, 45, "solar", "SOLAR")}${node(245, 45, "grid", "GRID")}${node(55, 165, "battery", "BATT")}${node(245, 165, "house", "HOUSE")}
+    </svg>`;
+  }
+
+  function controlView(isOutage) {
+    const cells = isOutage
+      ? [["BATTERY", "42", "%", "10.2 kWh usable"], ["RUNWAY", "6.4", "h", "empty ~03:35"], ["HOUSE", "1.60", "kW", "50% of inverter"], ["BUDGET", "1.10", "kW", "to reach 06:30"]]
+      : [["SOLAR", "2.40", "kW", "9.8 kWh today"], ["BATTERY", "86", "%", "+1.1 kW charging"], ["HOUSE", "0.90", "kW", "28% of inverter"], ["GRID", "228", "V", "50.0 Hz"]];
+    const status = isOutage
+      ? `<div class="panel status" style="border-color:#5a1d1d"><span>On battery for 1 h 12 m · solar 0 kW · battery discharging 1.6 kW</span><span class="tag" style="background:#3a1010;color:#ff6b57">GRID OFF</span></div>`
+      : `<div class="panel status"><span>Grid on · battery charging · solar producing</span><span class="tag" style="background:#0f2a1a;color:#3ddc84">NOMINAL</span></div>`;
+    return `<div class="control${isOutage ? " over" : ""}">${header("ARMED · THIS COMPUTER")}
+      <div class="body">
+        ${status}
+        <div class="side">
+          <div class="panel"><label><span>ENERGY FLOW</span><span>LIVE</span></label>${flow(isOutage)}</div>
+          <div class="cells">
+            <div class="cell"><label>HEATSINK</label><div class="v">46<small>°C</small></div></div>
+            <div class="cell"><label>BATT V</label><div class="v">51.8<small>V</small></div></div>
+          </div>
+        </div>
+        <div class="center">
+          ${isOutage ? `<div class="warn"><b>SHED 0.50 kW</b><span>Load is above the sunrise budget. At 1.6 kW the battery hits the 10% cutoff around 03:35, three hours before sunrise.</span></div>` : ""}
+          <div class="cells" style="grid-template-columns:repeat(4,1fr)">${cells.map(([label, value, unit, sub]) =>
+            `<div class="cell"><label>${label}</label><div class="v">${value}<small>${unit}</small></div><div class="s">${sub}</div></div>`).join("")}</div>
+          <div class="panel" style="flex:1"><label><span>HOUSE LOAD · 60 MIN</span><span>${isOutage ? "- - BUDGET 1.10 kW" : "PEAK 1.63 kW"}</span></label>
+            ${chart({ width: 600, height: isOutage ? 250 : 330, values: loadHour, color: "#c7a6ff", fill: "rgba(199,166,255,.12)", budget: isOutage ? 1.1 : null, budgetColor: "#3ddc84" })}</div>
+        </div>
+        <div class="side">
+          <div class="panel"><label><span>ALARM</span><span style="color:#3ddc84">ARMED</span></label>
+            <div style="font-size:13px;line-height:1.6;color:#aab3c0">Sounds on: grid lost, load added on battery, low battery.<br/>Stream connected · 2 phones get push.</div></div>
+          <div class="panel" style="flex:1"><label><span>EVENTS</span><span>TODAY</span></label>
+            <div class="log">${isOutage
+              ? '<span class="hot">21:04 LOAD_ADDED +1.2 kW</span><br/><span class="hot">20:41 LOAD_ADDED +0.4 kW</span><br/>19:58 GRID_LOST<br/>17:44 GRID_RESTORED<br/>15:30 GRID_LOST<br/>06:52 SOLAR_START'
+              : "19:58 GRID_RESTORED 2 h 14 m<br/>17:44 GRID_LOST<br/>15:30 GRID_RESTORED<br/>13:02 GRID_LOST<br/>06:52 SOLAR_START"}</div></div>
+        </div>
+      </div></div>`;
+  }
+
+  function render() {
+    const isOutage = houseState === "outage";
+    const app = document.getElementById("app");
+    app.innerHTML = view === "signal" ? signalView(isOutage) : controlView(isOutage);
+    app.firstElementChild.style.height = "100%";
+    app.querySelectorAll("[data-view]").forEach((button) =>
+      button.addEventListener("click", () => { view = button.dataset.view; render(); }));
+    document.querySelectorAll(".switch button").forEach((button) =>
+      button.setAttribute("aria-pressed", String(button.dataset.state === houseState)));
+  }
+
+  function fit() {
+    const stage = document.getElementById("stage");
+    const scale = Math.min(1, stage.clientWidth / 1282);
+    document.getElementById("window").style.transform = `scale(${scale})`;
+    stage.style.height = `${802 * scale}px`;
+  }
+
+  document.querySelectorAll(".switch button").forEach((button) =>
+    button.addEventListener("click", () => { houseState = button.dataset.state; render(); }));
+  window.addEventListener("resize", fit);
+  render();
+  fit();
+</script>
+</body>
+</html>
