@@ -1,7 +1,7 @@
 import { Home } from "lucide-react";
 import { Card } from "./ui/Card";
 import { StatusPill } from "./ui/StatusPill";
-import { fmtKw, fmtKwh, splitUnit } from "../lib/format";
+import { fmtKw, fmtKwh, splitUnit } from "../shared/format";
 
 interface HouseLoadCardProps {
   loadPower: number;

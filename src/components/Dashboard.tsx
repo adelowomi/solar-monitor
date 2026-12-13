@@ -24,7 +24,7 @@ import { useAlertStream, deviceId } from "../hooks/useAlertStream";
 import { createAlarm } from "../lib/alarm";
 import { registerPush } from "../lib/push";
 import { deriveStateFromReading, deriveSummary } from "../lib/derive";
-import { fmtKw, fmtKwh } from "../lib/format";
+import { fmtKw, fmtKwh } from "../shared/format";
 import { StatusPill } from "./ui/StatusPill";
 import { HeroStatus } from "./HeroStatus";
 import { EnergyFlowDiagram } from "./EnergyFlowDiagram";

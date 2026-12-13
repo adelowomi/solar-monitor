@@ -1,4 +1,4 @@
-import { fmtKw } from "../lib/format";
+import { fmtKw } from "../shared/format";
 
 interface FlowInfo {
   flowDirection: number | null;

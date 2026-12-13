@@ -1,6 +1,6 @@
 import { Area, AreaChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { SamplePointDto } from "../../../api/sunhouse";
-import { fmtKw } from "../../../lib/format";
+import { fmtKw } from "../../../shared/format";
 
 interface LoadSparklineProps {
   samples: SamplePointDto[];

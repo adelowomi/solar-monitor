@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Card } from "./ui/Card";
-import { splitUnit } from "../lib/format";
+import { splitUnit } from "../shared/format";
 
 interface PowerCardProps {
   icon: LucideIcon;

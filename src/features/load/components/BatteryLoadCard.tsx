@@ -1,7 +1,7 @@
 import { Home, TrendingUp } from "lucide-react";
 import { Card } from "../../../components/ui/Card";
 import { StatusPill } from "../../../components/ui/StatusPill";
-import { fmtKw, splitUnit } from "../../../lib/format";
+import { fmtKw, splitUnit } from "../../../shared/format";
 import { computeLoadRunway, type LoadBudget } from "../loadRunway";
 import { findLoadSteps } from "../loadSteps";
 import { useBatteryLoad, type BatteryLoadClient } from "../useBatteryLoad";

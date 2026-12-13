@@ -16,6 +16,9 @@
     "api:snapshot": "curl -sf ${SUNHOUSE_OPENAPI_URL:-https://sunhouseapi-a3fcbzcpebgmbxgv.canadacentral-01.azurewebsites.net/swagger/v1/swagger.json} | python3 -m json.tool > openapi/sunhouse-v1.json"
   },
   "dependencies": {
+    "@fontsource/inter": "5.3.2",
+    "@fontsource/jetbrains-mono": "5.3.1",
+    "@fontsource/space-grotesk": "5.3.1",
     "@tanstack/react-query": "5.108.7",
     "crypto-js": "^4.2.0",
     "lucide-react": "^1.14.0",
@@ -24,6 +27,7 @@
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
     "react-is": "^19.2.6",
+    "react-router": "8.5.4",
     "recharts": "^3.8.1"
   },
   "devDependencies": {

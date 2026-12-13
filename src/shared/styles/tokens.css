@@ -1,0 +1,29 @@
+:root {
+  /* Signal palette */
+  --signal-green: #c8f2a0;
+  --signal-amber: #ffb000;
+  --signal-red: #ff5a3c;
+  --signal-grey: #c9cdd2;
+  --signal-ink: #0b1a10;
+  --signal-card: rgba(255, 255, 255, 0.55);
+
+  /* Control room palette */
+  --control-bg: #07090c;
+  --control-panel: #0d1117;
+  --control-border: #1d232c;
+  --control-green: #3ddc84;
+  --control-amber: #ffb84d;
+  --control-red: #ff6b57;
+  --control-load: #c7a6ff;
+
+  /* Neutral shell, so each Now view can own its state colour */
+  --shell-bg: #f3f4f1;
+  --shell-ink: #14181c;
+  --shell-line: rgba(0, 0, 0, 0.1);
+  --shell-control: rgba(0, 0, 0, 0.08);
+  --shell-control-active: rgba(255, 255, 255, 0.9);
+
+  --font-signal: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}

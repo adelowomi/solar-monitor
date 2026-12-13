@@ -271,17 +271,6 @@
       "count": 6
     }
   },
-  "src/lib/format.ts": {
-    "@typescript-eslint/no-unnecessary-type-conversion": {
-      "count": 1
-    },
-    "@typescript-eslint/restrict-template-expressions": {
-      "count": 3
-    },
-    "id-length": {
-      "count": 2
-    }
-  },
   "src/lib/push.ts": {
     "@typescript-eslint/naming-convention": {
       "count": 1

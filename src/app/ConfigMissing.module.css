@@ -1,0 +1,71 @@
+.page {
+  display: flex;
+  min-height: 100dvh;
+  align-items: center;
+  justify-content: center;
+  padding: 0 24px;
+  background: var(--control-bg);
+  color: #fff;
+  font-family: var(--font-body);
+}
+
+.card {
+  width: 100%;
+  max-width: 448px;
+  padding: 32px;
+  border: 1px solid var(--control-border);
+  border-radius: 24px;
+  background: var(--control-panel);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--control-amber);
+  border-radius: 16px;
+  color: var(--control-amber);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-signal);
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.text code {
+  color: var(--control-amber);
+}
+
+.code {
+  margin: 16px 0 0;
+  padding: 16px;
+  overflow-x: auto;
+  border: 1px solid var(--control-border);
+  border-radius: 12px;
+  background: var(--control-bg);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.hint {
+  margin: 16px 0 0;
+  font-size: 11px;
+  opacity: 0.6;
+}

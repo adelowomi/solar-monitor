@@ -1,7 +1,7 @@
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { Card } from "./ui/Card";
 import { StatusPill } from "./ui/StatusPill";
-import { fmtRelativeTime } from "../lib/format";
+import { fmtRelativeTime } from "../shared/format";
 import type { DerivedSummary } from "../api/types";
 
 interface HeroStatusProps {
