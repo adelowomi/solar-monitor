@@ -103,7 +103,7 @@
 - Signal at ≥1024 px: the numeral uses `clamp(6.5rem, 18vw, 15.5rem)`, and the colour fills the height. Phones keep the current order: shed panel under the sentence, above the fold.
 - Control room at ≥1024 px: the grid fills the height (`grid-template-rows: auto 1fr`), and the flow SVG follows the mockup: nodes solar top, grid left, house right, battery bottom, curved arrowed paths with moving dashes (reduced-motion respected), kW labels near the arrowheads, idle paths dim.
 - [ ] Tests in `flows.test.ts`:
-  - solar 2.4, load 0.9, battery +1.1, grid on with 0.3 kW in gives solar→house 0.9, solar→battery 1.5, grid→… (assert by the rules; write exact numbers);
+  - solar 2.4, load 0.9, battery +1.1, grid on with 0.3 kW in gives exactly two paths: solar→house 0.9 and solar→battery 1.1. Solar's 0.4 kW excess over load + charge is not drawn, and grid draws no path because neither the house nor the battery needs it;
   - night outage: battery −1.6, load 1.6, solar 0, grid off gives only battery→house 1.6;
   - grid charging at night: solar 0, load 0.4, battery +1.0, grid in 1.4 gives grid→house 0.4 and grid→battery 1.0, with no battery→house.
 
