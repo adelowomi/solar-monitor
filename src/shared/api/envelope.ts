@@ -12,6 +12,8 @@ const HTTP_UNAUTHORIZED = 401;
 const HTTP_FORBIDDEN = 403;
 const HTTP_TOO_MANY_REQUESTS = 429;
 const HTTP_OK = 200;
+/** For an error that never got a response, such as a network failure. */
+export const STATUS_UNKNOWN = 0;
 
 interface ErrorEnvelope {
   message?: string;
@@ -33,7 +35,9 @@ export function toSunhouseApiError(error: unknown, status: number): SunhouseApiE
   const envelope = isErrorEnvelope(error) ? error : undefined;
   return new SunhouseApiError(
     envelope?.error?.code ?? "UNKNOWN",
-    envelope?.error?.message ?? envelope?.message ?? `Request failed (HTTP ${String(status)})`,
+    envelope?.error?.message ??
+      envelope?.message ??
+      (status === STATUS_UNKNOWN ? "Request failed" : `Request failed (HTTP ${String(status)})`),
     status,
   );
 }
