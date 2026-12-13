@@ -73,7 +73,7 @@ export function PhoneRecipients() {
           ))}
         </ul>
       ) : null}
-      {removeRecipient.isError ? <ErrorNotice message={describePhoneAlarmError(removeRecipient.error)} /> : null}
+      {removeRecipient.isError ? <ErrorNotice message={describePhoneAlarmError(removeRecipient.error, "removePhone")} /> : null}
       <form className={styles.form} onSubmit={handleAdd}>
         <div className={styles.inputs}>
           <div className={fieldStyles.field}>
@@ -111,7 +111,7 @@ export function PhoneRecipients() {
         <button type="submit" className={styles.add} disabled={!canAdd}>
           {addRecipient.isPending ? "Adding…" : "Add phone"}
         </button>
-        {addRecipient.isError ? <ErrorNotice message={describePhoneAlarmError(addRecipient.error)} /> : null}
+        {addRecipient.isError ? <ErrorNotice message={describePhoneAlarmError(addRecipient.error, "addPhone")} /> : null}
       </form>
     </div>
   );

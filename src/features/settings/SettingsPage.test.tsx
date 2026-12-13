@@ -13,6 +13,7 @@ const HTTP_OK = 200;
 const HTTP_BAD_REQUEST = 400;
 const HTTP_CONFLICT = 409;
 const HTTP_UNPROCESSABLE = 422;
+const HTTP_BAD_GATEWAY = 502;
 const TEST_RECIPIENT_COUNT = 2;
 const CUTOFF_PERCENT = 12;
 
@@ -94,6 +95,8 @@ function installServer(
     /** Status and error code the server answers a new phone recipient with; omitted means it is created. */
     addPhoneFailure?: { status: number; code: string };
     phoneTestFailure?: { status: number; code: string };
+    /** How many phones the test reports reaching; defaults to TEST_RECIPIENT_COUNT. */
+    testRecipientCount?: number;
   } = {},
 ): RecordedRequest[] {
   const configuration = { ...CONFIGURATION, ...options.configuration };
@@ -125,7 +128,7 @@ function installServer(
       if (url.pathname.startsWith("/api/v1/phone-alarms/recipients/")) return envelope(null);
       if (url.pathname === "/api/v1/phone-alarms/test") {
         const failure = options.phoneTestFailure;
-        return failure ? phoneAlarmFailure(failure) : envelope({ recipientCount: TEST_RECIPIENT_COUNT });
+        return failure ? phoneAlarmFailure(failure) : envelope({ recipientCount: options.testRecipientCount ?? TEST_RECIPIENT_COUNT });
       }
       if (url.pathname === "/api/v1/poller/status") return envelope(POLLER_STATUS);
       if (url.pathname === "/api/events/push/devices") return Response.json([PUSH_DEVICE]);
@@ -458,6 +461,29 @@ describe("SettingsPage", () => {
       expect(await within(phoneAlarms()).findByRole("alert")).toHaveTextContent(/already/i);
     });
 
+    it("asks for a token first when adding a phone before one is saved", async () => {
+      installServer({ addPhoneFailure: { status: HTTP_UNPROCESSABLE, code: "phone_alarms_not_configured" } });
+      renderSettings();
+      await addPhone("Bola", "key");
+      expect(await within(phoneAlarms()).findByRole("alert")).toHaveTextContent("Save a Pushover app token first.");
+    });
+
+    it("asks to paste the token again when Pushover rejects it", async () => {
+      installServer({ addPhoneFailure: { status: HTTP_UNPROCESSABLE, code: "invalid_app_token" } });
+      renderSettings();
+      await addPhone("Bola", "key");
+      expect(await within(phoneAlarms()).findByRole("alert")).toHaveTextContent(
+        "Pushover rejected the app token. Paste it again.",
+      );
+    });
+
+    it("explains when Pushover cannot be reached", async () => {
+      installServer({ addPhoneFailure: { status: HTTP_BAD_GATEWAY, code: "pushover_unreachable" } });
+      renderSettings();
+      await addPhone("Bola", "key");
+      expect(await within(phoneAlarms()).findByRole("alert")).toHaveTextContent("Could not reach Pushover");
+    });
+
     it("removing a phone calls delete with its id", async () => {
       const recorded = installServer();
       renderSettings();
@@ -477,11 +503,20 @@ describe("SettingsPage", () => {
       expect(await within(phoneAlarms()).findByText("Sent to 2 phones")).toBeInTheDocument();
     });
 
+    it("the test button uses the singular for one phone", async () => {
+      installServer({ testRecipientCount: 1 });
+      renderSettings();
+      fireEvent.click(await within(phoneAlarms()).findByRole("button", { name: "Send test" }));
+      expect(await within(phoneAlarms()).findByText("Sent to 1 phone")).toBeInTheDocument();
+    });
+
     it("the test button explains a missing setup", async () => {
       installServer({ phoneTestFailure: { status: HTTP_UNPROCESSABLE, code: "phone_alarms_not_configured" } });
       renderSettings();
       fireEvent.click(await within(phoneAlarms()).findByRole("button", { name: "Send test" }));
-      expect(await within(phoneAlarms()).findByRole("alert")).toHaveTextContent(/token/i);
+      expect(await within(phoneAlarms()).findByRole("alert")).toHaveTextContent(
+        "Save a Pushover app token and add at least one phone before sending a test.",
+      );
     });
 
     it("a save with a blank token leaves the token out", async () => {
@@ -521,6 +556,11 @@ describe("SettingsPage", () => {
       installServer();
       renderSettings();
       expect(within(phoneAlarms()).getByText(/Critical Alerts/)).toBeInTheDocument();
+      expect(
+        within(phoneAlarms()).getByText(
+          "Changing the token during an outage stops the API from cancelling alarms sent with the old one.",
+        ),
+      ).toBeInTheDocument();
     });
   });
 

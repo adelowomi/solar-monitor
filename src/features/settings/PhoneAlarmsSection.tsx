@@ -17,6 +17,7 @@ const SETUP_STEPS = [
   "Each person installs Pushover and copies their user key.",
   "In Pushover's settings, turn on Critical Alerts for emergency and high priority.",
   "Add each person here and send a test.",
+  "Changing the token during an outage stops the API from cancelling alarms sent with the old one.",
 ];
 
 function describeTestResult(recipientCount: number): string {
@@ -112,7 +113,7 @@ export function PhoneAlarmsSection() {
         {sendTest.isSuccess ? (
           <SuccessNotice message={describeTestResult(sendTest.data.data?.recipientCount ?? 0)} />
         ) : null}
-        {sendTest.isError ? <ErrorNotice message={describePhoneAlarmError(sendTest.error)} /> : null}
+        {sendTest.isError ? <ErrorNotice message={describePhoneAlarmError(sendTest.error, "test")} /> : null}
       </div>
     </GroupPanel>
   );
