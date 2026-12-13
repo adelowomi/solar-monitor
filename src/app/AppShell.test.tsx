@@ -27,6 +27,7 @@ const STALE_HOUSE_DATA: HouseData = {
   forecast: null,
   todaySolar: [],
   weekGridUptimePercent: null,
+  today: null,
 };
 
 const useHouseDataMock = vi.fn<() => HouseData>();

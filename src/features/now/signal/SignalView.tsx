@@ -11,6 +11,8 @@ import { describeSignal } from "./signalCopy";
 import styles from "./SignalView.module.css";
 import { SunTodayCard } from "./SunTodayCard";
 import { SwitchedOnCard } from "./SwitchedOnCard";
+import { TodayRow } from "./TodayRow";
+import type { TodayStats } from "../useHouseData";
 
 const RECENT_STEP_MINUTES = 15;
 const MILLISECONDS_PER_MINUTE = 60_000;
@@ -23,6 +25,8 @@ interface SignalViewProps {
   loadSteps: LoadStep[];
   todaySolar: SamplePointDto[];
   weekGridUptimePercent: number | null;
+  today: TodayStats | null;
+  usableBatteryKwh: number | null;
 }
 
 function findRecentStep(steps: LoadStep[], reading: HouseReading): LoadStep | null {
@@ -66,7 +70,13 @@ function GridOnDetails({ reading, weekGridUptimePercent, todaySolar }: {
   );
 }
 
-function Details({ state, samples, loadSteps, todaySolar, weekGridUptimePercent }: SignalViewProps) {
+function Details({
+  state,
+  samples,
+  loadSteps,
+  todaySolar,
+  weekGridUptimePercent,
+}: Pick<SignalViewProps, "state" | "samples" | "loadSteps" | "todaySolar" | "weekGridUptimePercent">) {
   switch (state.kind) {
     case "stale":
       return null;
@@ -102,7 +112,7 @@ function Details({ state, samples, loadSteps, todaySolar, weekGridUptimePercent 
 }
 
 export function SignalView(props: SignalViewProps) {
-  const { state, loadSteps } = props;
+  const { state, loadSteps, today, usableBatteryKwh, ...detailProps } = props;
   const copy = describeSignal(state);
 
   return (
@@ -130,9 +140,10 @@ export function SignalView(props: SignalViewProps) {
               recentStep={findRecentStep(loadSteps, state.reading)}
             />
           ) : null}
+          <TodayRow state={state} today={today} usableBatteryKwh={usableBatteryKwh} />
         </div>
         <div className={styles.secondary}>
-          <Details {...props} />
+          <Details state={state} loadSteps={loadSteps} {...detailProps} />
         </div>
       </div>
     </div>

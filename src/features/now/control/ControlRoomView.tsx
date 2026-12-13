@@ -175,28 +175,32 @@ export function ControlRoomView({
           <FlowPanel reading={state.reading} mode={flowModeFor(state)} />
         </div>
       ) : null}
-      {state.kind === "battery_shed" ? (
-        <div className={styles.banner}>
-          <ShedBanner state={state} />
-        </div>
-      ) : null}
-      {keyCells.length > 0 ? (
-        <div className={styles.cells}>
-          <KeyCells cells={keyCells} size="main" />
-        </div>
-      ) : null}
-      <section className={styles.chart} aria-labelledby="control-load-label">
-        <h2 id="control-load-label" className={styles.label}>
-          <span>HOUSE LOAD · 60 MIN</span>
-          <span>{chartNote(budgetKw, samples)}</span>
-        </h2>
-        <LoadChart samples={samples} budgetKw={budgetKw} tone="control" />
-      </section>
-      <div className={styles.alarm}>
-        <AlarmPanel summary={alarmSummary} />
+      <div className={styles.center}>
+        {state.kind === "battery_shed" ? (
+          <div className={styles.banner}>
+            <ShedBanner state={state} />
+          </div>
+        ) : null}
+        {keyCells.length > 0 ? (
+          <div className={styles.cells}>
+            <KeyCells cells={keyCells} size="main" />
+          </div>
+        ) : null}
+        <section className={styles.chart} aria-labelledby="control-load-label">
+          <h2 id="control-load-label" className={styles.label}>
+            <span>HOUSE LOAD · 60 MIN</span>
+            <span>{chartNote(budgetKw, samples)}</span>
+          </h2>
+          <LoadChart samples={samples} budgetKw={budgetKw} tone="control" />
+        </section>
       </div>
-      <div className={styles.log}>
-        <EventLog events={recentEvents} />
+      <div className={styles.side}>
+        <div className={styles.alarm}>
+          <AlarmPanel summary={alarmSummary} />
+        </div>
+        <div className={styles.log}>
+          <EventLog events={recentEvents} />
+        </div>
       </div>
     </div>
   );

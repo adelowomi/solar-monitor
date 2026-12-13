@@ -24,6 +24,8 @@ export function NowPage({ house, recentEvents, alarmSummary }: NowPageProps) {
           loadSteps={house.loadSteps}
           todaySolar={house.todaySolar}
           weekGridUptimePercent={house.weekGridUptimePercent}
+          today={house.today}
+          usableBatteryKwh={house.forecast?.availableBatteryKwh ?? null}
         />
       ) : (
         <ControlRoomView

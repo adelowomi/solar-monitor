@@ -41,6 +41,7 @@ const HOUSE_DATA: HouseData = {
   forecast: null,
   todaySolar: [],
   weekGridUptimePercent: null,
+  today: null,
 };
 
 const ALARM_SUMMARY: AlarmSummary = {

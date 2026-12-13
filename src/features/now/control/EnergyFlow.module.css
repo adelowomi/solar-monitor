@@ -4,6 +4,8 @@
   --wire-battery: var(--control-green);
   --wire-house: var(--control-load);
   display: block;
+  /* On a phone the taller drawing stays near the old height so the shed banner stays in view. */
+  max-height: 14.5rem;
 }
 
 .flow[data-mode="battery"] {
@@ -15,62 +17,68 @@
   --wire-house: var(--control-red);
 }
 
-.wire {
-  stroke-width: 2;
-}
-
 .node[data-node="solar"],
-.wire[data-node="solar"] {
+.live[data-node="solar"],
+.arrowhead[data-node="solar"] {
   --node-color: var(--wire-solar);
 }
 
 .node[data-node="grid"],
-.wire[data-node="grid"] {
+.live[data-node="grid"],
+.arrowhead[data-node="grid"] {
   --node-color: var(--wire-grid);
 }
 
 .node[data-node="battery"],
-.wire[data-node="battery"] {
+.live[data-node="battery"],
+.arrowhead[data-node="battery"] {
   --node-color: var(--wire-battery);
 }
 
-.node[data-node="house"],
-.wire[data-node="house"] {
+.node[data-node="house"] {
   --node-color: var(--wire-house);
 }
 
-.node[data-active="no"],
-.wire[data-active="no"] {
+.node[data-active="no"] {
   --node-color: var(--control-wire-off);
 }
 
-.wire {
-  stroke: var(--node-color);
+.idle {
+  fill: none;
+  stroke: var(--control-border);
+  stroke-width: 2;
 }
 
-.wire[data-active="yes"] {
-  stroke-dasharray: 5 6;
+.line {
+  fill: none;
+  stroke: var(--node-color);
+  stroke-width: 2.5;
+  stroke-dasharray: 6 7;
+}
+
+.arrowhead {
+  fill: var(--node-color);
+}
+
+.amount {
+  fill: var(--node-color);
+  font: 10px var(--font-mono);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .wire[data-active="yes"] {
+  .line {
     animation: flow-dash 0.9s linear infinite;
   }
 }
 
 @keyframes flow-dash {
   from {
-    stroke-dashoffset: 22;
+    stroke-dashoffset: 26;
   }
 
   to {
     stroke-dashoffset: 0;
   }
-}
-
-.hub {
-  fill: var(--control-border);
-  stroke: var(--control-muted);
 }
 
 .ring {
@@ -88,4 +96,12 @@
   fill: var(--control-muted);
   font: 9.5px var(--font-mono);
   letter-spacing: 1px;
+}
+
+@media (min-width: 1024px) {
+  .flow {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+  }
 }
