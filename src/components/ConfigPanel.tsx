@@ -184,6 +184,8 @@ function TariffsTab({ client }: { client: SunhouseClient }) {
         sundownLocal: config.sundownLocal,
         sunriseLocal: config.sunriseLocal,
         pvStringDriftPercentThreshold: config.pvStringDriftPercentThreshold,
+        alertOnLoadAdded: config.alertOnLoadAdded,
+        loadAddedThresholdKw: config.loadAddedThresholdKw,
       };
       const updated = await client.updateConfiguration(patch);
       setConfig(updated);
@@ -266,6 +268,20 @@ function TariffsTab({ client }: { client: SunhouseClient }) {
             value={config.sunriseLocal}
             onChange={(v) => setConfig({ ...config, sunriseLocal: v })}
           />
+        </FieldRow>
+        <FieldRow label="Load added on battery" hint="Alert when load jumps by this much while the grid is out">
+          <div className="flex items-center gap-3">
+            <NumInput
+              value={config.loadAddedThresholdKw}
+              onChange={(v) => setConfig({ ...config, loadAddedThresholdKw: v })}
+              unit="kW"
+            />
+            <Checkbox
+              label=""
+              checked={config.alertOnLoadAdded}
+              onChange={(v) => setConfig({ ...config, alertOnLoadAdded: v })}
+            />
+          </div>
         </FieldRow>
       </div>
 
