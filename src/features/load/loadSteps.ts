@@ -20,6 +20,7 @@ export function findLoadSteps(samples: SamplePointDto[], thresholdKw: number): L
   for (let i = 1; i < ordered.length; i++) {
     const previous = ordered[i - 1];
     const current = ordered[i];
+    if (!previous || !current) continue;
     if (previous.gridOn || current.gridOn) continue;
     if (current.totalActivePowerKw - previous.totalActivePowerKw < thresholdKw - ONE_WATT_KW) continue;
     steps.push({

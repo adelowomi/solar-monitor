@@ -22,5 +22,5 @@ export function fmtRelativeTime(date: Date): string {
 
 export function splitUnit(formatted: string): [string, string] {
   const parts = formatted.split(" ");
-  return [parts[0], parts.slice(1).join(" ")];
+  return [parts[0] ?? "", parts.slice(1).join(" ")];
 }

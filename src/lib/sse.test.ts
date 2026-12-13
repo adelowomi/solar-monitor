@@ -37,7 +37,7 @@ describe("SseParser", () => {
 
   it("joins multi-line data with newlines per the SSE spec", () => {
     const p = new SseParser();
-    expect(p.push("data: one\ndata: two\n\n")[0].data).toBe("one\ntwo");
+    expect(p.push("data: one\ndata: two\n\n")[0]?.data).toBe("one\ntwo");
   });
 
   it("handles a CRLF terminator split across chunks", () => {

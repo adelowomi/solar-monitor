@@ -477,7 +477,7 @@ function OutagesTab({ client }: { client: SunhouseClient }) {
               {days.map((label, dow) => (
                 <tr key={label}>
                   <td className="text-slate-500 pr-2">{label}</td>
-                  {h.cells[dow].map((count, hour) => {
+                  {(h.cells[dow] ?? []).map((count, hour) => {
                     const intensity = maxCell === 0 ? 0 : count / maxCell;
                     const bg = count === 0 ? "rgba(255,255,255,0.03)" : `rgba(239, 68, 68, ${0.15 + 0.6 * intensity})`;
                     return (
