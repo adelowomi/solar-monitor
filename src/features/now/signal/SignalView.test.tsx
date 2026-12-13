@@ -102,6 +102,17 @@ describe("SignalView", () => {
     expect(screen.getByText("Battery is low (42%). Switch off everything you can.")).toBeInTheDocument();
   });
 
+  it.each([
+    ["within", { kind: "within", budgetKw: 2, headroomKw: 0.4, sunriseAt: SUNRISE_AT }, /Sunrise is \d/],
+    ["solar_helping", { kind: "solar_helping" }, null],
+  ] as const)("low battery with a %s budget is never reassuring", (_name, budget, expected) => {
+    renderSignal({ kind: "battery_shed", reading: READING, hoursLeft: 6.4, budget, reason: "low_battery" });
+    expect(screen.queryByText(/On track/)).toBeNull();
+    expect(screen.queryByText(/Solar is covering/)).toBeNull();
+    if (expected) expect(screen.getByText(expected)).toBeInTheDocument();
+    expect(screen.getByText("Battery is low (42%). Switch off everything you can.")).toBeInTheDocument();
+  });
+
   it("stale state never shows a battery headline", () => {
     renderSignal({ kind: "stale", lastReadingAt: TAKEN_AT });
     expect(screen.getByText("No live data")).toBeInTheDocument();

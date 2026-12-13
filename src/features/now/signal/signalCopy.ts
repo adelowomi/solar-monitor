@@ -43,6 +43,14 @@ function budgetSentence(budget: BatteryBudget, hoursLeft: number | null, takenAt
 }
 
 /** The words on the Signal screen for each house state. */
+/** A low battery is never reassured: only the sunrise time, when known. */
+function lowBatterySentence(budget: BatteryBudget): string {
+  if (budget.kind === "within" || budget.kind === "over") {
+    return `Sunrise is ${fmtClock(budget.sunriseAt)}.`;
+  }
+  return "";
+}
+
 export function describeSignal(state: HouseState): SignalCopy {
   switch (state.kind) {
     case "stale":
@@ -75,7 +83,10 @@ export function describeSignal(state: HouseState): SignalCopy {
         stateLabel: state.kind === "battery_shed" ? "On battery · shed load" : "On battery",
         clock: fmtClock(state.reading.takenAt),
         headline: batteryHeadline(state.reading.socPercent, state.hoursLeft),
-        sentence: budgetSentence(state.budget, state.hoursLeft, state.reading.takenAt),
+        sentence:
+          state.kind === "battery_shed" && state.reason === "low_battery"
+            ? lowBatterySentence(state.budget)
+            : budgetSentence(state.budget, state.hoursLeft, state.reading.takenAt),
       };
   }
 }

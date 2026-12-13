@@ -8,7 +8,8 @@
   color: var(--chart-axis);
 }
 
-[data-tone="signal"] {
+.chart[data-tone="signal"],
+.empty[data-tone="signal"] {
   --chart-line: var(--signal-text);
   --chart-axis: var(--signal-text);
   --chart-budget: var(--signal-mark);
@@ -17,7 +18,8 @@
   --chart-tooltip-border: transparent;
 }
 
-[data-tone="control"] {
+.chart[data-tone="control"],
+.empty[data-tone="control"] {
   --chart-line: var(--control-load);
   --chart-axis: var(--control-muted);
   --chart-budget: var(--control-green);

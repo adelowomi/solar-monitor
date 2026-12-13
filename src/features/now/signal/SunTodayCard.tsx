@@ -7,6 +7,8 @@ import styles from "./SunTodayCard.module.css";
 const MIN_POINTS = 2;
 const MIN_TICK_GAP_PX = 50;
 const FILL_OPACITY = 0.12;
+const LINE_WIDTH = 1.5;
+const AXIS_FONT_SIZE = 10;
 
 interface SunTodayCardProps {
   todaySolar: SamplePointDto[];
@@ -31,7 +33,7 @@ export function SunTodayCard({ todaySolar, todaySolarKwh }: SunTodayCardProps) {
                 type="number"
                 domain={["dataMin", "dataMax"]}
                 tickFormatter={(timestamp: number) => fmtClock(new Date(timestamp))}
-                tick={{ fill: "var(--signal-text)", fontSize: 10 }}
+                tick={{ fill: "var(--signal-text)", fontSize: AXIS_FONT_SIZE }}
                 axisLine={false}
                 tickLine={false}
                 minTickGap={MIN_TICK_GAP_PX}
@@ -41,7 +43,7 @@ export function SunTodayCard({ todaySolar, todaySolarKwh }: SunTodayCardProps) {
                 type="monotone"
                 dataKey="solarKw"
                 stroke="var(--signal-text)"
-                strokeWidth={1.5}
+                strokeWidth={LINE_WIDTH}
                 fill="var(--signal-text)"
                 fillOpacity={FILL_OPACITY}
               />

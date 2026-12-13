@@ -8,6 +8,9 @@ const MIN_POINTS = 2;
 const MIN_TICK_GAP_PX = 40;
 const BUDGET_DASH = "4 4";
 const FILL_TOP_OPACITY = 0.4;
+const LINE_WIDTH = 1.5;
+const AXIS_FONT_SIZE = 10;
+const TOOLTIP_RADIUS = 12;
 
 interface LoadChartProps {
   samples: SamplePointDto[];
@@ -41,7 +44,7 @@ export function LoadChart({ samples, budgetKw, tone }: LoadChartProps) {
             type="number"
             domain={["dataMin", "dataMax"]}
             tickFormatter={(timestamp: number) => fmtClock(new Date(timestamp))}
-            tick={{ fill: "var(--chart-axis)", fontSize: 10 }}
+            tick={{ fill: "var(--chart-axis)", fontSize: AXIS_FONT_SIZE }}
             axisLine={false}
             tickLine={false}
             minTickGap={MIN_TICK_GAP_PX}
@@ -52,7 +55,7 @@ export function LoadChart({ samples, budgetKw, tone }: LoadChartProps) {
               background: "var(--chart-tooltip-bg)",
               color: "var(--chart-tooltip-ink)",
               border: "1px solid var(--chart-tooltip-border)",
-              borderRadius: 12,
+              borderRadius: TOOLTIP_RADIUS,
             }}
             labelFormatter={(timestamp) => fmtClock(new Date(Number(timestamp)))}
             formatter={(value) => [fmtKw(Number(value)), "Load"]}
@@ -69,7 +72,7 @@ export function LoadChart({ samples, budgetKw, tone }: LoadChartProps) {
             type="stepAfter"
             dataKey="loadKw"
             stroke="var(--chart-line)"
-            strokeWidth={1.5}
+            strokeWidth={LINE_WIDTH}
             fill={`url(#${gradientId})`}
           />
         </AreaChart>
