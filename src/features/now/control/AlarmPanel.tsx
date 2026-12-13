@@ -19,6 +19,12 @@ function describePush(pushDeviceCount: number | null): string | null {
   return `${String(pushDeviceCount)} ${pushDeviceCount === 1 ? "phone gets" : "phones get"} push`;
 }
 
+function describeSounding(list: string, status: AlarmStatus): string {
+  if (list === "") return "No events are set to sound.";
+  // Not armed means nothing is sounding yet, so don't read as if it were.
+  return status === "armed" ? `Sounds on: ${list}.` : `Will sound on: ${list} once armed.`;
+}
+
 interface AlarmPanelProps {
   summary: AlarmSummary;
 }
@@ -33,6 +39,9 @@ export function AlarmPanel({ summary }: AlarmPanelProps) {
     .filter((part): part is string => part !== null)
     .join(" · ");
 
+  const list = sounding.join(", ");
+  const soundingLine = describeSounding(list, summary.status);
+
   return (
     <section className={styles.panel} aria-labelledby="control-alarm-label">
       <h2 id="control-alarm-label" className={styles.label}>
@@ -42,7 +51,7 @@ export function AlarmPanel({ summary }: AlarmPanelProps) {
         </span>
       </h2>
       <p className={styles.text}>
-        {sounding.length > 0 ? `Sounds on: ${sounding.join(", ")}.` : "No events are set to sound."}
+        {soundingLine}
         <br />
         {connection}
       </p>

@@ -151,4 +151,29 @@ describe("ControlRoomView", () => {
     const { container } = renderControl(SHED_STATE);
     expect(container.firstElementChild).toHaveAttribute("data-house-state", "battery_shed");
   });
+
+  it("says charging, not a negative discharge, when solar charges the battery on battery power", () => {
+    renderControl({
+      kind: "battery_ok",
+      reading: { ...READING, solarKw: 2.4, batteryPowerKw: 0.8 },
+      hoursLeft: null,
+      budget: { kind: "solar_helping" },
+    });
+    expect(screen.getByText(/battery charging 800 W/)).toBeInTheDocument();
+    expect(screen.queryByText(/discharging/)).not.toBeInTheDocument();
+  });
+
+  it("stale shows neither NOMINAL nor LIVE", () => {
+    renderControl({ kind: "stale", lastReadingAt: null });
+    expect(screen.queryByText("NOMINAL")).not.toBeInTheDocument();
+    expect(screen.queryByText("LIVE")).not.toBeInTheDocument();
+    expect(screen.getByText("STALE")).toBeInTheDocument();
+  });
+
+  it("fault shows FAULT and never NOMINAL", () => {
+    renderControl({ kind: "fault", faultId: 7, reading: READING });
+    expect(screen.getByText("FAULT")).toBeInTheDocument();
+    expect(screen.getByText(/Inverter fault #7/)).toBeInTheDocument();
+    expect(screen.queryByText("NOMINAL")).not.toBeInTheDocument();
+  });
 });

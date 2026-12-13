@@ -3,6 +3,7 @@ import type { AlarmSummary, AlertEvent } from "../../../shared/alertEvent";
 import { fmtClock, fmtKw, fmtKwFixed } from "../../../shared/format";
 import type { HouseReading, HouseState } from "../houseState";
 import { LoadChart } from "../LoadChart";
+import { batteryDirection, GRID_PRESENT_VOLTS, SOLAR_PRODUCING_KW } from "./batteryDirection";
 import { AlarmPanel } from "./AlarmPanel";
 import styles from "./ControlRoomView.module.css";
 import { EnergyFlow, type FlowMode } from "./EnergyFlow";
@@ -11,8 +12,6 @@ import { buildKeyCells, buildMinorCells } from "./keyCellData";
 import { KeyCells } from "./KeyCells";
 
 const MILLISECONDS_PER_HOUR = 3_600_000;
-const CHARGING_KW = 0.05;
-const GRID_PRESENT_VOLTS = 50;
 
 interface ControlRoomViewProps {
   state: HouseState;
@@ -26,6 +25,13 @@ interface StatusLine {
   text: string;
   tag: string;
   tone: "good" | "warning" | "bad" | "idle";
+}
+
+function describeBatteryFlow(reading: HouseReading): string {
+  const direction = batteryDirection(reading);
+  return direction === "idle"
+    ? "battery idle"
+    : `battery ${direction} ${fmtKw(Math.abs(reading.batteryPowerKw))}`;
 }
 
 function describeStatus(state: HouseState): StatusLine {
@@ -42,14 +48,14 @@ function describeStatus(state: HouseState): StatusLine {
       return { text: "Check the inverter.", tag: "FAULT", tone: "bad" };
     case "grid_on": {
       const { reading } = state;
-      const battery = reading.batteryPowerKw > CHARGING_KW ? "battery charging" : "battery idle";
-      const solar = reading.solarKw > CHARGING_KW ? "solar producing" : "no solar";
+      const battery = `battery ${batteryDirection(reading)}`;
+      const solar = reading.solarKw > SOLAR_PRODUCING_KW ? "solar producing" : "no solar";
       return { text: `Grid on · ${battery} · ${solar}`, tag: "NOMINAL", tone: "good" };
     }
     case "battery_ok":
     case "battery_shed": {
       const { reading } = state;
-      const text = `On battery · solar ${fmtKw(reading.solarKw)} · battery discharging ${fmtKw(-reading.batteryPowerKw)}`;
+      const text = `On battery · solar ${fmtKw(reading.solarKw)} · ${describeBatteryFlow(reading)}`;
       return { text, tag: "GRID OFF", tone: state.kind === "battery_shed" ? "bad" : "warning" };
     }
   }

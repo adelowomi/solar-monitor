@@ -187,3 +187,15 @@
     padding: 0.3rem 0.5625rem;
   }
 }
+
+@media (min-width: 1024px) {
+  /* With no reading there is no flow column or banner, so let the chart start at the top. */
+  .root[data-house-state="stale"] {
+    grid-template-columns: 1fr 300px;
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      "status status"
+      "chart alarm"
+      "chart log";
+  }
+}

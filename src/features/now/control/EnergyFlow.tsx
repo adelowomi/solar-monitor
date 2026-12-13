@@ -1,9 +1,7 @@
 import { fmtKw } from "../../../shared/format";
 import type { HouseReading } from "../houseState";
+import { GRID_PRESENT_VOLTS, SOLAR_PRODUCING_KW } from "./batteryDirection";
 import styles from "./EnergyFlow.module.css";
-
-const SOLAR_PRODUCING_KW = 0.05;
-const GRID_PRESENT_VOLTS = 50;
 
 /** grid: the grid feeds the house. battery: running on battery. shed: on battery and over budget. */
 export type FlowMode = "grid" | "battery" | "shed";

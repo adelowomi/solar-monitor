@@ -1,4 +1,5 @@
 import { fmtKwFixed, fmtKwh } from "../../../shared/format";
+import { batteryDirection } from "./batteryDirection";
 import type { HouseReading, HouseState } from "../houseState";
 
 export interface KeyCell {
@@ -9,14 +10,16 @@ export interface KeyCell {
 }
 
 const PERCENT_UNIT = "%";
-const CHARGING_KW = 0.05;
 
 function batteryDetail(reading: HouseReading): string | undefined {
-  if (reading.batteryPowerKw > CHARGING_KW)
-    return `+${fmtKwFixed(reading.batteryPowerKw)} charging`;
-  if (reading.batteryPowerKw < -CHARGING_KW)
-    return `${fmtKwFixed(-reading.batteryPowerKw)} discharging`;
-  return undefined;
+  switch (batteryDirection(reading)) {
+    case "charging":
+      return `+${fmtKwFixed(reading.batteryPowerKw)} charging`;
+    case "discharging":
+      return `${fmtKwFixed(-reading.batteryPowerKw)} discharging`;
+    case "idle":
+      return undefined;
+  }
 }
 
 function readingCells(reading: HouseReading): KeyCell[] {
