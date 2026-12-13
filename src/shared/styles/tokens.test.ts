@@ -42,6 +42,14 @@ describe("page tokens", () => {
     }
   });
 
+  it("separates the Signal chart series by ink strength", () => {
+    const block = blockFor('[data-theme="signal"]');
+    const strengths = ["solar", "battery", "grid"].map(
+      (series) => new RegExp(`--page-chart-${series}:\\s*color-mix\\(in srgb, var\\(--page-ink\\) (\\d+)%`).exec(block)?.[1],
+    );
+    expect(strengths).toEqual(["75", "40", "18"]);
+  });
+
   it("keeps muted text at AA contrast on the bare red background", () => {
     // battery_shed and fault share one rule, so the fault selector reaches that block.
     const selector = '[data-theme="signal"][data-house-state="fault"]';

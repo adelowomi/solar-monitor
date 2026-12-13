@@ -70,9 +70,9 @@
   --page-label-spacing: 0.05em;
   --page-input-bg: rgba(255, 255, 255, 0.7);
   --page-input-border: transparent;
-  --page-chart-solar: var(--signal-ink-amber);
-  --page-chart-battery: var(--signal-ink);
-  --page-chart-grid: var(--signal-ink-grey);
+  --page-chart-solar: color-mix(in srgb, var(--page-ink) 75%, transparent);
+  --page-chart-battery: color-mix(in srgb, var(--page-ink) 40%, transparent);
+  --page-chart-grid: color-mix(in srgb, var(--page-ink) 18%, transparent);
   --page-chart-line: var(--signal-hairline);
   --page-chart-axis: var(--page-muted);
   --page-font-figure: var(--font-signal);
