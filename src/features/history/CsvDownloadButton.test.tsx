@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, type MockInstance, vi } from "vitest";
 import { getApiV1ExportDaysCsv } from "../../lib/api/sdk.gen";
 import { CsvDownloadButton } from "./CsvDownloadButton";
 
@@ -18,32 +18,58 @@ function renderButton() {
   );
 }
 
+// The component waits this long before revoking, so the browser has started the download.
+const REVOKE_DELAY_MS = 1000;
+
 describe("CsvDownloadButton", () => {
-  const createObjectUrl = vi.fn(() => OBJECT_URL);
-  const revokeObjectUrl = vi.fn();
+  let revokeCallsAtClick = 0;
+  let createObjectUrl: MockInstance<typeof URL.createObjectURL>;
+  let revokeObjectUrl: MockInstance<typeof URL.revokeObjectURL>;
+  let clickLink: MockInstance<(this: HTMLAnchorElement) => void>;
+
+  beforeAll(() => {
+    // jsdom has no blob URLs; give URL the methods so they can be spied on.
+    for (const method of ["createObjectURL", "revokeObjectURL"] as const) {
+      if (!(method in URL)) {
+        Object.defineProperty(URL, method, { value: () => "", configurable: true, writable: true });
+      }
+    }
+  });
 
   beforeEach(() => {
-    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: createObjectUrl, revokeObjectURL: revokeObjectUrl }));
-    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+    createObjectUrl = vi.spyOn(URL, "createObjectURL").mockReturnValue(OBJECT_URL);
+    revokeObjectUrl = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => undefined);
+    clickLink = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {
+      revokeCallsAtClick = revokeObjectUrl.mock.calls.length;
+    });
   });
 
   afterEach(() => {
     cleanup();
+    vi.useRealTimers();
     vi.restoreAllMocks();
     vi.mocked(getApiV1ExportDaysCsv).mockReset();
-    createObjectUrl.mockClear();
-    revokeObjectUrl.mockClear();
   });
 
   it("downloads the 30-day range through the generated client", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
     vi.mocked(getApiV1ExportDaysCsv).mockResolvedValue({ data: new Blob(["date\n"]) } as never);
     renderButton();
     fireEvent.click(screen.getByRole("button", { name: "Download CSV" }));
     await waitFor(() => {
-      expect(revokeObjectUrl).toHaveBeenCalledWith(OBJECT_URL);
+      expect(clickLink).toHaveBeenCalledOnce();
     });
+    const clickedLink = clickLink.mock.contexts[0];
     expect(getApiV1ExportDaysCsv).toHaveBeenCalledWith({ query: RANGE, parseAs: "blob", throwOnError: true });
     expect(createObjectUrl).toHaveBeenCalledOnce();
+    expect(clickedLink?.href).toBe(OBJECT_URL);
+    expect(clickedLink?.download).toBe(`sunhouse-days-${RANGE.from}-to-${RANGE.to}.csv`);
+    // Revoking straight after click() can cancel the download in some browsers.
+    expect(revokeCallsAtClick).toBe(0);
+    expect(revokeObjectUrl).not.toHaveBeenCalled();
+
+    await vi.advanceTimersByTimeAsync(REVOKE_DELAY_MS);
+    expect(revokeObjectUrl).toHaveBeenCalledWith(OBJECT_URL);
   });
 
   it("shows an alert when the download fails", async () => {

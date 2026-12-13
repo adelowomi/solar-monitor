@@ -5,6 +5,9 @@ import type { DateRange } from "./dateRange";
 import { describeLoadError } from "../../shared/api/describeLoadError";
 import styles from "./CsvDownloadButton.module.css";
 
+// Revoking straight after click() can cancel the download in some browsers.
+const REVOKE_DELAY_MS = 1000;
+
 async function downloadDaysCsv(range: DateRange): Promise<void> {
   const { data } = await getApiV1ExportDaysCsv({ query: range, parseAs: "blob", throwOnError: true });
   // The API key travels as a header, which a plain link cannot send, so the file is saved from a blob.
@@ -15,7 +18,9 @@ async function downloadDaysCsv(range: DateRange): Promise<void> {
     link.download = `sunhouse-days-${range.from}-to-${range.to}.csv`;
     link.click();
   } finally {
-    URL.revokeObjectURL(objectUrl);
+    window.setTimeout(() => {
+      URL.revokeObjectURL(objectUrl);
+    }, REVOKE_DELAY_MS);
   }
 }
 
