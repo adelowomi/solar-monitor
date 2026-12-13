@@ -59,13 +59,13 @@ export function SolarHistorySection() {
         <StatTile label="Days" value={String(days.length)} hint="with data" />
       </TileGrid>
 
-      <SectionPanel title="Daily solar generation">
+      <SectionPanel title="Daily solar generation (kWh)">
         <div className={styles.chart}>
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chart} margin={CHART_MARGIN}>
               <CartesianGrid stroke={CHART_GRID_COLOR} vertical={false} />
               <XAxis dataKey="label" stroke={CHART_AXIS_COLOR} fontSize={CHART_FONT_SIZE} />
-              <YAxis width={CHART_Y_AXIS_WIDTH} stroke={CHART_AXIS_COLOR} fontSize={CHART_FONT_SIZE} unit=" kWh" />
+              <YAxis width={CHART_Y_AXIS_WIDTH} stroke={CHART_AXIS_COLOR} fontSize={CHART_FONT_SIZE} />
               <Tooltip cursor={TOOLTIP_CURSOR} contentStyle={TOOLTIP_STYLE} />
               <Bar dataKey="solarKwh" fill="var(--page-chart-solar)" radius={BAR_TOP_RADIUS} />
             </BarChart>
@@ -73,13 +73,13 @@ export function SolarHistorySection() {
         </div>
       </SectionPanel>
 
-      <SectionPanel title="Daily grid uptime">
+      <SectionPanel title="Daily grid uptime (hours)">
         <div className={styles.chart}>
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chart} margin={CHART_MARGIN}>
               <CartesianGrid stroke={CHART_GRID_COLOR} vertical={false} />
               <XAxis dataKey="label" stroke={CHART_AXIS_COLOR} fontSize={CHART_FONT_SIZE} />
-              <YAxis width={CHART_Y_AXIS_WIDTH} stroke={CHART_AXIS_COLOR} fontSize={CHART_FONT_SIZE} unit=" h" domain={[0, HOURS_PER_DAY]} />
+              <YAxis width={CHART_Y_AXIS_WIDTH} stroke={CHART_AXIS_COLOR} fontSize={CHART_FONT_SIZE} domain={[0, HOURS_PER_DAY]} />
               <Tooltip cursor={TOOLTIP_CURSOR} contentStyle={TOOLTIP_STYLE} />
               <Bar dataKey="gridHours" fill="var(--page-chart-grid)" radius={BAR_TOP_RADIUS} />
             </BarChart>

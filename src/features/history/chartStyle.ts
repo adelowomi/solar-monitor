@@ -7,7 +7,8 @@ const TOOLTIP_FONT_SIZE = 12;
 const TOOLTIP_RADIUS = 12;
 export const CHART_Y_AXIS_WIDTH = 48;
 export const STACK_SEPARATOR_WIDTH = 1;
-export const CHART_MARGIN = { top: 0, right: 0, bottom: 0, left: 0 };
+const CHART_TOP_MARGIN = 8;
+export const CHART_MARGIN = { top: CHART_TOP_MARGIN, right: 0, bottom: 0, left: 0 };
 export const BAR_TOP_RADIUS: [number, number, number, number] = [4, 4, 0, 0];
 
 export const TOOLTIP_STYLE: CSSProperties = {

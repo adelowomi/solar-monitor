@@ -31,7 +31,7 @@ const BARE_BOOLEAN_ARGUMENT_MESSAGE =
 const NOT_A_SETTER = ':not([callee.name=/^set/]):not([callee.property.name=/^set/])'
 
 export default defineConfig([
-  globalIgnores(['dist', 'src/lib/api/**']),
+  globalIgnores(['dist', '.superpowers', 'src/lib/api/**']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
