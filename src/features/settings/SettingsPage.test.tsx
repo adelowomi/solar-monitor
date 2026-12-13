@@ -72,7 +72,10 @@ function envelope(data: unknown): Response {
   return Response.json({ success: true, message: "ok", data, statusCode: HTTP_OK });
 }
 
-function installServer(options: { patchStatus?: number } = {}): RecordedRequest[] {
+function installServer(
+  options: { patchStatus?: number; configuration?: Partial<ConfigurationDto> } = {},
+): RecordedRequest[] {
+  const configuration = { ...CONFIGURATION, ...options.configuration };
   const recorded: RecordedRequest[] = [];
   client.setConfig({
     baseUrl: "https://api.test",
@@ -89,7 +92,7 @@ function installServer(options: { patchStatus?: number } = {}): RecordedRequest[
             { status: HTTP_BAD_REQUEST },
           );
         }
-        return envelope(input.method === "PATCH" ? { ...CONFIGURATION, ...(body as object) } : CONFIGURATION);
+        return envelope(input.method === "PATCH" ? { ...configuration, ...(body as object) } : configuration);
       }
       if (url.pathname === "/api/v1/poller/status") return envelope(POLLER_STATUS);
       if (url.pathname === "/api/events/push/devices") return Response.json([PUSH_DEVICE]);
@@ -134,6 +137,14 @@ function renderSettings(
 
 function groupNamed(name: string): HTMLElement {
   return screen.getByRole("region", { name });
+}
+
+async function patchBodyAfter(recorded: RecordedRequest[], act: () => void): Promise<Record<string, unknown>> {
+  act();
+  await waitFor(() => {
+    expect(recorded.some((request) => request.method === "PATCH")).toBe(true);
+  });
+  return recorded.find((request) => request.method === "PATCH")?.body as Record<string, unknown>;
 }
 
 describe("SettingsPage", () => {
@@ -274,5 +285,39 @@ describe("SettingsPage", () => {
     fireEvent.click(within(groupNamed("Home system")).getByRole("button", { name: "Save" }));
     const alert = await within(groupNamed("Home system")).findByRole("alert");
     expect(alert.textContent).toContain("Cutoff is out of range");
+  });
+
+  it("clearing the midday summary time sends the explicit clear flag", async () => {
+    const recorded = installServer({ configuration: { emailMidDaySummaryAtLocal: "12:30:00" } });
+    renderSettings();
+    fireEvent.click(await screen.findByRole("button", { name: "Turn off Midday check" }));
+    const body = await patchBodyAfter(recorded, () => {
+      fireEvent.click(within(groupNamed("Email")).getByRole("button", { name: "Save" }));
+    });
+    expect(body.emailMidDaySummaryAtLocal).toBeNull();
+    expect(body.clearEmailMidDaySummary).toBe(true);
+  });
+
+  it("a webhook save with a blank secret leaves the secret out", async () => {
+    const recorded = installServer({ configuration: { webhookSecretConfigured: true } });
+    renderSettings();
+    const urlInput = await screen.findByLabelText("Webhook URL");
+    fireEvent.change(urlInput, { target: { value: "https://hooks.example/new" } });
+    const body = await patchBodyAfter(recorded, () => {
+      fireEvent.click(within(groupNamed("Webhook")).getByRole("button", { name: "Save" }));
+    });
+    expect(body.webhookUrl).toBe("https://hooks.example/new");
+    expect(body).not.toHaveProperty("webhookSecret");
+    expect(body).not.toHaveProperty("clearWebhookSecret");
+  });
+
+  it("Clear secret sends only the clear flag", async () => {
+    const recorded = installServer({ configuration: { webhookSecretConfigured: true } });
+    renderSettings();
+    const clearButton = await within(groupNamed("Webhook")).findByRole("button", { name: "Clear secret" });
+    const body = await patchBodyAfter(recorded, () => {
+      fireEvent.click(clearButton);
+    });
+    expect(body).toEqual({ clearWebhookSecret: true });
   });
 });
