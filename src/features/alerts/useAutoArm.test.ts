@@ -184,6 +184,27 @@ describe("useAutoArm", () => {
     expect(alarm.unlock).toHaveBeenCalledTimes(1);
   });
 
+  it("arms on the first gesture when the browser parks the load's unlock", async () => {
+    const alarm = createFakeAlarm("arms");
+    alarm.unlock.mockImplementationOnce(() => new Promise<boolean>(() => undefined));
+    const addListener = vi.spyOn(document, "addEventListener");
+    const removeListener = vi.spyOn(document, "removeEventListener");
+    const { result } = renderHook(() => useAutoArm({ alarm, isArmIntended: true }));
+    await settleAfter(() => undefined);
+    expect(addListener).toHaveBeenCalledWith("pointerdown", expect.any(Function));
+    expect(addListener).toHaveBeenCalledWith("keydown", expect.any(Function));
+
+    await settleAfter(() => { fireEvent.pointerDown(document); });
+    expect(alarm.unlock).toHaveBeenCalledTimes(2);
+    expect(removeListener).toHaveBeenCalledWith("pointerdown", expect.any(Function));
+    expect(removeListener).toHaveBeenCalledWith("keydown", expect.any(Function));
+    expect(result.current.lastLoadOutcome).toBe("needed_click");
+    expect(localStorage.getItem(STORAGE_KEY)).toBe("needed_click");
+
+    await settleAfter(() => { fireEvent.pointerDown(document); });
+    expect(alarm.unlock).toHaveBeenCalledTimes(2);
+  });
+
   it("records the outcome for the page load only, not for intent that appears later", async () => {
     const alarm = createFakeAlarm("arms");
     const { result, rerender } = renderHook(

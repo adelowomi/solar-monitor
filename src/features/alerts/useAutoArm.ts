@@ -51,6 +51,9 @@ export function useAutoArm({ alarm, isArmIntended }: UseAutoArmOptions): {
     // The alarm announces "not armed" during its own failed unlock; without this
     // guard that announcement would start another attempt, forever.
     let isAttempting = false;
+    // A gesture's own failed unlock announces "not armed" too, and must not start
+    // a second, gesture-less attempt that the browser would refuse anyway.
+    let pendingGestureUnlocks = 0;
     let hasGestureListeners = false;
 
     const tryUnlock = async (): Promise<boolean> => {
@@ -60,6 +63,13 @@ export function useAutoArm({ alarm, isArmIntended }: UseAutoArmOptions): {
         console.warn("Auto-arm could not unlock the alarm", error);
         return false;
       }
+    };
+
+    const recordLoadOutcome = (outcome: AutoArmOutcome) => {
+      if (isDisposed || !hadIntentAtLoadRef.current || hasRecordedLoadRef.current) return;
+      hasRecordedLoadRef.current = true;
+      storeOutcome(outcome);
+      setLastLoadOutcome(outcome);
     };
 
     const detachGestureListeners = () => {
@@ -91,11 +101,16 @@ export function useAutoArm({ alarm, isArmIntended }: UseAutoArmOptions): {
       return isUnlocked;
     };
 
-    // One-shot: the next gesture is spent on this attempt, and a failed attempt
-    // re-attaches so the following gesture can try again.
+    // The gesture is what lets resume() succeed, so it unlocks directly rather than
+    // waiting behind an attempt the browser may have parked. Listeners stay until armed.
     function handleGesture(): void {
-      detachGestureListeners();
-      void attemptUnlock();
+      pendingGestureUnlocks += 1;
+      void tryUnlock().then((isUnlocked) => {
+        pendingGestureUnlocks -= 1;
+        if (isDisposed || !isUnlocked) return;
+        detachGestureListeners();
+        recordLoadOutcome("needed_click");
+      });
     }
 
     const handleVisibilityChange = () => {
@@ -103,17 +118,18 @@ export function useAutoArm({ alarm, isArmIntended }: UseAutoArmOptions): {
     };
 
     const stopListeningToState = alarm.onStateChange((isArmed) => {
-      if (isArmed) detachGestureListeners();
-      else if (!isAttempting) void attemptUnlock();
+      if (isArmed) {
+        detachGestureListeners();
+        return;
+      }
+      attachGestureListeners();
+      if (!isAttempting && pendingGestureUnlocks === 0) void attemptUnlock();
     });
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
+    if (!alarm.isArmed()) attachGestureListeners();
     void attemptUnlock().then((isUnlocked) => {
-      if (isDisposed || !hadIntentAtLoadRef.current || hasRecordedLoadRef.current) return;
-      hasRecordedLoadRef.current = true;
-      const outcome: AutoArmOutcome = isUnlocked ? "armed_without_click" : "needed_click";
-      storeOutcome(outcome);
-      setLastLoadOutcome(outcome);
+      recordLoadOutcome(isUnlocked ? "armed_without_click" : "needed_click");
     });
 
     return () => {

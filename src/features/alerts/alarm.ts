@@ -13,6 +13,26 @@ const TONES: Record<AlarmTone, ToneSpec> = {
   alert: { pattern: [[980, 0.1], [0, 0.1], [980, 0.1], [0, 0.5]], type: "sawtooth" },
 };
 
+/**
+ * Before any user gesture Chrome neither resolves nor rejects resume(); the
+ * promise parks. Waiting this long, then reporting "not armed", lets the caller
+ * fall back to arming on the first click instead of hanging forever.
+ */
+export const RESUME_WAIT_MS = 1500;
+
+/** Resolves once resume() settles or the wait runs out, whichever is first. */
+async function resumeWithin(context: AudioContext, waitMs: number): Promise<void> {
+  let timeoutId: number | undefined;
+  const waitRunsOut = new Promise<void>((resolve) => {
+    timeoutId = window.setTimeout(resolve, waitMs);
+  });
+  try {
+    await Promise.race([context.resume(), waitRunsOut]);
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
+}
+
 export interface Alarm {
   unlock(): Promise<boolean>;
   isArmed(): boolean;
@@ -38,14 +58,15 @@ export function createAlarm(): Alarm {
   async function unlock(): Promise<boolean> {
     try {
       ctx ??= new AudioContext();
-      if (ctx.state === "suspended") await ctx.resume();
+      // Set before waiting, so a parked resume that succeeds later still announces "armed".
+      ctx.onstatechange = announce;
+      if (ctx.state === "suspended") await resumeWithin(ctx, RESUME_WAIT_MS);
       // A zero-length silent buffer satisfies the gesture requirement.
       const buf = ctx.createBuffer(1, 1, ctx.sampleRate);
       const src = ctx.createBufferSource();
       src.buffer = buf;
       src.connect(ctx.destination);
       src.start(0);
-      ctx.onstatechange = announce;
       announce();
       return armed();
     } catch (error) {
