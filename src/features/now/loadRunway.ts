@@ -2,9 +2,11 @@ import type { OvernightForecastDto } from "../../lib/api/types.gen";
 
 const DISCHARGE_EPSILON_KW = 0.05;
 const DARK_SOLAR_KW = 0.05;
+const MS_PER_HOUR = 3_600_000;
 
 export interface LoadRunwayInput {
-  forecast: Pick<OvernightForecastDto, "availableBatteryKwh" | "hoursTillSunrise">;
+  /** `hoursTillSunrise` counts from `asOfUtc`, when the forecast was made. */
+  forecast: Pick<OvernightForecastDto, "availableBatteryKwh" | "hoursTillSunrise" | "asOfUtc">;
   /** Negative while discharging, as reported by the inverter. */
   batteryPowerKw: number;
   loadKw: number;
@@ -27,7 +29,7 @@ export interface LoadRunway {
  * sunrise. The budget only means something in the dark: with solar producing,
  * battery drain swings with the clouds and a fixed number would mislead.
  */
-export function computeLoadRunway(input: LoadRunwayInput, now: Date): LoadRunway {
+export function computeLoadRunway(input: LoadRunwayInput): LoadRunway {
   const { forecast, batteryPowerKw, loadKw, solarKw } = input;
   const dischargeKw = -batteryPowerKw;
   const hoursLeft =
@@ -38,7 +40,7 @@ export function computeLoadRunway(input: LoadRunwayInput, now: Date): LoadRunway
   }
 
   const budgetKw = forecast.availableBatteryKwh / forecast.hoursTillSunrise;
-  const sunriseAt = new Date(now.getTime() + forecast.hoursTillSunrise * 3_600_000);
+  const sunriseAt = new Date(Date.parse(forecast.asOfUtc) + forecast.hoursTillSunrise * MS_PER_HOUR);
   const budget: LoadBudget =
     loadKw > budgetKw
       ? { kind: "over", budgetKw, shedKw: loadKw - budgetKw, sunriseAt }

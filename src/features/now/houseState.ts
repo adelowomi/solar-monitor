@@ -8,9 +8,12 @@ import { computeLoadRunway, type LoadBudget } from "./loadRunway";
 
 export const STALE_AFTER_SECONDS = 180;
 export const DEFAULT_LOW_BATTERY_SOC = 20;
+// The forecast is polled every minute; one this old means the API stopped answering.
+export const FORECAST_MAX_AGE_MINUTES = 10;
 
 const DISCHARGE_EPSILON_KW = 0.05;
 const MILLISECONDS_PER_SECOND = 1000;
+const MILLISECONDS_PER_MINUTE = 60 * MILLISECONDS_PER_SECOND;
 const PERCENT = 100;
 const NO_FAULT = 0;
 
@@ -47,7 +50,7 @@ export interface HouseInputs {
   reading: CurrentReadingDto | null;
   readingFetchedAt: Date | null;
   isReadingFailing: boolean;
-  forecast: Pick<OvernightForecastDto, "availableBatteryKwh" | "hoursTillSunrise"> | null;
+  forecast: Pick<OvernightForecastDto, "availableBatteryKwh" | "hoursTillSunrise" | "asOfUtc"> | null;
   configuration: Pick<
     ConfigurationDto,
     "lowBatterySocThreshold" | "batteryNominalKwh" | "batteryCutoffSocPercent" | "loadAddedThresholdKw"
@@ -87,20 +90,26 @@ function hoursLeftFromConfiguration(
   return ((usablePercent / PERCENT) * configuration.batteryNominalKwh) / dischargeKw;
 }
 
+/** An old forecast would show a calm budget for a battery that has since drained. */
+function currentForecast(forecast: HouseInputs["forecast"], now: Date): HouseInputs["forecast"] {
+  if (forecast === null) return null;
+  const ageMs = now.getTime() - Date.parse(forecast.asOfUtc);
+  // An unparseable timestamp gives NaN, which fails this check and is treated as old.
+  return ageMs <= FORECAST_MAX_AGE_MINUTES * MILLISECONDS_PER_MINUTE ? forecast : null;
+}
+
 function offGridState(inputs: HouseInputs, reading: HouseReading, now: Date): HouseState {
-  const { forecast, configuration } = inputs;
+  const { configuration } = inputs;
+  const forecast = currentForecast(inputs.forecast, now);
   const runway =
     forecast === null
       ? null
-      : computeLoadRunway(
-          {
-            forecast,
-            batteryPowerKw: reading.batteryPowerKw,
-            loadKw: reading.loadKw,
-            solarKw: reading.solarKw,
-          },
-          now,
-        );
+      : computeLoadRunway({
+          forecast,
+          batteryPowerKw: reading.batteryPowerKw,
+          loadKw: reading.loadKw,
+          solarKw: reading.solarKw,
+        });
   const hoursLeft = runway ? runway.hoursLeft : hoursLeftFromConfiguration(reading, configuration);
   const budget: BatteryBudget = runway ? runway.budget : { kind: "unknown" };
 

@@ -4,7 +4,7 @@ import { deriveHouseState, gridUptimePercent, type HouseInputs } from "./houseSt
 
 const NOW = new Date("2026-12-13T21:00:00Z");
 
-const FORECAST = { availableBatteryKwh: 10.24, hoursTillSunrise: 9.33 };
+const FORECAST = { availableBatteryKwh: 10.24, hoursTillSunrise: 9.33, asOfUtc: NOW.toISOString() };
 const CONFIGURATION = {
   lowBatterySocThreshold: 20,
   batteryNominalKwh: 32,
@@ -149,6 +149,16 @@ describe("deriveHouseState", () => {
       NOW,
     );
     expect(state.kind).toBe("battery_ok");
+  });
+
+  it("treats a forecast older than ten minutes as unknown", () => {
+    const elevenMinutesAgo = new Date(NOW.getTime() - 11 * 60_000).toISOString();
+    const state = deriveHouseState(
+      inputsWith({ forecast: { ...FORECAST, asOfUtc: elevenMinutesAgo } }),
+      NOW,
+    );
+    if (state.kind !== "battery_ok") throw new Error(`expected battery_ok, got ${state.kind}`);
+    expect(state.budget).toEqual({ kind: "unknown" });
   });
 
   it("no forecast stays amber with config runway", () => {

@@ -147,7 +147,8 @@ export function useHouseData(): HouseData {
   });
 
   const reading = current.data ?? null;
-  const forecast = forecastQuery.data ?? null;
+  // TanStack keeps the last data after a failed refetch; a budget from it would look calm.
+  const forecast = forecastQuery.isError ? null : (forecastQuery.data ?? null);
   const configuration = configurationQuery.data ?? null;
   const samples = recentSamples.data ?? NO_SAMPLES;
 
