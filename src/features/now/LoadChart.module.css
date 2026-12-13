@@ -1,0 +1,33 @@
+.chart {
+  height: 6rem;
+}
+
+.empty {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--chart-axis);
+}
+
+[data-tone="signal"] {
+  --chart-line: var(--signal-text);
+  --chart-axis: var(--signal-text);
+  --chart-budget: var(--signal-mark);
+  --chart-tooltip-bg: var(--signal-ink-red);
+  --chart-tooltip-ink: var(--signal-mark);
+  --chart-tooltip-border: transparent;
+}
+
+[data-tone="control"] {
+  --chart-line: var(--control-load);
+  --chart-axis: var(--control-muted);
+  --chart-budget: var(--control-green);
+  --chart-tooltip-bg: var(--control-panel);
+  --chart-tooltip-ink: var(--control-ink);
+  --chart-tooltip-border: var(--control-border);
+}
+
+@media (min-width: 1024px) {
+  .chart {
+    height: 7.5rem;
+  }
+}

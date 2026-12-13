@@ -1,0 +1,14 @@
+.chart {
+  height: 5rem;
+}
+
+.empty {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+@media (min-width: 1024px) {
+  .chart {
+    height: 6.875rem;
+  }
+}

@@ -6,6 +6,12 @@
   --signal-grey: #c9cdd2;
   --signal-ink: #0b1a10;
   --signal-card: rgba(255, 255, 255, 0.55);
+  --signal-ink-amber: #1f1300;
+  --signal-ink-red: #1f0500;
+  --signal-ink-grey: #1b1e22;
+  --signal-hairline: rgba(0, 0, 0, 0.1);
+  --signal-track: rgba(0, 0, 0, 0.12);
+  --signal-mark: #ffffff;
 
   /* Control room palette */
   --control-bg: #07090c;
@@ -16,6 +22,7 @@
   --control-red: #ff6b57;
   --control-load: #c7a6ff;
   --control-ink: #ffffff;
+  --control-muted: #6b7686;
 
   /* Neutral shell, so each Now view can own its state colour */
   --shell-bg: #f3f4f1;

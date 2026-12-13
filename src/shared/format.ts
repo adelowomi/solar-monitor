@@ -24,3 +24,20 @@ export function splitUnit(formatted: string): [string, string] {
   const parts = formatted.split(" ");
   return [parts[0] ?? "", parts.slice(1).join(" ")];
 }
+
+/** Always kW with two decimals, for amounts people compare to a budget ("About 0.50 kW"). */
+export function fmtKwFixed(value: number): string {
+  return `${value.toFixed(2)} kW`;
+}
+
+// h23 so midnight reads 00:10, not 24:10.
+const clockFormat = new Intl.DateTimeFormat(undefined, {
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** Local time as HH:MM. */
+export function fmtClock(date: Date): string {
+  return clockFormat.format(date);
+}
