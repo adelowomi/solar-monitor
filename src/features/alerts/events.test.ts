@@ -30,6 +30,14 @@ describe("parseAlertEvent", () => {
   it("returns null for an unknown event type", () => {
     expect(parseAlertEvent(JSON.stringify({ ...base, type: "wat" }))).toBeNull();
   });
+
+  it("returns null when occurredAt is not a valid date", () => {
+    expect(parseAlertEvent(JSON.stringify({ ...base, occurredAt: "yesterday-ish" }))).toBeNull();
+    expect(parseAlertEvent(JSON.stringify({ ...base, occurredAt: 12 }))).toBeNull();
+    const withoutOccurredAt: Record<string, unknown> = { ...base };
+    delete withoutOccurredAt.occurredAt;
+    expect(parseAlertEvent(JSON.stringify(withoutOccurredAt))).toBeNull();
+  });
 });
 
 const MINUTE_MS = 60_000;

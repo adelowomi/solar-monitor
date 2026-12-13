@@ -3,6 +3,7 @@ import { HistoryPage } from "../features/history/HistoryPage";
 import type { ApiConfig } from "../shared/env";
 import { AppShell } from "./AppShell";
 import { NowRoute } from "./NowRoute";
+import { RouteError } from "./RouteError";
 import { SettingsRoute } from "./SettingsRoute";
 
 export function createRoutes(apiConfig: ApiConfig): RouteObject[] {
@@ -11,9 +12,10 @@ export function createRoutes(apiConfig: ApiConfig): RouteObject[] {
       path: "/",
       element: <AppShell apiConfig={apiConfig} />,
       children: [
-        { index: true, element: <NowRoute /> },
-        { path: "history", element: <HistoryPage /> },
-        { path: "settings", element: <SettingsRoute /> },
+        // Per-page boundaries: a page that throws must not unmount the shell's alarm.
+        { index: true, element: <NowRoute />, errorElement: <RouteError /> },
+        { path: "history", element: <HistoryPage />, errorElement: <RouteError /> },
+        { path: "settings", element: <SettingsRoute />, errorElement: <RouteError /> },
       ],
     },
   ];

@@ -20,6 +20,8 @@ export function parseAlertEvent(data: string): AlertEvent | null {
     const candidate = raw as Record<string, unknown>;
     if (!ALERT_EVENT_TYPES.some((eventType) => eventType === candidate.type)) return null;
     if (typeof candidate.id !== "string") return null;
+    // A bad timestamp would make the replay-freshness check and the clock display misbehave.
+    if (typeof candidate.occurredAt !== "string" || Number.isNaN(Date.parse(candidate.occurredAt))) return null;
     return { ...candidate, replay: Boolean(candidate.replay) } as unknown as AlertEvent;
   } catch (error) {
     console.warn("Ignoring a malformed alert event", error);

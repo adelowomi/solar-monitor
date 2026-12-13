@@ -1,0 +1,30 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 32px 16px;
+  color: var(--shell-ink);
+  font-family: var(--font-body);
+}
+
+.title {
+  margin: 0;
+  font: 600 1.25rem var(--font-signal);
+}
+
+.text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.reload {
+  padding: 8px 16px;
+  border: 1px solid var(--shell-line);
+  border-radius: 999px;
+  background: var(--shell-control);
+  color: var(--shell-ink);
+  font: 500 14px var(--font-body);
+  cursor: pointer;
+}

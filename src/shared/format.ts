@@ -37,7 +37,8 @@ const clockFormat = new Intl.DateTimeFormat(undefined, {
   hourCycle: "h23",
 });
 
-/** Local time as HH:MM. */
+/** Local time as HH:MM, or a dash for an invalid date (Intl throws on those). */
 export function fmtClock(date: Date): string {
+  if (Number.isNaN(date.getTime())) return "—";
   return clockFormat.format(date);
 }
