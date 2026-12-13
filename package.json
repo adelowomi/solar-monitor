@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "format": "prettier --write 'src/**/*.{ts,tsx}'",
-    "gen-api": "openapi-typescript ${SUNHOUSE_OPENAPI_URL:-https://sunhouseapi-a3fcbzcpebgmbxgv.canadacentral-01.azurewebsites.net/swagger/v1/swagger.json} -o src/api/generated/schema.ts"
+    "gen-api": "openapi-typescript openapi/sunhouse-v1.json -o src/api/generated/schema.ts",
+    "api:snapshot": "curl -sf ${SUNHOUSE_OPENAPI_URL:-https://sunhouseapi-a3fcbzcpebgmbxgv.canadacentral-01.azurewebsites.net/swagger/v1/swagger.json} | python3 -m json.tool > openapi/sunhouse-v1.json"
   },
   "dependencies": {
     "crypto-js": "^4.2.0",
@@ -25,6 +26,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
     "@types/crypto-js": "^4.2.2",

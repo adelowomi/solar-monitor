@@ -7,6 +7,7 @@ export const ALERT_EVENT_TYPES = [
   "inverter_hot",
   "fault_detected",
   "long_outage",
+  "load_added",
 ] as const;
 
 export type AlertEventType = (typeof ALERT_EVENT_TYPES)[number];
@@ -20,6 +21,8 @@ export interface AlarmEventSetting {
 
 export interface UserSettings {
   batteryCapacityKwh: number;
+  /** The inverter shuts off at this SOC, so charge below it never powers the house. */
+  batteryCutoffSocPercent: number;
   alertGridRestored: boolean;
   alertGridLost: boolean;
   alertLowBattery: boolean;
@@ -33,6 +36,7 @@ export interface UserSettings {
 
 export const DEFAULT_SETTINGS: UserSettings = {
   batteryCapacityKwh: 32,
+  batteryCutoffSocPercent: 10,
   alertGridRestored: true,
   alertGridLost: true,
   alertLowBattery: true,
@@ -48,6 +52,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
     inverter_hot: { sound: false, tone: "pulse" },
     fault_detected: { sound: false, tone: "alert" },
     long_outage: { sound: false, tone: "pulse" },
+    load_added: { sound: true, tone: "alert" },
   },
 };
 

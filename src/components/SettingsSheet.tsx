@@ -48,6 +48,7 @@ const EVENT_LABELS: Record<AlertEventType, string> = {
   inverter_hot: "Inverter hot",
   fault_detected: "Fault detected",
   long_outage: "Long outage",
+  load_added: "Load added on battery",
 };
 
 function Toggle({
@@ -125,6 +126,23 @@ export function SettingsSheet({
                 onChange={(e) =>
                   onUpdate({ batteryCapacityKwh: parseFloat(e.target.value) || 5 })
                 }
+                className="w-full px-3 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:border-amber-400/50 transition tabular-nums"
+              />
+            </label>
+            <label className="block mb-3">
+              <span className="text-sm text-slate-300 block mb-1">
+                Inverter cutoff (% battery)
+              </span>
+              <input
+                type="number"
+                min={0}
+                max={50}
+                step={1}
+                value={settings.batteryCutoffSocPercent}
+                onChange={(e) => {
+                  const cutoff = parseFloat(e.target.value);
+                  onUpdate({ batteryCutoffSocPercent: Number.isFinite(cutoff) ? cutoff : 10 });
+                }}
                 className="w-full px-3 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:border-amber-400/50 transition tabular-nums"
               />
             </label>

@@ -1,0 +1,3200 @@
+{
+    "openapi": "3.0.4",
+    "info": {
+        "title": "Sunhouse API",
+        "version": "v1"
+    },
+    "paths": {
+        "/api/v1/analytics/outages/summary": {
+            "get": {
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OutageSummaryDtoApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Content",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/analytics/outages/heatmap": {
+            "get": {
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OutageHeatmapDtoApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Content",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/analytics/savings": {
+            "get": {
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SavingsDtoApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Content",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/analytics/strings/anomalies": {
+            "get": {
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StringAnomalyReportDtoApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Content",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/analytics/battery/health": {
+            "get": {
+                "tags": [
+                    "Analytics"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BatteryHealthDtoApiResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/analytics/forecast/overnight": {
+            "get": {
+                "tags": [
+                    "Analytics"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OvernightForecastDtoApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/analytics/performance/{date}": {
+            "get": {
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "date",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PerformanceRatioDtoApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/analytics/records": {
+            "get": {
+                "tags": [
+                    "Analytics"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RecordsDtoApiResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/analytics/consumption": {
+            "get": {
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "days",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 30
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConsumptionDtoApiResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/configuration": {
+            "get": {
+                "tags": [
+                    "Configuration"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConfigurationDtoApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "Configuration"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateConfigurationRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConfigurationDtoApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Content",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/email/test": {
+            "post": {
+                "tags": [
+                    "Email"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TestEmailRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EmailSentDtoApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/events/stream": {
+            "get": {
+                "tags": [
+                    "Events"
+                ],
+                "parameters": [
+                    {
+                        "name": "deviceId",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "armed",
+                        "in": "query",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    }
+                }
+            }
+        },
+        "/api/events/presence": {
+            "post": {
+                "tags": [
+                    "Events"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PresenceRequest"
+                            }
+                        },
+                        "text/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PresenceRequest"
+                            }
+                        },
+                        "application/*+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PresenceRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    }
+                }
+            }
+        },
+        "/health": {
+            "get": {
+                "tags": [
+                    "Health"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    }
+                }
+            }
+        },
+        "/api/v1/poller/status": {
+            "get": {
+                "tags": [
+                    "Poller"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PollerStatusDtoApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/poller/credentials": {
+            "post": {
+                "tags": [
+                    "Poller"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SetCredentialsRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PollerStatusDtoApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Content",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/poller/refresh": {
+            "post": {
+                "tags": [
+                    "Poller"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PollerStatusDtoApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/events/push/key": {
+            "get": {
+                "tags": [
+                    "Push"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    }
+                }
+            }
+        },
+        "/api/events/push/subscribe": {
+            "post": {
+                "tags": [
+                    "Push"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SubscribeRequest"
+                            }
+                        },
+                        "text/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SubscribeRequest"
+                            }
+                        },
+                        "application/*+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SubscribeRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Push"
+                ],
+                "parameters": [
+                    {
+                        "name": "endpoint",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    }
+                }
+            }
+        },
+        "/api/events/push/devices": {
+            "get": {
+                "tags": [
+                    "Push"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    }
+                }
+            }
+        },
+        "/api/v1/current": {
+            "get": {
+                "tags": [
+                    "Readings"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CurrentReadingDtoApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/days": {
+            "get": {
+                "tags": [
+                    "Readings"
+                ],
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DailyStatDtoListApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Content",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/days/{date}": {
+            "get": {
+                "tags": [
+                    "Readings"
+                ],
+                "parameters": [
+                    {
+                        "name": "date",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DailyStatDtoApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/months/{year}-{month}": {
+            "get": {
+                "tags": [
+                    "Readings"
+                ],
+                "parameters": [
+                    {
+                        "name": "year",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    },
+                    {
+                        "name": "month",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MonthSummaryDtoApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Content",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/years/{year}": {
+            "get": {
+                "tags": [
+                    "Readings"
+                ],
+                "parameters": [
+                    {
+                        "name": "year",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/YearSummaryDtoApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Content",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/outages": {
+            "get": {
+                "tags": [
+                    "Readings"
+                ],
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OutageEventDtoListApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Content",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/samples": {
+            "get": {
+                "tags": [
+                    "Readings"
+                ],
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        }
+                    },
+                    {
+                        "name": "maxPoints",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 500
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SamplePointDtoListApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Content",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/export/days.csv": {
+            "get": {
+                "tags": [
+                    "Readings"
+                ],
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Content",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "ApiResponse": {
+                "required": [
+                    "message",
+                    "statusCode",
+                    "success"
+                ],
+                "type": "object",
+                "properties": {
+                    "success": {
+                        "type": "boolean"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "error": {
+                        "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    "statusCode": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "BatteryHealthDto": {
+                "required": [
+                    "cyclesPerDayAvg30",
+                    "cyclesThisMonth",
+                    "daysObserved",
+                    "nominalCapacityKwh",
+                    "totalCyclesEquivalent"
+                ],
+                "type": "object",
+                "properties": {
+                    "nominalCapacityKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "totalCyclesEquivalent": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "cyclesThisMonth": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "cyclesPerDayAvg30": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "currentFullSocVoltageAvg30": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    },
+                    "baselineFullSocVoltageAvg": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    },
+                    "voltageSagPercent": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    },
+                    "daysObserved": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "BatteryHealthDtoApiResponse": {
+                "required": [
+                    "message",
+                    "statusCode",
+                    "success"
+                ],
+                "type": "object",
+                "properties": {
+                    "success": {
+                        "type": "boolean"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/BatteryHealthDto"
+                    },
+                    "error": {
+                        "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    "statusCode": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "ConfigurationDto": {
+                "required": [
+                    "alertOnHighTemp",
+                    "alertOnLoadAdded",
+                    "assumedSunHoursPerDay",
+                    "batteryCutoffSocPercent",
+                    "batteryNominalKwh",
+                    "dieselTariffNgnPerKwh",
+                    "emailConfigured",
+                    "emailOnFault",
+                    "emailOnGridLost",
+                    "emailOnGridRestored",
+                    "emailOnLongOutage",
+                    "emailOnLowBattery",
+                    "emailWeeklySummaryDay",
+                    "gridTariffNgnPerKwh",
+                    "highTempThreshold",
+                    "installedCapacityKwp",
+                    "loadAddedThresholdKw",
+                    "longOutageMinutesThreshold",
+                    "lowBatterySocThreshold",
+                    "pvStringDriftPercentThreshold",
+                    "recipients",
+                    "sundownLocal",
+                    "sunriseLocal",
+                    "webhookOnFault",
+                    "webhookOnGridLost",
+                    "webhookOnGridRestored",
+                    "webhookSecretConfigured"
+                ],
+                "type": "object",
+                "properties": {
+                    "gridTariffNgnPerKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "dieselTariffNgnPerKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "installedCapacityKwp": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "batteryNominalKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "batteryCutoffSocPercent": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "assumedSunHoursPerDay": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "sundownLocal": {
+                        "type": "string",
+                        "format": "time"
+                    },
+                    "sunriseLocal": {
+                        "type": "string",
+                        "format": "time"
+                    },
+                    "webhookUrl": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "webhookSecretConfigured": {
+                        "type": "boolean"
+                    },
+                    "webhookOnGridLost": {
+                        "type": "boolean"
+                    },
+                    "webhookOnGridRestored": {
+                        "type": "boolean"
+                    },
+                    "webhookOnFault": {
+                        "type": "boolean"
+                    },
+                    "pvStringDriftPercentThreshold": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "recipients": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "emailConfigured": {
+                        "type": "boolean"
+                    },
+                    "emailOnGridLost": {
+                        "type": "boolean"
+                    },
+                    "emailOnGridRestored": {
+                        "type": "boolean"
+                    },
+                    "emailOnFault": {
+                        "type": "boolean"
+                    },
+                    "emailOnLowBattery": {
+                        "type": "boolean"
+                    },
+                    "lowBatterySocThreshold": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "alertOnHighTemp": {
+                        "type": "boolean"
+                    },
+                    "highTempThreshold": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "alertOnLoadAdded": {
+                        "type": "boolean"
+                    },
+                    "loadAddedThresholdKw": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "emailOnLongOutage": {
+                        "type": "boolean"
+                    },
+                    "longOutageMinutesThreshold": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "emailDailySummaryAtLocal": {
+                        "type": "string",
+                        "format": "time",
+                        "nullable": true
+                    },
+                    "emailMidDaySummaryAtLocal": {
+                        "type": "string",
+                        "format": "time",
+                        "nullable": true
+                    },
+                    "emailWeeklySummaryAtLocal": {
+                        "type": "string",
+                        "format": "time",
+                        "nullable": true
+                    },
+                    "emailWeeklySummaryDay": {
+                        "$ref": "#/components/schemas/DayOfWeek"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "ConfigurationDtoApiResponse": {
+                "required": [
+                    "message",
+                    "statusCode",
+                    "success"
+                ],
+                "type": "object",
+                "properties": {
+                    "success": {
+                        "type": "boolean"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/ConfigurationDto"
+                    },
+                    "error": {
+                        "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    "statusCode": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "ConsumptionDayDto": {
+                "required": [
+                    "date",
+                    "fromBatteryKwh",
+                    "fromGridKwh",
+                    "fromSolarKwh",
+                    "gridSharePercent",
+                    "loadKwh",
+                    "solarSharePercent"
+                ],
+                "type": "object",
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "loadKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "fromSolarKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "fromBatteryKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "fromGridKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "solarSharePercent": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "gridSharePercent": {
+                        "type": "number",
+                        "format": "double"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "ConsumptionDto": {
+                "required": [
+                    "avg30DayLoadKwh",
+                    "avg7DayLoadKwh",
+                    "avgDailyLoadKwh",
+                    "days",
+                    "daysReturned",
+                    "totalLoadKwh"
+                ],
+                "type": "object",
+                "properties": {
+                    "today": {
+                        "$ref": "#/components/schemas/ConsumptionTodayDto"
+                    },
+                    "daysReturned": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "totalLoadKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "avgDailyLoadKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "avg7DayLoadKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "avg30DayLoadKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "peakDay": {
+                        "$ref": "#/components/schemas/ConsumptionDayDto"
+                    },
+                    "days": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ConsumptionDayDto"
+                        }
+                    }
+                },
+                "additionalProperties": false
+            },
+            "ConsumptionDtoApiResponse": {
+                "required": [
+                    "message",
+                    "statusCode",
+                    "success"
+                ],
+                "type": "object",
+                "properties": {
+                    "success": {
+                        "type": "boolean"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/ConsumptionDto"
+                    },
+                    "error": {
+                        "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    "statusCode": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "ConsumptionTodayDto": {
+                "required": [
+                    "currentLoadKw",
+                    "date",
+                    "elapsedHours",
+                    "fromBatteryKwh",
+                    "fromGridKwh",
+                    "fromSolarKwh",
+                    "loadKwhSoFar",
+                    "projectedDayLoadKwh"
+                ],
+                "type": "object",
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "loadKwhSoFar": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "elapsedHours": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "projectedDayLoadKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "fromSolarKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "fromBatteryKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "fromGridKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "currentLoadKw": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "lastSampleAtUtc": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    }
+                },
+                "additionalProperties": false
+            },
+            "CurrentReadingDto": {
+                "required": [
+                    "acInputFrequency",
+                    "acInputPowerKw",
+                    "acInputVoltage",
+                    "ageSeconds",
+                    "batteryChargingOfDayKwh",
+                    "batteryDischargeOfDayKwh",
+                    "batteryPowerKw",
+                    "batterySoc",
+                    "batteryVoltage",
+                    "consumedEnergyFromGridOfDayKwh",
+                    "faultId",
+                    "generationPowerKw",
+                    "gridOn",
+                    "loadConsumedEnergyOfDayKwh",
+                    "loadPercentage",
+                    "maxHeatSinkTempC",
+                    "pv1PowerKw",
+                    "pv2PowerKw",
+                    "pvGeneratedEnergyOfDayKwh",
+                    "takenAt",
+                    "totalActivePowerKw"
+                ],
+                "type": "object",
+                "properties": {
+                    "takenAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "ageSeconds": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "generationPowerKw": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "pv1PowerKw": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "pv2PowerKw": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "pvGeneratedEnergyOfDayKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "batterySoc": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "batteryPowerKw": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "batteryVoltage": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "batteryDischargeOfDayKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "batteryChargingOfDayKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "acInputVoltage": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "acInputFrequency": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "acInputPowerKw": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "gridOn": {
+                        "type": "boolean"
+                    },
+                    "consumedEnergyFromGridOfDayKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "totalActivePowerKw": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "loadPercentage": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "loadConsumedEnergyOfDayKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "maxHeatSinkTempC": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "workingMode": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "faultId": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "CurrentReadingDtoApiResponse": {
+                "required": [
+                    "message",
+                    "statusCode",
+                    "success"
+                ],
+                "type": "object",
+                "properties": {
+                    "success": {
+                        "type": "boolean"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/CurrentReadingDto"
+                    },
+                    "error": {
+                        "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    "statusCode": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "DailyStatDto": {
+                "required": [
+                    "batteryChargeKwh",
+                    "batteryDischargeKwh",
+                    "date",
+                    "faultCount",
+                    "gridConsumedKwh",
+                    "gridOffHours",
+                    "gridOnHours",
+                    "isFinalized",
+                    "loadKwh",
+                    "longestOutageMinutes",
+                    "outageCount",
+                    "peakLoadPowerKw",
+                    "peakSolarPowerKw",
+                    "sampleCount",
+                    "solarKwh"
+                ],
+                "type": "object",
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "solarKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "gridOnHours": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "gridOffHours": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "gridConsumedKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "loadKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "batteryChargeKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "batteryDischargeKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "peakSolarPowerKw": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "peakLoadPowerKw": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "outageCount": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "longestOutageMinutes": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "faultCount": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "sampleCount": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "isFinalized": {
+                        "type": "boolean"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "DailyStatDtoApiResponse": {
+                "required": [
+                    "message",
+                    "statusCode",
+                    "success"
+                ],
+                "type": "object",
+                "properties": {
+                    "success": {
+                        "type": "boolean"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/DailyStatDto"
+                    },
+                    "error": {
+                        "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    "statusCode": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "DailyStatDtoListApiResponse": {
+                "required": [
+                    "message",
+                    "statusCode",
+                    "success"
+                ],
+                "type": "object",
+                "properties": {
+                    "success": {
+                        "type": "boolean"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DailyStatDto"
+                        },
+                        "nullable": true
+                    },
+                    "error": {
+                        "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    "statusCode": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "DayOfWeek": {
+                "enum": [
+                    "sunday",
+                    "monday",
+                    "tuesday",
+                    "wednesday",
+                    "thursday",
+                    "friday",
+                    "saturday"
+                ],
+                "type": "string"
+            },
+            "EmailSentDto": {
+                "required": [
+                    "recipients",
+                    "sent"
+                ],
+                "type": "object",
+                "properties": {
+                    "sent": {
+                        "type": "boolean"
+                    },
+                    "recipients": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "additionalProperties": false
+            },
+            "EmailSentDtoApiResponse": {
+                "required": [
+                    "message",
+                    "statusCode",
+                    "success"
+                ],
+                "type": "object",
+                "properties": {
+                    "success": {
+                        "type": "boolean"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/EmailSentDto"
+                    },
+                    "error": {
+                        "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    "statusCode": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "ErrorResponse": {
+                "required": [
+                    "code",
+                    "message"
+                ],
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "details": {
+                        "nullable": true
+                    }
+                },
+                "additionalProperties": false
+            },
+            "MonthSummaryDto": {
+                "required": [
+                    "days",
+                    "daysWithData",
+                    "longestOutageMinutes",
+                    "month",
+                    "totalGridConsumedKwh",
+                    "totalGridOffHours",
+                    "totalGridOnHours",
+                    "totalLoadKwh",
+                    "totalOutageCount",
+                    "totalSolarKwh",
+                    "year"
+                ],
+                "type": "object",
+                "properties": {
+                    "year": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "month": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "totalSolarKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "totalGridOnHours": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "totalGridOffHours": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "totalGridConsumedKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "totalLoadKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "totalOutageCount": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "longestOutageMinutes": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "daysWithData": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "days": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DailyStatDto"
+                        }
+                    }
+                },
+                "additionalProperties": false
+            },
+            "MonthSummaryDtoApiResponse": {
+                "required": [
+                    "message",
+                    "statusCode",
+                    "success"
+                ],
+                "type": "object",
+                "properties": {
+                    "success": {
+                        "type": "boolean"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/MonthSummaryDto"
+                    },
+                    "error": {
+                        "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    "statusCode": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "MonthlyTotalDto": {
+                "required": [
+                    "daysWithData",
+                    "gridConsumedKwh",
+                    "gridOnHours",
+                    "loadKwh",
+                    "month",
+                    "outageCount",
+                    "solarKwh"
+                ],
+                "type": "object",
+                "properties": {
+                    "month": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "solarKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "gridOnHours": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "gridConsumedKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "loadKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "outageCount": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "daysWithData": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "OutageEventDto": {
+                "required": [
+                    "id",
+                    "startedAt"
+                ],
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "startedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "endedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "durationSeconds": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    }
+                },
+                "additionalProperties": false
+            },
+            "OutageEventDtoListApiResponse": {
+                "required": [
+                    "message",
+                    "statusCode",
+                    "success"
+                ],
+                "type": "object",
+                "properties": {
+                    "success": {
+                        "type": "boolean"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OutageEventDto"
+                        },
+                        "nullable": true
+                    },
+                    "error": {
+                        "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    "statusCode": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "OutageHeatmapDto": {
+                "required": [
+                    "cells",
+                    "from",
+                    "perDayTotals",
+                    "perHourTotals",
+                    "to"
+                ],
+                "type": "object",
+                "properties": {
+                    "from": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "to": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "cells": {
+                        "type": "array",
+                        "items": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "format": "int32"
+                            }
+                        }
+                    },
+                    "perHourTotals": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    },
+                    "perDayTotals": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    }
+                },
+                "additionalProperties": false
+            },
+            "OutageHeatmapDtoApiResponse": {
+                "required": [
+                    "message",
+                    "statusCode",
+                    "success"
+                ],
+                "type": "object",
+                "properties": {
+                    "success": {
+                        "type": "boolean"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/OutageHeatmapDto"
+                    },
+                    "error": {
+                        "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    "statusCode": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "OutageSummaryDto": {
+                "required": [
+                    "avgDurationMinutes",
+                    "closedCount",
+                    "count",
+                    "from",
+                    "longestMinutes",
+                    "openCount",
+                    "reliabilityPercent",
+                    "shortestMinutes",
+                    "to",
+                    "totalDowntimeHours"
+                ],
+                "type": "object",
+                "properties": {
+                    "from": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "to": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "count": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "totalDowntimeHours": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "avgDurationMinutes": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "longestMinutes": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "shortestMinutes": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "meanTimeBetweenOutagesHours": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    },
+                    "reliabilityPercent": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "closedCount": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "openCount": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "OutageSummaryDtoApiResponse": {
+                "required": [
+                    "message",
+                    "statusCode",
+                    "success"
+                ],
+                "type": "object",
+                "properties": {
+                    "success": {
+                        "type": "boolean"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/OutageSummaryDto"
+                    },
+                    "error": {
+                        "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    "statusCode": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "OvernightForecastDto": {
+                "required": [
+                    "asOfUtc",
+                    "availableBatteryKwh",
+                    "avgOvernightKwhLast7",
+                    "batteryNominalKwh",
+                    "batterySoc",
+                    "expectedRemainingNightKwh",
+                    "hoursTillSunrise",
+                    "marginKwh",
+                    "marginPercent",
+                    "overnightDaysSampled",
+                    "verdict",
+                    "willSurvive"
+                ],
+                "type": "object",
+                "properties": {
+                    "asOfUtc": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "batterySoc": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "batteryNominalKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "availableBatteryKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "hoursTillSunrise": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "avgOvernightKwhLast7": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "overnightDaysSampled": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "expectedRemainingNightKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "willSurvive": {
+                        "type": "boolean"
+                    },
+                    "marginKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "marginPercent": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "verdict": {
+                        "type": "string"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "OvernightForecastDtoApiResponse": {
+                "required": [
+                    "message",
+                    "statusCode",
+                    "success"
+                ],
+                "type": "object",
+                "properties": {
+                    "success": {
+                        "type": "boolean"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/OvernightForecastDto"
+                    },
+                    "error": {
+                        "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    "statusCode": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "PerformanceRatioDto": {
+                "required": [
+                    "assumedSunHoursPerDay",
+                    "date",
+                    "installedCapacityKwp",
+                    "performanceRatio",
+                    "solarKwh",
+                    "theoreticalKwh"
+                ],
+                "type": "object",
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "solarKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "installedCapacityKwp": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "assumedSunHoursPerDay": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "theoreticalKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "performanceRatio": {
+                        "type": "number",
+                        "format": "double"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "PerformanceRatioDtoApiResponse": {
+                "required": [
+                    "message",
+                    "statusCode",
+                    "success"
+                ],
+                "type": "object",
+                "properties": {
+                    "success": {
+                        "type": "boolean"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/PerformanceRatioDto"
+                    },
+                    "error": {
+                        "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    "statusCode": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "PollerStatusDto": {
+                "required": [
+                    "credentialsConfigured",
+                    "pollIntervalSeconds"
+                ],
+                "type": "object",
+                "properties": {
+                    "credentialsConfigured": {
+                        "type": "boolean"
+                    },
+                    "account": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "stationId": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "stationName": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "deviceId": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "deviceName": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "installedCapacityKwp": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    },
+                    "latitude": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    },
+                    "longitude": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    },
+                    "lastLoginAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "lastPollAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "lastPollError": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "pollIntervalSeconds": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "PollerStatusDtoApiResponse": {
+                "required": [
+                    "message",
+                    "statusCode",
+                    "success"
+                ],
+                "type": "object",
+                "properties": {
+                    "success": {
+                        "type": "boolean"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/PollerStatusDto"
+                    },
+                    "error": {
+                        "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    "statusCode": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "PresenceRequest": {
+                "required": [
+                    "armed",
+                    "deviceId"
+                ],
+                "type": "object",
+                "properties": {
+                    "deviceId": {
+                        "type": "string"
+                    },
+                    "armed": {
+                        "type": "boolean"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "RecordDto": {
+                "required": [
+                    "label",
+                    "unit",
+                    "value"
+                ],
+                "type": "object",
+                "properties": {
+                    "label": {
+                        "type": "string"
+                    },
+                    "date": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "value": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "unit": {
+                        "type": "string"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "RecordsDto": {
+                "required": [
+                    "records",
+                    "totalDays"
+                ],
+                "type": "object",
+                "properties": {
+                    "totalDays": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "since": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "records": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RecordDto"
+                        }
+                    }
+                },
+                "additionalProperties": false
+            },
+            "RecordsDtoApiResponse": {
+                "required": [
+                    "message",
+                    "statusCode",
+                    "success"
+                ],
+                "type": "object",
+                "properties": {
+                    "success": {
+                        "type": "boolean"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/RecordsDto"
+                    },
+                    "error": {
+                        "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    "statusCode": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "SamplePointDto": {
+                "required": [
+                    "acInputPowerKw",
+                    "batteryPowerKw",
+                    "batterySoc",
+                    "generationPowerKw",
+                    "gridOn",
+                    "takenAt",
+                    "totalActivePowerKw"
+                ],
+                "type": "object",
+                "properties": {
+                    "takenAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "generationPowerKw": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "batterySoc": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "batteryPowerKw": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "acInputPowerKw": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "totalActivePowerKw": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "gridOn": {
+                        "type": "boolean"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "SamplePointDtoListApiResponse": {
+                "required": [
+                    "message",
+                    "statusCode",
+                    "success"
+                ],
+                "type": "object",
+                "properties": {
+                    "success": {
+                        "type": "boolean"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SamplePointDto"
+                        },
+                        "nullable": true
+                    },
+                    "error": {
+                        "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    "statusCode": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "SavingsDto": {
+                "required": [
+                    "batteryDischargeKwh",
+                    "dailyAverageGridBillSavedNgn",
+                    "days",
+                    "dieselEquivalentSavingsNgn",
+                    "dieselTariffNgnPerKwh",
+                    "from",
+                    "gridBillSavedNgn",
+                    "gridConsumedKwh",
+                    "gridTariffNgnPerKwh",
+                    "selfConsumedKwh",
+                    "solarKwh",
+                    "to"
+                ],
+                "type": "object",
+                "properties": {
+                    "from": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "to": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "days": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "solarKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "batteryDischargeKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "selfConsumedKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "gridConsumedKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "gridTariffNgnPerKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "dieselTariffNgnPerKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "gridBillSavedNgn": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "dieselEquivalentSavingsNgn": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "dailyAverageGridBillSavedNgn": {
+                        "type": "number",
+                        "format": "double"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "SavingsDtoApiResponse": {
+                "required": [
+                    "message",
+                    "statusCode",
+                    "success"
+                ],
+                "type": "object",
+                "properties": {
+                    "success": {
+                        "type": "boolean"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/SavingsDto"
+                    },
+                    "error": {
+                        "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    "statusCode": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "SetCredentialsRequest": {
+                "required": [
+                    "account",
+                    "password"
+                ],
+                "type": "object",
+                "properties": {
+                    "account": {
+                        "type": "string"
+                    },
+                    "password": {
+                        "type": "string"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "StringAnomalyDayDto": {
+                "required": [
+                    "date",
+                    "deviationPercent",
+                    "pv1KwhOfDay",
+                    "pv1Pv2RatioAvg",
+                    "pv2KwhOfDay",
+                    "ratioRollingMean"
+                ],
+                "type": "object",
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "pv1Pv2RatioAvg": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "ratioRollingMean": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "deviationPercent": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "pv1KwhOfDay": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "pv2KwhOfDay": {
+                        "type": "number",
+                        "format": "double"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "StringAnomalyReportDto": {
+                "required": [
+                    "anomalies",
+                    "from",
+                    "thresholdPercent",
+                    "to",
+                    "windowDaysUsed",
+                    "windowMean"
+                ],
+                "type": "object",
+                "properties": {
+                    "from": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "to": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "thresholdPercent": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "windowMean": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "windowDaysUsed": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "anomalies": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/StringAnomalyDayDto"
+                        }
+                    }
+                },
+                "additionalProperties": false
+            },
+            "StringAnomalyReportDtoApiResponse": {
+                "required": [
+                    "message",
+                    "statusCode",
+                    "success"
+                ],
+                "type": "object",
+                "properties": {
+                    "success": {
+                        "type": "boolean"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/StringAnomalyReportDto"
+                    },
+                    "error": {
+                        "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    "statusCode": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "SubscribeRequest": {
+                "required": [
+                    "auth",
+                    "deviceId",
+                    "endpoint",
+                    "p256dh"
+                ],
+                "type": "object",
+                "properties": {
+                    "deviceId": {
+                        "type": "string"
+                    },
+                    "endpoint": {
+                        "type": "string"
+                    },
+                    "p256dh": {
+                        "type": "string"
+                    },
+                    "auth": {
+                        "type": "string"
+                    },
+                    "userAgent": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "label": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "additionalProperties": false
+            },
+            "TestEmailRequest": {
+                "type": "object",
+                "properties": {
+                    "to": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "nullable": true
+                    }
+                },
+                "additionalProperties": false
+            },
+            "UpdateConfigurationRequest": {
+                "type": "object",
+                "properties": {
+                    "gridTariffNgnPerKwh": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    },
+                    "dieselTariffNgnPerKwh": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    },
+                    "installedCapacityKwp": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    },
+                    "batteryNominalKwh": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    },
+                    "batteryCutoffSocPercent": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    },
+                    "assumedSunHoursPerDay": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    },
+                    "sundownLocal": {
+                        "type": "string",
+                        "format": "time",
+                        "nullable": true
+                    },
+                    "sunriseLocal": {
+                        "type": "string",
+                        "format": "time",
+                        "nullable": true
+                    },
+                    "webhookUrl": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "webhookSecret": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "clearWebhookSecret": {
+                        "type": "boolean",
+                        "nullable": true
+                    },
+                    "webhookOnGridLost": {
+                        "type": "boolean",
+                        "nullable": true
+                    },
+                    "webhookOnGridRestored": {
+                        "type": "boolean",
+                        "nullable": true
+                    },
+                    "webhookOnFault": {
+                        "type": "boolean",
+                        "nullable": true
+                    },
+                    "pvStringDriftPercentThreshold": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    },
+                    "recipients": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "nullable": true
+                    },
+                    "emailOnGridLost": {
+                        "type": "boolean",
+                        "nullable": true
+                    },
+                    "emailOnGridRestored": {
+                        "type": "boolean",
+                        "nullable": true
+                    },
+                    "emailOnFault": {
+                        "type": "boolean",
+                        "nullable": true
+                    },
+                    "emailOnLowBattery": {
+                        "type": "boolean",
+                        "nullable": true
+                    },
+                    "lowBatterySocThreshold": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    },
+                    "alertOnHighTemp": {
+                        "type": "boolean",
+                        "nullable": true
+                    },
+                    "highTempThreshold": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    },
+                    "alertOnLoadAdded": {
+                        "type": "boolean",
+                        "nullable": true
+                    },
+                    "loadAddedThresholdKw": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    },
+                    "emailOnLongOutage": {
+                        "type": "boolean",
+                        "nullable": true
+                    },
+                    "longOutageMinutesThreshold": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    },
+                    "emailDailySummaryAtLocal": {
+                        "type": "string",
+                        "format": "time",
+                        "nullable": true
+                    },
+                    "clearEmailDailySummary": {
+                        "type": "boolean",
+                        "nullable": true
+                    },
+                    "emailMidDaySummaryAtLocal": {
+                        "type": "string",
+                        "format": "time",
+                        "nullable": true
+                    },
+                    "clearEmailMidDaySummary": {
+                        "type": "boolean",
+                        "nullable": true
+                    },
+                    "emailWeeklySummaryAtLocal": {
+                        "type": "string",
+                        "format": "time",
+                        "nullable": true
+                    },
+                    "clearEmailWeeklySummary": {
+                        "type": "boolean",
+                        "nullable": true
+                    },
+                    "emailWeeklySummaryDay": {
+                        "$ref": "#/components/schemas/DayOfWeek"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "YearSummaryDto": {
+                "required": [
+                    "daysWithData",
+                    "months",
+                    "totalGridConsumedKwh",
+                    "totalGridOffHours",
+                    "totalGridOnHours",
+                    "totalLoadKwh",
+                    "totalOutageCount",
+                    "totalSolarKwh",
+                    "year"
+                ],
+                "type": "object",
+                "properties": {
+                    "year": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "totalSolarKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "totalGridOnHours": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "totalGridOffHours": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "totalGridConsumedKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "totalLoadKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "totalOutageCount": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "daysWithData": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "months": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MonthlyTotalDto"
+                        }
+                    }
+                },
+                "additionalProperties": false
+            },
+            "YearSummaryDtoApiResponse": {
+                "required": [
+                    "message",
+                    "statusCode",
+                    "success"
+                ],
+                "type": "object",
+                "properties": {
+                    "success": {
+                        "type": "boolean"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/YearSummaryDto"
+                    },
+                    "error": {
+                        "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    "statusCode": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                },
+                "additionalProperties": false
+            }
+        },
+        "securitySchemes": {
+            "ApiKey": {
+                "type": "apiKey",
+                "description": "Static API key for Sunhouse.",
+                "name": "X-Api-Key",
+                "in": "header"
+            }
+        }
+    },
+    "security": [
+        {
+            "ApiKey": []
+        }
+    ],
+    "tags": [
+        {
+            "name": "Analytics"
+        },
+        {
+            "name": "Configuration"
+        },
+        {
+            "name": "Email"
+        },
+        {
+            "name": "Events"
+        },
+        {
+            "name": "Health"
+        },
+        {
+            "name": "Poller"
+        },
+        {
+            "name": "Push"
+        },
+        {
+            "name": "Readings"
+        }
+    ]
+}

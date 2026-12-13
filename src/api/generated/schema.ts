@@ -531,6 +531,81 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/events/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    deviceId?: string;
+                    armed?: boolean;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/events/presence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["PresenceRequest"];
+                    "text/json": components["schemas"]["PresenceRequest"];
+                    "application/*+json": components["schemas"]["PresenceRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -712,6 +787,130 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/events/push/key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/events/push/subscribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SubscribeRequest"];
+                    "text/json": components["schemas"]["SubscribeRequest"];
+                    "application/*+json": components["schemas"]["SubscribeRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete: {
+            parameters: {
+                query?: {
+                    endpoint?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/events/push/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1137,6 +1336,8 @@ export interface components {
             /** Format: double */
             batteryNominalKwh: number;
             /** Format: double */
+            batteryCutoffSocPercent: number;
+            /** Format: double */
             assumedSunHoursPerDay: number;
             /** Format: time */
             sundownLocal: string;
@@ -1149,7 +1350,7 @@ export interface components {
             webhookOnFault: boolean;
             /** Format: double */
             pvStringDriftPercentThreshold: number;
-            recipientEmail?: string | null;
+            recipients: string[];
             emailConfigured: boolean;
             emailOnGridLost: boolean;
             emailOnGridRestored: boolean;
@@ -1157,6 +1358,12 @@ export interface components {
             emailOnLowBattery: boolean;
             /** Format: double */
             lowBatterySocThreshold: number;
+            alertOnHighTemp: boolean;
+            /** Format: double */
+            highTempThreshold: number;
+            alertOnLoadAdded: boolean;
+            /** Format: double */
+            loadAddedThresholdKw: number;
             emailOnLongOutage: boolean;
             /** Format: double */
             longOutageMinutesThreshold: number;
@@ -1338,7 +1545,7 @@ export interface components {
         DayOfWeek: "sunday" | "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday";
         EmailSentDto: {
             sent: boolean;
-            recipient?: string | null;
+            recipients: string[];
         };
         EmailSentDtoApiResponse: {
             success: boolean;
@@ -1550,6 +1757,10 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        PresenceRequest: {
+            deviceId: string;
+            armed: boolean;
+        };
         RecordDto: {
             label: string;
             /** Format: date */
@@ -1669,8 +1880,16 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        SubscribeRequest: {
+            deviceId: string;
+            endpoint: string;
+            p256dh: string;
+            auth: string;
+            userAgent?: string | null;
+            label?: string | null;
+        };
         TestEmailRequest: {
-            to?: string | null;
+            to?: string[] | null;
         };
         UpdateConfigurationRequest: {
             /** Format: double */
@@ -1681,6 +1900,8 @@ export interface components {
             installedCapacityKwp?: number | null;
             /** Format: double */
             batteryNominalKwh?: number | null;
+            /** Format: double */
+            batteryCutoffSocPercent?: number | null;
             /** Format: double */
             assumedSunHoursPerDay?: number | null;
             /** Format: time */
@@ -1695,14 +1916,19 @@ export interface components {
             webhookOnFault?: boolean | null;
             /** Format: double */
             pvStringDriftPercentThreshold?: number | null;
-            recipientEmail?: string | null;
-            clearRecipientEmail?: boolean | null;
+            recipients?: string[] | null;
             emailOnGridLost?: boolean | null;
             emailOnGridRestored?: boolean | null;
             emailOnFault?: boolean | null;
             emailOnLowBattery?: boolean | null;
             /** Format: double */
             lowBatterySocThreshold?: number | null;
+            alertOnHighTemp?: boolean | null;
+            /** Format: double */
+            highTempThreshold?: number | null;
+            alertOnLoadAdded?: boolean | null;
+            /** Format: double */
+            loadAddedThresholdKw?: number | null;
             emailOnLongOutage?: boolean | null;
             /** Format: double */
             longOutageMinutesThreshold?: number | null;
