@@ -79,7 +79,11 @@ export function deriveStateFromReading(r: CurrentReadingDto, settings: UserSetti
     todayGridConsumed: n(r.consumedEnergyFromGridOfDayKwh),
     loadPercentage: n(r.loadPercentage),
     batteryHoursLeft: batteryDischarging
-      ? estimateBatteryHours(soc, Math.abs(batteryPower), settings.batteryCapacityKwh)
+      ? estimateBatteryHours(
+          Math.max(0, soc - settings.batteryCutoffSocPercent),
+          Math.abs(batteryPower),
+          settings.batteryCapacityKwh,
+        )
       : null,
     pvPanelFlow: { flowDirection: pvPower > POWER_EPSILON ? 2 : null, isLight: pvPower > POWER_EPSILON },
     gridFlow: { flowDirection: gridOn && acInputPower > POWER_EPSILON ? 1 : null, isLight: gridOn },

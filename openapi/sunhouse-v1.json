@@ -1177,6 +1177,7 @@
                     "alertOnHighTemp",
                     "alertOnLoadAdded",
                     "assumedSunHoursPerDay",
+                    "batteryCutoffSocPercent",
                     "batteryNominalKwh",
                     "dieselTariffNgnPerKwh",
                     "emailConfigured",
@@ -1216,6 +1217,10 @@
                         "format": "double"
                     },
                     "batteryNominalKwh": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "batteryCutoffSocPercent": {
                         "type": "number",
                         "format": "double"
                     },
@@ -2928,6 +2933,11 @@
                         "nullable": true
                     },
                     "batteryNominalKwh": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    },
+                    "batteryCutoffSocPercent": {
                         "type": "number",
                         "format": "double",
                         "nullable": true

@@ -180,6 +180,7 @@ function TariffsTab({ client }: { client: SunhouseClient }) {
         dieselTariffNgnPerKwh: config.dieselTariffNgnPerKwh,
         installedCapacityKwp: config.installedCapacityKwp,
         batteryNominalKwh: config.batteryNominalKwh,
+        batteryCutoffSocPercent: config.batteryCutoffSocPercent,
         assumedSunHoursPerDay: config.assumedSunHoursPerDay,
         sundownLocal: config.sundownLocal,
         sunriseLocal: config.sunriseLocal,
@@ -255,6 +256,13 @@ function TariffsTab({ client }: { client: SunhouseClient }) {
             value={config.batteryNominalKwh}
             onChange={(v) => setConfig({ ...config, batteryNominalKwh: v })}
             unit="kWh"
+          />
+        </FieldRow>
+        <FieldRow label="Inverter cutoff" hint="Battery % at which the inverter shuts off; forecasts stop here">
+          <NumInput
+            value={config.batteryCutoffSocPercent}
+            onChange={(v) => setConfig({ ...config, batteryCutoffSocPercent: v })}
+            unit="%"
           />
         </FieldRow>
         <FieldRow label="Sundown (local)">

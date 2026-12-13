@@ -1336,6 +1336,8 @@ export interface components {
             /** Format: double */
             batteryNominalKwh: number;
             /** Format: double */
+            batteryCutoffSocPercent: number;
+            /** Format: double */
             assumedSunHoursPerDay: number;
             /** Format: time */
             sundownLocal: string;
@@ -1898,6 +1900,8 @@ export interface components {
             installedCapacityKwp?: number | null;
             /** Format: double */
             batteryNominalKwh?: number | null;
+            /** Format: double */
+            batteryCutoffSocPercent?: number | null;
             /** Format: double */
             assumedSunHoursPerDay?: number | null;
             /** Format: time */

@@ -21,6 +21,8 @@ export interface AlarmEventSetting {
 
 export interface UserSettings {
   batteryCapacityKwh: number;
+  /** The inverter shuts off at this SOC, so charge below it never powers the house. */
+  batteryCutoffSocPercent: number;
   alertGridRestored: boolean;
   alertGridLost: boolean;
   alertLowBattery: boolean;
@@ -34,6 +36,7 @@ export interface UserSettings {
 
 export const DEFAULT_SETTINGS: UserSettings = {
   batteryCapacityKwh: 32,
+  batteryCutoffSocPercent: 10,
   alertGridRestored: true,
   alertGridLost: true,
   alertLowBattery: true,
