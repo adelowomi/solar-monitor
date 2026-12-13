@@ -1,4 +1,5 @@
 import { GroupPanel } from "./GroupPanel";
+import { HOME_SYSTEM_SECTION } from "./settingsSections";
 import { ErrorNotice, LoadingNotice } from "../../shared/ui/Notice";
 import { NumberField } from "./NumberField";
 import { SaveBar } from "./SaveBar";
@@ -23,7 +24,7 @@ export function HomeSystemSection() {
   const { hasInvalidFields, validityHandler } = useInvalidFields();
 
   return (
-    <GroupPanel title="Home system">
+    <GroupPanel title={HOME_SYSTEM_SECTION.title} anchorId={HOME_SYSTEM_SECTION.anchorId}>
       {loadError ? <ErrorNotice message={loadError} /> : null}
       {!draft && !loadError ? <LoadingNotice /> : null}
       {draft ? (

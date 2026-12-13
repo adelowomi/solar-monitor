@@ -17,6 +17,7 @@ import styles from "./DeviceSection.module.css";
 import { EventSoundList } from "./EventSoundList";
 import fieldStyles from "./fields.module.css";
 import { GroupPanel } from "./GroupPanel";
+import { DEVICE_SECTION } from "./settingsSections";
 import { PushDevices } from "./PushDevices";
 import { ToggleField } from "./ToggleField";
 
@@ -67,7 +68,7 @@ export function DeviceSection({
   const wakeLockNote = WAKE_LOCK_NOTES[wakeLockStatus];
 
   return (
-    <GroupPanel title="This device">
+    <GroupPanel title={DEVICE_SECTION.title} anchorId={DEVICE_SECTION.anchorId}>
       <p className={styles.note}>Stored in this browser only.</p>
       <div className={fieldStyles.field}>
         <span className={fieldStyles.label}>Default view</span>

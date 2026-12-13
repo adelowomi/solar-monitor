@@ -35,6 +35,7 @@
   --control-warn-border: #5a1d1d;
   --control-warn-bg: #1a0b0b;
   --control-warn-ink: #ffb4a8;
+  --control-green-border: #1d4a2e;
 
   /* Neutral shell, so each Now view can own its state colour */
   --shell-bg: #f3f4f1;
@@ -86,6 +87,13 @@
   --page-good: #14532d;
   --page-warn: #6e4200;
   --page-bad: #9b1c0a;
+  --page-line: rgba(0, 0, 0, 0.08);
+  --page-action-bg: rgba(0, 0, 0, 0.85);
+  --page-action-ink: var(--signal-mark);
+  --page-action-border: transparent;
+  --page-danger-bg: rgba(155, 28, 10, 0.08);
+  --page-danger-border: var(--page-bad);
+  --page-danger-ink: var(--page-bad);
 }
 
 [data-theme="signal"][data-house-state="battery_ok"] {
@@ -137,4 +145,11 @@
   --page-good: var(--control-green);
   --page-warn: var(--control-amber);
   --page-bad: var(--control-red);
+  --page-line: var(--control-border);
+  --page-action-bg: var(--control-green-bg);
+  --page-action-ink: var(--control-green);
+  --page-action-border: var(--control-green-border);
+  --page-danger-bg: var(--control-warn-bg);
+  --page-danger-border: var(--control-warn-border);
+  --page-danger-ink: var(--control-warn-ink);
 }
