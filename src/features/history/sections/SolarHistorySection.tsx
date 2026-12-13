@@ -66,7 +66,7 @@ export function SolarHistorySection() {
               <XAxis dataKey="label" stroke={CHART_AXIS_COLOR} fontSize={CHART_FONT_SIZE} />
               <YAxis stroke={CHART_AXIS_COLOR} fontSize={CHART_FONT_SIZE} unit=" kWh" />
               <Tooltip cursor={TOOLTIP_CURSOR} contentStyle={TOOLTIP_STYLE} />
-              <Bar dataKey="solarKwh" fill="var(--control-solar)" radius={BAR_TOP_RADIUS} />
+              <Bar dataKey="solarKwh" fill="var(--page-chart-solar)" radius={BAR_TOP_RADIUS} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -80,7 +80,7 @@ export function SolarHistorySection() {
               <XAxis dataKey="label" stroke={CHART_AXIS_COLOR} fontSize={CHART_FONT_SIZE} />
               <YAxis stroke={CHART_AXIS_COLOR} fontSize={CHART_FONT_SIZE} unit=" h" domain={[0, HOURS_PER_DAY]} />
               <Tooltip cursor={TOOLTIP_CURSOR} contentStyle={TOOLTIP_STYLE} />
-              <Bar dataKey="gridHours" fill="var(--control-grid)" radius={BAR_TOP_RADIUS} />
+              <Bar dataKey="gridHours" fill="var(--page-chart-grid)" radius={BAR_TOP_RADIUS} />
             </BarChart>
           </ResponsiveContainer>
         </div>

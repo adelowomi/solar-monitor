@@ -1,7 +1,7 @@
 .balanced {
   margin: 0;
   font-size: 0.875rem;
-  color: var(--control-green);
+  color: var(--page-good);
 }
 
 .scroller {
@@ -19,32 +19,32 @@
 .table th,
 .table td {
   padding: 0.375rem 0.5rem 0.375rem 0;
-  border-top: 1px solid var(--control-border);
+  border-top: 1px solid var(--page-chart-line);
   text-align: left;
-  color: var(--control-subtle);
+  color: var(--page-muted);
 }
 
 .table thead th {
   border-top: none;
-  font: 600 0.656rem var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--control-muted);
+  font: 600 0.656rem var(--page-font-label);
+  letter-spacing: var(--page-label-spacing);
+  text-transform: var(--page-label-transform);
+  color: var(--page-muted);
 }
 
 .table tbody th {
   font-weight: 400;
-  color: var(--control-text);
+  color: var(--page-ink);
 }
 
 .muted {
-  color: var(--control-muted);
+  color: var(--page-muted);
 }
 
 .driftUp {
-  color: var(--control-amber);
+  color: var(--page-warn);
 }
 
 .driftDown {
-  color: var(--control-red);
+  color: var(--page-bad);
 }

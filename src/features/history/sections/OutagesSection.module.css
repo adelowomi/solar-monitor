@@ -6,13 +6,13 @@
   width: 100%;
   min-width: 36rem;
   border-collapse: collapse;
-  font: 400 0.625rem var(--font-mono);
+  font: 400 0.625rem var(--page-font-label);
 }
 
 .hourLabel,
 .dayLabel {
   font-weight: 400;
-  color: var(--control-muted);
+  color: var(--page-muted);
 }
 
 .hourLabel {
@@ -35,27 +35,27 @@
   justify-content: center;
   height: 1.25rem;
   border-radius: 0.125rem;
-  background: var(--control-cell);
+  background: var(--page-cell);
   font-size: 0.5625rem;
   font-variant-numeric: tabular-nums;
-  color: var(--control-text);
+  color: var(--page-ink);
 }
 
 .cell[data-level="1"] {
-  background: color-mix(in srgb, var(--control-red) 30%, var(--control-cell));
+  background: color-mix(in srgb, var(--page-bad) 30%, var(--page-cell));
 }
 
 .cell[data-level="2"] {
-  background: color-mix(in srgb, var(--control-red) 50%, var(--control-cell));
+  background: color-mix(in srgb, var(--page-bad) 50%, var(--page-cell));
 }
 
 .cell[data-level="3"] {
-  background: color-mix(in srgb, var(--control-red) 70%, var(--control-cell));
+  background: color-mix(in srgb, var(--page-bad) 70%, var(--page-cell));
 }
 
 .cell[data-level="4"] {
-  background: var(--control-red);
-  color: var(--control-bg);
+  background: var(--page-bad);
+  color: var(--page-accent-ink);
 }
 
 .visuallyHidden {

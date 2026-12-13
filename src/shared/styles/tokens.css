@@ -73,6 +73,18 @@
   --page-chart-battery: var(--signal-ink);
   --page-chart-grid: var(--signal-ink-grey);
   --page-chart-line: var(--signal-hairline);
+  --page-chart-axis: var(--page-muted);
+  --page-font-figure: var(--font-signal);
+  --page-card-radius: 1.375rem;
+  --page-figure-size: 2.125rem;
+  --page-tab-bg: rgba(255, 255, 255, 0.35);
+  --page-tab-active-bg: rgba(0, 0, 0, 0.85);
+  --page-tab-active-ink: var(--signal-mark);
+  --page-tooltip-bg: var(--signal-mark);
+  --page-cell: rgba(0, 0, 0, 0.06);
+  --page-good: #14532d;
+  --page-warn: #7a4a00;
+  --page-bad: #9b1c0a;
 }
 
 [data-theme="signal"][data-house-state="battery_ok"] {
@@ -109,4 +121,16 @@
   --page-chart-battery: var(--control-green);
   --page-chart-grid: var(--control-grid);
   --page-chart-line: var(--control-border);
+  --page-chart-axis: var(--control-muted);
+  --page-font-figure: var(--font-mono);
+  --page-card-radius: 0.75rem;
+  --page-figure-size: 1.625rem;
+  --page-tab-bg: var(--control-panel);
+  --page-tab-active-bg: var(--control-border);
+  --page-tab-active-ink: var(--control-text);
+  --page-tooltip-bg: var(--control-panel);
+  --page-cell: var(--control-cell);
+  --page-good: var(--control-green);
+  --page-warn: var(--control-amber);
+  --page-bad: var(--control-red);
 }

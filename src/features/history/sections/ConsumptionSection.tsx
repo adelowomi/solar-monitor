@@ -68,6 +68,7 @@ export function ConsumptionSection() {
             <StatTile label="From battery" value={`${today.fromBatteryKwh.toFixed(1)} kWh`} />
             <StatTile label="From grid" value={`${today.fromGridKwh.toFixed(1)} kWh`} />
           </TileGrid>
+          <p className={stack.footnoteSpaced}>Split minute by minute: solar first, then battery, then grid.</p>
         </SectionPanel>
       ) : null}
 
@@ -79,9 +80,9 @@ export function ConsumptionSection() {
               <XAxis dataKey="label" stroke={CHART_AXIS_COLOR} fontSize={CHART_FONT_SIZE} />
               <YAxis stroke={CHART_AXIS_COLOR} fontSize={CHART_FONT_SIZE} unit=" kWh" />
               <Tooltip cursor={TOOLTIP_CURSOR} contentStyle={TOOLTIP_STYLE} />
-              <Bar dataKey="fromSolar" stackId="load" fill="var(--control-solar)" />
-              <Bar dataKey="fromBattery" stackId="load" fill="var(--control-green)" />
-              <Bar dataKey="fromGrid" stackId="load" fill="var(--control-grid)" radius={BAR_TOP_RADIUS} />
+              <Bar dataKey="fromSolar" stackId="load" fill="var(--page-chart-solar)" />
+              <Bar dataKey="fromBattery" stackId="load" fill="var(--page-chart-battery)" />
+              <Bar dataKey="fromGrid" stackId="load" fill="var(--page-chart-grid)" radius={BAR_TOP_RADIUS} />
             </BarChart>
           </ResponsiveContainer>
         </div>

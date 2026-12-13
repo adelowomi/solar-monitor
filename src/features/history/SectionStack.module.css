@@ -9,12 +9,12 @@
   margin: 0;
   font-size: 0.72rem;
   line-height: 1.5;
-  color: var(--control-subtle);
+  color: var(--page-muted);
 }
 
 .footnote strong {
   font-weight: 500;
-  color: var(--control-text);
+  color: var(--page-ink);
 }
 
 .footnoteSpaced {
