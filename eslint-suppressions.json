@@ -316,10 +316,5 @@
     "id-length": {
       "count": 8
     }
-  },
-  "src/main.tsx": {
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 1
-    }
   }
 }
