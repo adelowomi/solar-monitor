@@ -5,20 +5,15 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 
 const SOURCE_ROOT = 'src'
-const SKIPPED_DIRECTORIES = new Set(['src/lib/api', 'src/api/generated'])
+const SKIPPED_DIRECTORIES = new Set(['src/lib/api'])
 const SOURCE_FILE = /\.(ts|tsx|js|jsx|mjs)$/
 const TEST_FILE = /\.test\./
 const RAW_FETCH = /\bfetch\s*\(/
 const CREDENTIAL_HEADER = /X-Api-Key|Authorization/i
 
-// Ratchet: these files still make raw calls or set credential headers. The list
-// may only shrink. Task 14 reduces it to src/features/alerts/useAlertStream.ts,
-// the one place the SSE stream legitimately uses fetch.
-const ALLOWED_FILES = new Set([
-  'src/components/Dashboard.tsx',
-  'src/features/alerts/useAlertStream.ts',
-  'src/api/sunhouse.ts',
-])
+// The SSE stream is the one place that legitimately uses raw fetch: EventSource
+// cannot send the API key header.
+const ALLOWED_FILES = new Set(['src/features/alerts/useAlertStream.ts'])
 
 function* walk(directory) {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
