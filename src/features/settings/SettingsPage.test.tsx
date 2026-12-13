@@ -73,7 +73,12 @@ function envelope(data: unknown): Response {
 }
 
 function installServer(
-  options: { patchStatus?: number; configuration?: Partial<ConfigurationDto> } = {},
+  options: {
+    patchStatus?: number;
+    configuration?: Partial<ConfigurationDto>;
+    /** Fields the server rewrites in its PATCH reply, as it does when it normalizes input. */
+    patchReply?: Partial<ConfigurationDto>;
+  } = {},
 ): RecordedRequest[] {
   const configuration = { ...CONFIGURATION, ...options.configuration };
   const recorded: RecordedRequest[] = [];
@@ -92,7 +97,9 @@ function installServer(
             { status: HTTP_BAD_REQUEST },
           );
         }
-        return envelope(input.method === "PATCH" ? { ...configuration, ...(body as object) } : configuration);
+        return envelope(
+          input.method === "PATCH" ? { ...configuration, ...(body as object), ...options.patchReply } : configuration,
+        );
       }
       if (url.pathname === "/api/v1/poller/status") return envelope(POLLER_STATUS);
       if (url.pathname === "/api/events/push/devices") return Response.json([PUSH_DEVICE]);
@@ -350,5 +357,20 @@ describe("SettingsPage", () => {
       fireEvent.click(within(homeSystem).getByRole("button", { name: "Save" }));
     });
     expect(body.batteryCutoffSocPercent).toBe(CUTOFF_PERCENT);
+  });
+
+  it("shows the saved webhook URL from the server after a save, not the stale edit", async () => {
+    const savedUrl = "https://hooks.example/normalized";
+    const recorded = installServer({ patchReply: { webhookUrl: savedUrl } });
+    renderSettings();
+    const webhook = groupNamed("Webhook");
+    const urlInput = await within(webhook).findByLabelText<HTMLInputElement>("Webhook URL");
+    fireEvent.change(urlInput, { target: { value: "  https://hooks.example/typed  " } });
+    await patchBodyAfter(recorded, () => {
+      fireEvent.click(within(webhook).getByRole("button", { name: "Save" }));
+    });
+    await waitFor(() => {
+      expect(urlInput.value).toBe(savedUrl);
+    });
   });
 });

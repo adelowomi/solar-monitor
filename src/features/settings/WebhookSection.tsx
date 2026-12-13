@@ -18,8 +18,9 @@ export function WebhookSection() {
     if (!draft) return;
     setDidClearSecret(false);
     // The server treats a null URL as "unchanged", so an emptied field is sent as an empty string.
+    // The URL is also named in the fields, so a successful save drops the edit and shows the saved URL.
     const extra = { webhookUrl: draft.webhookUrl ?? "", ...(newSecret ? { webhookSecret: newSecret } : {}) };
-    const didSave = await save(["webhookOnGridLost", "webhookOnGridRestored", "webhookOnFault"], extra);
+    const didSave = await save(["webhookUrl", "webhookOnGridLost", "webhookOnGridRestored", "webhookOnFault"], extra);
     if (didSave) setNewSecret("");
   }
 
