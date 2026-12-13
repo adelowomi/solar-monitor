@@ -647,7 +647,24 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "OK"
+                        "description": "OK",
+                        "content": {
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PushKeyDto"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PushKeyDto"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PushKeyDto"
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -709,7 +726,33 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "OK"
+                        "description": "OK",
+                        "content": {
+                            "text/plain": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/PushDeviceDto"
+                                    }
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/PushDeviceDto"
+                                    }
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/PushDeviceDto"
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -2498,6 +2541,56 @@
                     },
                     "armed": {
                         "type": "boolean"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "PushDeviceDto": {
+                "required": [
+                    "deviceId",
+                    "enabled",
+                    "endpoint",
+                    "id",
+                    "lastSeenAt"
+                ],
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "deviceId": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "userAgent": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "lastSeenAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "enabled": {
+                        "type": "boolean"
+                    },
+                    "endpoint": {
+                        "type": "string"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "PushKeyDto": {
+                "required": [
+                    "publicKey"
+                ],
+                "type": "object",
+                "properties": {
+                    "publicKey": {
+                        "type": "string"
                     }
                 },
                 "additionalProperties": false

@@ -814,7 +814,11 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "text/plain": components["schemas"]["PushKeyDto"];
+                        "application/json": components["schemas"]["PushKeyDto"];
+                        "text/json": components["schemas"]["PushKeyDto"];
+                    };
                 };
             };
         };
@@ -905,7 +909,11 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "text/plain": components["schemas"]["PushDeviceDto"][];
+                        "application/json": components["schemas"]["PushDeviceDto"][];
+                        "text/json": components["schemas"]["PushDeviceDto"][];
+                    };
                 };
             };
         };
@@ -1760,6 +1768,20 @@ export interface components {
         PresenceRequest: {
             deviceId: string;
             armed: boolean;
+        };
+        PushDeviceDto: {
+            /** Format: int32 */
+            id: number;
+            deviceId: string;
+            label?: string | null;
+            userAgent?: string | null;
+            /** Format: date-time */
+            lastSeenAt: string;
+            enabled: boolean;
+            endpoint: string;
+        };
+        PushKeyDto: {
+            publicKey: string;
         };
         RecordDto: {
             label: string;
