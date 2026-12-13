@@ -43,6 +43,17 @@ describe("useWakeLock", () => {
     expect(release).toHaveBeenCalled();
   });
 
+  it("requests again when the tab becomes visible after the lock was released", async () => {
+    const sentinel = { release: () => Promise.resolve(), released: false };
+    const request = vi.fn().mockResolvedValue(sentinel);
+    setWakeLock({ request });
+    const { result } = renderHook(() => useWakeLock({ isActive: true }));
+    await waitFor(() => { expect(result.current.status).toBe("held"); });
+    sentinel.released = true;
+    document.dispatchEvent(new Event("visibilitychange"));
+    await waitFor(() => { expect(request).toHaveBeenCalledTimes(2); });
+  });
+
   it("stays idle and does not request when inactive", () => {
     const request = vi.fn();
     setWakeLock({ request });

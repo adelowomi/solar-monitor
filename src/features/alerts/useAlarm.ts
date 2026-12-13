@@ -57,7 +57,8 @@ export function useAlarm({ apiBase, apiKey, settings, onArmIntent, seams }: UseA
   useEffect(() => alarm.onStateChange(setIsArmed), [alarm]);
   const { lastLoadOutcome } = useAutoArm({ alarm, isArmIntended: settings.alarmArmIntent });
   const { status: wakeLockStatus } = useWakeLock({
-    isActive: resolveWakeLockActive(settings.wakeLockPreference, detectFinePointer()),
+    // Only while armed: a screen kept awake with a silent alarm hides the problem.
+    isActive: isArmed && resolveWakeLockActive(settings.wakeLockPreference, detectFinePointer()),
   });
   const [isPushUnavailable, setIsPushUnavailable] = useState(false);
   const [recentEvents, setRecentEvents] = useState<AlertEvent[]>([]);

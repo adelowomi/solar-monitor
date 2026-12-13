@@ -11,16 +11,21 @@ vi.mock("./useAlertStream", () => ({
 
 function createFakeAlarm(isUnlockOk: boolean, calls: string[]): Alarm {
   let isArmed = false;
+  const listeners = new Set<(isArmedNow: boolean) => void>();
   return {
     unlock: vi.fn(() => {
       calls.push("unlock");
       isArmed = isUnlockOk;
+      listeners.forEach((listener) => { listener(isArmed); });
       return Promise.resolve(isUnlockOk);
     }),
     isArmed: () => isArmed,
     play: vi.fn(),
     stop: vi.fn(),
-    onStateChange: () => () => undefined,
+    onStateChange(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
   };
 }
 
@@ -59,6 +64,7 @@ describe("useAlarm", () => {
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
   });
   afterEach(() => {
+    Reflect.deleteProperty(navigator, "wakeLock");
     vi.restoreAllMocks();
   });
 
@@ -100,5 +106,41 @@ describe("useAlarm", () => {
     const { result } = renderAlarm({ calls: [], isUnlockOk: false });
     expect(result.current.status).toBe("never_armed");
     expect(result.current.lastAutoArmOutcome).toBeNull();
+  });
+
+  describe("wake lock", () => {
+    function installWakeLock() {
+      const request = vi.fn().mockResolvedValue({ release: () => Promise.resolve(), released: false });
+      Object.defineProperty(navigator, "wakeLock", { value: { request }, configurable: true });
+      return request;
+    }
+
+    it("is not requested while the alarm was never armed", async () => {
+      const request = installWakeLock();
+      renderAlarm({ calls: [], settings: { wakeLockPreference: "on" } });
+      await Promise.resolve();
+      expect(request).not.toHaveBeenCalled();
+    });
+
+    it("is not requested in needs_gesture", async () => {
+      const request = installWakeLock();
+      const { result } = renderAlarm({
+        calls: [],
+        isUnlockOk: false,
+        settings: { alarmArmIntent: true, wakeLockPreference: "on" },
+      });
+      await waitFor(() => { expect(result.current.status).toBe("needs_gesture"); });
+      expect(request).not.toHaveBeenCalled();
+    });
+
+    it("is requested once the alarm is armed", async () => {
+      const request = installWakeLock();
+      const { result } = renderAlarm({
+        calls: [],
+        settings: { alarmArmIntent: true, wakeLockPreference: "on" },
+      });
+      await waitFor(() => { expect(result.current.wakeLockStatus).toBe("held"); });
+      expect(request).toHaveBeenCalledWith("screen");
+    });
   });
 });

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { AutoArmOutcome } from "../../shared/alertEvent";
 import type { Alarm } from "./alarm";
 
@@ -38,10 +38,19 @@ export function useAutoArm({ alarm, isArmIntended }: UseAutoArmOptions): {
 } {
   const [lastLoadOutcome, setLastLoadOutcome] = useState<AutoArmOutcome | null>(readStoredOutcome);
 
+  // The outcome describes the page load only. Intent that appears later, after an
+  // explicit arm() click, re-runs the effect but must not rewrite it. A ref keeps
+  // the mount-time intent stable across StrictMode's second effect run.
+  const hadIntentAtLoadRef = useRef(isArmIntended);
+  const hasRecordedLoadRef = useRef(false);
+
   useEffect(() => {
     if (!isArmIntended) return;
 
     let isDisposed = false;
+    // The alarm announces "not armed" during its own failed unlock; without this
+    // guard that announcement would start another attempt, forever.
+    let isAttempting = false;
     let hasGestureListeners = false;
 
     const tryUnlock = async (): Promise<boolean> => {
@@ -67,10 +76,18 @@ export function useAutoArm({ alarm, isArmIntended }: UseAutoArmOptions): {
     };
 
     const attemptUnlock = async (): Promise<boolean> => {
-      const isUnlocked = await tryUnlock();
+      if (isAttempting) return alarm.isArmed();
+      isAttempting = true;
+      let isUnlocked: boolean;
+      try {
+        isUnlocked = await tryUnlock();
+      } finally {
+        isAttempting = false;
+      }
       if (isDisposed) return isUnlocked;
       if (isUnlocked) detachGestureListeners();
-      else attachGestureListeners();
+      // An explicit arm() may have armed the alarm while this attempt was failing.
+      else if (!alarm.isArmed()) attachGestureListeners();
       return isUnlocked;
     };
 
@@ -87,12 +104,13 @@ export function useAutoArm({ alarm, isArmIntended }: UseAutoArmOptions): {
 
     const stopListeningToState = alarm.onStateChange((isArmed) => {
       if (isArmed) detachGestureListeners();
-      else void attemptUnlock();
+      else if (!isAttempting) void attemptUnlock();
     });
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
     void attemptUnlock().then((isUnlocked) => {
-      if (isDisposed) return;
+      if (isDisposed || !hadIntentAtLoadRef.current || hasRecordedLoadRef.current) return;
+      hasRecordedLoadRef.current = true;
       const outcome: AutoArmOutcome = isUnlocked ? "armed_without_click" : "needed_click";
       storeOutcome(outcome);
       setLastLoadOutcome(outcome);

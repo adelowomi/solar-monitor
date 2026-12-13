@@ -8,6 +8,7 @@ const STORAGE_KEY = "sunhouse_autoarm_last_load";
 interface FakeAlarm extends Alarm {
   unlock: ReturnType<typeof vi.fn<() => Promise<boolean>>>;
   suspend: () => void;
+  armExternally: () => void;
 }
 
 type UnlockResult = "arms" | "blocked" | "throws";
@@ -15,13 +16,20 @@ type UnlockResult = "arms" | "blocked" | "throws";
 function createFakeAlarm(...results: UnlockResult[]): FakeAlarm {
   const listeners = new Set<(isArmed: boolean) => void>();
   const queue = [...results];
+  let isArmed = false;
+  const announce = () => {
+    listeners.forEach((listener) => { listener(isArmed); });
+  };
+  // Like the real alarm, every failed unlock announces "not armed" before it settles.
   const unlock = vi.fn(() => {
     const next = queue.shift() ?? "blocked";
-    return next === "throws" ? Promise.reject(new Error("blocked")) : Promise.resolve(next === "arms");
+    isArmed = next === "arms";
+    if (!isArmed) announce();
+    return next === "throws" ? Promise.reject(new Error("blocked")) : Promise.resolve(isArmed);
   });
   return {
     unlock,
-    isArmed: () => false,
+    isArmed: () => isArmed,
     play: vi.fn(),
     stop: vi.fn(),
     onStateChange(listener) {
@@ -29,7 +37,12 @@ function createFakeAlarm(...results: UnlockResult[]): FakeAlarm {
       return () => listeners.delete(listener);
     },
     suspend() {
-      listeners.forEach((listener) => { listener(false); });
+      isArmed = false;
+      announce();
+    },
+    armExternally() {
+      isArmed = true;
+      announce();
     },
   };
 }
@@ -135,5 +148,66 @@ describe("useAutoArm", () => {
     unmount();
     fireEvent.pointerDown(document);
     expect(alarm.unlock).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not loop when a failed unlock announces not-armed", async () => {
+    const alarm = createFakeAlarm("blocked");
+    renderHook(() => useAutoArm({ alarm, isArmIntended: true }));
+    await settleAfter(() => undefined);
+    await settleAfter(() => undefined);
+    expect(alarm.unlock).toHaveBeenCalledTimes(1);
+  });
+
+  it("ignores a suspend announced while an attempt is already pending", async () => {
+    const alarm = createFakeAlarm();
+    let finishUnlock: (isUnlocked: boolean) => void = () => undefined;
+    alarm.unlock.mockImplementationOnce(
+      () => new Promise<boolean>((resolve) => { finishUnlock = resolve; })
+    );
+    renderHook(() => useAutoArm({ alarm, isArmIntended: true }));
+    await settleAfter(() => { alarm.suspend(); });
+    await settleAfter(() => { document.dispatchEvent(new Event("visibilitychange")); });
+    expect(alarm.unlock).toHaveBeenCalledTimes(1);
+    await settleAfter(() => { finishUnlock(true); });
+  });
+
+  it("leaves no gesture listeners when an explicit arm lands before a failing attempt ends", async () => {
+    const alarm = createFakeAlarm();
+    let finishUnlock: (isUnlocked: boolean) => void = () => undefined;
+    alarm.unlock.mockImplementationOnce(
+      () => new Promise<boolean>((resolve) => { finishUnlock = resolve; })
+    );
+    renderHook(() => useAutoArm({ alarm, isArmIntended: true }));
+    await settleAfter(() => { alarm.armExternally(); });
+    await settleAfter(() => { finishUnlock(false); });
+    await settleAfter(() => { fireEvent.pointerDown(document); });
+    expect(alarm.unlock).toHaveBeenCalledTimes(1);
+  });
+
+  it("records the outcome for the page load only, not for intent that appears later", async () => {
+    const alarm = createFakeAlarm("arms");
+    const { result, rerender } = renderHook(
+      ({ isArmIntended }) => useAutoArm({ alarm, isArmIntended }),
+      { initialProps: { isArmIntended: false } }
+    );
+    rerender({ isArmIntended: true });
+    await settleAfter(() => undefined);
+    expect(alarm.unlock).toHaveBeenCalledTimes(1);
+    expect(result.current.lastLoadOutcome).toBeNull();
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
+  it("does not rewrite the load outcome when intent flips off and on again", async () => {
+    const alarm = createFakeAlarm("blocked", "arms");
+    const { result, rerender } = renderHook(
+      ({ isArmIntended }) => useAutoArm({ alarm, isArmIntended }),
+      { initialProps: { isArmIntended: true } }
+    );
+    await waitFor(() => { expect(result.current.lastLoadOutcome).toBe("needed_click"); });
+    rerender({ isArmIntended: false });
+    rerender({ isArmIntended: true });
+    await settleAfter(() => undefined);
+    expect(result.current.lastLoadOutcome).toBe("needed_click");
+    expect(localStorage.getItem(STORAGE_KEY)).toBe("needed_click");
   });
 });
