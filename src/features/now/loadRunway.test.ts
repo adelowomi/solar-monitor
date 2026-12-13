@@ -16,12 +16,12 @@ describe("computeLoadRunway", () => {
     );
 
     expect(runway.hoursLeft).toBe(16);
-    expect(runway.budget).toEqual({
+    expect(runway.budget).toMatchObject({
       kind: "within",
       budgetKw: 0.8,
-      headroomKw: expect.closeTo(0.3),
       sunriseAt: new Date("2026-12-14T07:00:00Z"),
     });
+    expect(runway.budget.kind === "within" ? runway.budget.headroomKw : Number.NaN).toBeCloseTo(0.3);
   });
 
   it("says how much to shed when the house draws more than the budget", () => {
@@ -36,7 +36,8 @@ describe("computeLoadRunway", () => {
     );
 
     expect(runway.hoursLeft).toBe(4);
-    expect(runway.budget).toMatchObject({ kind: "over", shedKw: expect.closeTo(1.2) });
+    expect(runway.budget.kind).toBe("over");
+    expect(runway.budget.kind === "over" ? runway.budget.shedKw : Number.NaN).toBeCloseTo(1.2);
   });
 
   it("gives no budget while solar is producing", () => {

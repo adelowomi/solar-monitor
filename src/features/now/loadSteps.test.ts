@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { SamplePointDto } from "../../api/sunhouse";
+import type { SamplePointDto } from "../../lib/api/types.gen";
 import { findLoadSteps } from "./loadSteps";
 
 function sample(

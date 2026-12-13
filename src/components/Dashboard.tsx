@@ -30,7 +30,6 @@ import { HeroStatus } from "./HeroStatus";
 import { EnergyFlowDiagram } from "./EnergyFlowDiagram";
 import { PowerCard } from "./PowerCard";
 import { HouseLoadCard } from "./HouseLoadCard";
-import { BatteryLoadCard } from "../features/load/components/BatteryLoadCard";
 import { SecondaryStats } from "./SecondaryStats";
 import { SettingsSheet, type PushDeviceDto } from "./SettingsSheet";
 import { InsightsPanel } from "./InsightsPanel";
@@ -333,23 +332,13 @@ export function Dashboard({ client, apiBase, apiKey, settings, onUpdateSettings 
           />
         </div>
 
-        {s.gridOn ? (
-          <HouseLoadCard
-            loadPower={s.loadPower}
-            loadPercentage={s.loadPercentage}
-            todayConsumed={s.todayLoadConsumed}
-            todayBattDischarge={s.todayBattDischarge}
-            batteryDischarging={s.batteryDischarging}
-          />
-        ) : (
-          <BatteryLoadCard
-            client={client}
-            loadKw={s.loadPower}
-            solarKw={s.pvPower}
-            batteryPowerKw={s.batteryPower}
-            loadPercentage={s.loadPercentage}
-          />
-        )}
+        <HouseLoadCard
+          loadPower={s.loadPower}
+          loadPercentage={s.loadPercentage}
+          todayConsumed={s.todayLoadConsumed}
+          todayBattDischarge={s.todayBattDischarge}
+          batteryDischarging={s.batteryDischarging}
+        />
 
         <SecondaryStats
           heatSinkTemp={s.heatSinkTemp}

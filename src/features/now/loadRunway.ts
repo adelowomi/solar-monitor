@@ -1,4 +1,4 @@
-import type { OvernightForecastDto } from "../../api/sunhouse";
+import type { OvernightForecastDto } from "../../lib/api/types.gen";
 
 const DISCHARGE_EPSILON_KW = 0.05;
 const DARK_SOLAR_KW = 0.05;

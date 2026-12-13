@@ -9,9 +9,8 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 
 const BOOLEAN_PREFIXES = ['is', 'has', 'can', 'should', 'did', 'will']
 
-// Order matters: the first matching element wins, so `legacy` (including the
-// load feature) must come before `feature`.
-// Ruling R1: legacy (old app code, plus the not-yet-migrated load feature) may
+// Order matters: the first matching element wins, so `legacy` must come before `feature`.
+// Ruling R1: legacy (old app code) may
 // import anything until Task 14 deletes it.
 const BOUNDARY_ELEMENTS = [
   // `src/lib/api` is the generated client, so it must match before `src/lib`.
@@ -19,7 +18,7 @@ const BOUNDARY_ELEMENTS = [
   {
     type: 'legacy',
     partialMatch: false,
-    pattern: ['src/components', 'src/hooks', 'src/api', 'src/lib', 'src/features/load'],
+    pattern: ['src/components', 'src/hooks', 'src/api', 'src/lib'],
   },
   {
     type: 'feature',

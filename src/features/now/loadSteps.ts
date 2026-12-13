@@ -1,4 +1,4 @@
-import type { SamplePointDto } from "../../api/sunhouse";
+import type { SamplePointDto } from "../../lib/api/types.gen";
 
 // Matches the API's tolerance: decimal kW readings make 0.7 - 0.4 land under 0.3.
 const ONE_WATT_KW = 0.001;
