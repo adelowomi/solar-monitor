@@ -16,13 +16,13 @@ import {
   WifiOff,
 } from "lucide-react";
 import type { CurrentReadingDto, SunhouseClient } from "../api/sunhouse";
-import type { AlertEvent } from "../api/events";
+import type { AlertEvent } from "../shared/alertEvent";
 import type { UserSettings } from "../api/types";
 import { usePolling } from "../hooks/usePolling";
-import { useNotifications } from "../hooks/useNotifications";
-import { useAlertStream, deviceId } from "../hooks/useAlertStream";
-import { createAlarm } from "../lib/alarm";
-import { registerPush } from "../lib/push";
+import { useNotifications } from "../features/alerts/useNotifications";
+import { useAlertStream, deviceId } from "../features/alerts/useAlertStream";
+import { createAlarm } from "../features/alerts/alarm";
+import { registerPush } from "../features/alerts/push";
 import { deriveStateFromReading, deriveSummary } from "../lib/derive";
 import { fmtKw, fmtKwh } from "../shared/format";
 import { StatusPill } from "./ui/StatusPill";
@@ -36,7 +36,7 @@ import { SettingsSheet, type PushDeviceDto } from "./SettingsSheet";
 import { InsightsPanel } from "./InsightsPanel";
 import { ConfigPanel } from "./ConfigPanel";
 import { ArmButton } from "./ArmButton";
-import { AlarmBanner } from "./AlarmBanner";
+import { AlarmBanner } from "../features/alerts/AlarmBanner";
 
 const POLL_INTERVAL = 30_000;
 
@@ -52,7 +52,7 @@ export function Dashboard({ client, apiBase, apiKey, settings, onUpdateSettings 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [insightsOpen, setInsightsOpen] = useState(false);
   const [configOpen, setConfigOpen] = useState(false);
-  const { permission, enabled, toggle, requestPermission, notify } = useNotifications();
+  const { permission, isEnabled: enabled, toggle, requestPermission, notify } = useNotifications();
 
   const alarm = useMemo(() => createAlarm(), []);
   const [armed, setArmed] = useState(() => alarm.isArmed());
@@ -121,7 +121,7 @@ export function Dashboard({ client, apiBase, apiKey, settings, onUpdateSettings 
     [notify]
   );
 
-  const { connected, activeAlert, dismiss } = useAlertStream({
+  const { isConnected: connected, activeAlert, dismiss } = useAlertStream({
     apiBase,
     apiKey,
     settings,
@@ -141,9 +141,9 @@ export function Dashboard({ client, apiBase, apiKey, settings, onUpdateSettings 
     // This only extends reach to devices with no armed tab; if it fails,
     // arming still succeeds and we surface the degradation instead of
     // hiding it.
-    const ok = await registerPush(apiBase, apiKey, deviceId());
+    const ok = await registerPush(deviceId());
     setPushUnavailable(!ok);
-  }, [alarm, requestPermission, onUpdateSettings, apiBase, apiKey]);
+  }, [alarm, requestPermission, onUpdateSettings]);
 
   const handleTestAlarm = useCallback(() => {
     alarm.play("siren", settings.alarmDurationSeconds * 1000, settings.alarmVolume);

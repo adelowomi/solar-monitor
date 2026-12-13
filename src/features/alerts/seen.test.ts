@@ -2,7 +2,9 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { markSeen, __resetSeen } from "./seen";
 
 describe("markSeen", () => {
-  beforeEach(() => __resetSeen());
+  beforeEach(() => {
+    __resetSeen();
+  });
 
   it("returns true the first time and false afterwards", async () => {
     expect(await markSeen("evt-1")).toBe(true);

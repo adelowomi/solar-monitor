@@ -18,7 +18,8 @@ export async function markSeen(id: string): Promise<boolean> {
   if (typeof indexedDB === "undefined") return markSeenMemory(id);
   try {
     return await markSeenIdb(id);
-  } catch {
+  } catch (error) {
+    console.warn("IndexedDB dedupe unavailable, using in-memory set", error);
     return markSeenMemory(id);
   }
 }

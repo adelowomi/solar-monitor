@@ -1,6 +1,6 @@
 import { X, Volume2, Smartphone, Trash2 } from "lucide-react";
 import { ALERT_EVENT_TYPES, type AlarmTone, type AlertEventType, type UserSettings } from "../api/types";
-import type { Alarm } from "../lib/alarm";
+import type { Alarm } from "../features/alerts/alarm";
 
 /** Shape of GET /api/events/push/devices rows (not part of the generated
  * OpenAPI client — this endpoint predates a gen-api refresh). */

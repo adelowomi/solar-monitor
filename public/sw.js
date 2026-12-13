@@ -1,8 +1,8 @@
 /* Sunhouse push service worker. Plain JS, served from the origin root. */
-/* Mirrored from src/lib/seen-idb.ts — a service worker cannot import a
+/* Mirrored from src/features/alerts/seen-idb.ts — a service worker cannot import a
  * bundled module, so this is a hand-kept copy of that file's dedupe logic.
  * Both MUST use the same DB_NAME, STORE, DB version, MAX_AGE_MS and
- * semantics (see src/lib/seen-idb.test.ts, which fails if these drift):
+ * semantics (see src/features/alerts/seen-idb.test.ts, which fails if these drift):
  * drift here means a push notification and its replayed SSE twin both
  * alarm, which is exactly what this machinery exists to prevent. */
 const DB_NAME = "sunhouse-alerts";
@@ -21,7 +21,7 @@ function openDb() {
   });
 }
 
-// Mirrors markSeen in src/lib/seen-idb.ts. Whichever context sees the event
+// Mirrors markSeen in src/features/alerts/seen-idb.ts. Whichever context sees the event
 // first handles it, so a push and a replayed SSE frame cannot double-alert.
 async function markSeen(id) {
   let db;
@@ -51,7 +51,7 @@ async function markSeen(id) {
   }
 }
 
-// Mirrors prune() in src/lib/seen-idb.ts.
+// Mirrors prune() in src/features/alerts/seen-idb.ts.
 async function prune(db) {
   try {
     const tx = db.transaction(STORE, "readwrite");

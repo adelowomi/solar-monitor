@@ -1,29 +1,4 @@
 {
-  "src/api/events.test.ts": {
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 6
-    },
-    "no-restricted-syntax": {
-      "count": 4
-    }
-  },
-  "src/api/events.ts": {
-    "@typescript-eslint/naming-convention": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unsafe-argument": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unsafe-assignment": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unsafe-member-access": {
-      "count": 3
-    }
-  },
   "src/api/sunhouse.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
@@ -36,14 +11,6 @@
     },
     "id-length": {
       "count": 8
-    }
-  },
-  "src/components/AlarmBanner.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 3
-    },
-    "id-length": {
-      "count": 2
     }
   },
   "src/components/ArmButton.tsx": {
@@ -193,31 +160,6 @@
       "count": 1
     }
   },
-  "src/hooks/useAlertStream.ts": {
-    "@typescript-eslint/naming-convention": {
-      "count": 5
-    },
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 2
-    },
-    "@typescript-eslint/restrict-template-expressions": {
-      "count": 1
-    },
-    "id-length": {
-      "count": 1
-    }
-  },
-  "src/hooks/useNotifications.ts": {
-    "@typescript-eslint/naming-convention": {
-      "count": 2
-    },
-    "id-length": {
-      "count": 1
-    }
-  },
   "src/hooks/usePolling.ts": {
     "@typescript-eslint/naming-convention": {
       "count": 2
@@ -243,20 +185,6 @@
       "count": 1
     }
   },
-  "src/lib/alarm.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 2
-    },
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    },
-    "@typescript-eslint/prefer-optional-chain": {
-      "count": 1
-    },
-    "id-length": {
-      "count": 3
-    }
-  },
   "src/lib/derive.ts": {
     "@typescript-eslint/naming-convention": {
       "count": 4
@@ -269,52 +197,6 @@
     },
     "id-length": {
       "count": 6
-    }
-  },
-  "src/lib/push.ts": {
-    "@typescript-eslint/naming-convention": {
-      "count": 1
-    },
-    "@typescript-eslint/no-misused-spread": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unsafe-argument": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unsafe-assignment": {
-      "count": 1
-    },
-    "id-length": {
-      "count": 2
-    }
-  },
-  "src/lib/seen-idb.test.ts": {
-    "id-length": {
-      "count": 4
-    }
-  },
-  "src/lib/seen-idb.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 4
-    },
-    "@typescript-eslint/prefer-promise-reject-errors": {
-      "count": 3
-    },
-    "@typescript-eslint/require-await": {
-      "count": 1
-    },
-    "id-length": {
-      "count": 5
-    }
-  },
-  "src/lib/seen.test.ts": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    }
-  },
-  "src/lib/sse.test.ts": {
-    "id-length": {
-      "count": 8
     }
   }
 }

@@ -1,12 +1,16 @@
+import {
+  deleteApiEventsPushSubscribe,
+  getApiEventsPushKey,
+  postApiEventsPushSubscribe,
+} from "../../lib/api/sdk.gen";
+
 function urlBase64ToUint8Array(base64: string): Uint8Array {
   const padding = "=".repeat((4 - (base64.length % 4)) % 4);
   const raw = atob((base64 + padding).replace(/-/g, "+").replace(/_/g, "/"));
-  return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
+  return Uint8Array.from(raw, (character) => character.charCodeAt(0));
 }
 
-export async function registerPush(
-  apiBase: string, apiKey: string, deviceId: string
-): Promise<boolean> {
+export async function registerPush(deviceId: string): Promise<boolean> {
   if (!("serviceWorker" in navigator) || !("PushManager" in window)) return false;
   if (Notification.permission !== "granted") return false;
 
@@ -14,13 +18,11 @@ export async function registerPush(
     const reg = await navigator.serviceWorker.register("/sw.js");
     await navigator.serviceWorker.ready;
 
-    const keyRes = await fetch(`${apiBase}/api/events/push/key`, {
-      headers: { "X-Api-Key": apiKey },
-    });
-    // A failed key fetch must not be reported as a working subscription —
-    // arming would otherwise claim push is on when nothing was registered.
-    if (!keyRes.ok) return false;
-    const { publicKey } = await keyRes.json();
+    // A failed key fetch throws into the catch below, so it is never reported as
+    // a working subscription — arming would otherwise claim push is on when
+    // nothing was registered.
+    const { data: keyData } = await getApiEventsPushKey({ throwOnError: true });
+    const publicKey: string | undefined = keyData.publicKey;
     if (!publicKey) return false;
 
     const appKeyBytes = urlBase64ToUint8Array(publicKey);
@@ -32,11 +34,11 @@ export async function registerPush(
       // re-subscribe rather than trust a stale registration.
       const existingKey = sub.options.applicationServerKey;
       const existingBytes = existingKey ? new Uint8Array(existingKey) : null;
-      const same =
+      const isSameKey =
         existingBytes !== null &&
         existingBytes.length === appKeyBytes.length &&
-        existingBytes.every((b, i) => b === appKeyBytes[i]);
-      if (!same) {
+        existingBytes.every((byte, i) => byte === appKeyBytes[i]);
+      if (!isSameKey) {
         await sub.unsubscribe();
         sub = null;
       }
@@ -53,35 +55,37 @@ export async function registerPush(
     });
 
     const json = sub.toJSON();
-    const saveRes = await fetch(`${apiBase}/api/events/push/subscribe`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-Api-Key": apiKey },
-      body: JSON.stringify({
+    // A subscription the server did not store is not a working subscription,
+    // so a failed save throws into the catch below.
+    await postApiEventsPushSubscribe({
+      body: {
         deviceId,
         endpoint: sub.endpoint,
         p256dh: json.keys?.p256dh ?? "",
         auth: json.keys?.auth ?? "",
         userAgent: navigator.userAgent,
         label: null,
-      }),
+      },
+      throwOnError: true,
     });
-    // A subscription the server did not store is not a working subscription.
-    if (!saveRes.ok) return false;
 
     return true;
-  } catch {
+  } catch (error) {
+    console.warn("Push registration failed", error);
     return false;
   }
 }
 
-export async function unregisterPush(apiBase: string, apiKey: string): Promise<void> {
+export async function unregisterPush(): Promise<void> {
   if (!("serviceWorker" in navigator)) return;
   const reg = await navigator.serviceWorker.getRegistration();
   const sub = await reg?.pushManager.getSubscription();
   if (!sub) return;
   await sub.unsubscribe();
-  await fetch(`${apiBase}/api/events/push/subscribe?endpoint=${encodeURIComponent(sub.endpoint)}`, {
-    method: "DELETE",
-    headers: { "X-Api-Key": apiKey },
-  }).catch(() => { /* best effort */ });
+  await deleteApiEventsPushSubscribe({
+    query: { endpoint: sub.endpoint },
+    throwOnError: true,
+  }).catch((error: unknown) => {
+    console.warn("Could not remove the push subscription from the server", error);
+  });
 }

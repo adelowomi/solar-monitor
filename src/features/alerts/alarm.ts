@@ -1,4 +1,4 @@
-import type { AlarmTone } from "../api/types";
+import type { AlarmTone } from "../../shared/alertEvent";
 
 interface ToneSpec {
   /** [frequency Hz, seconds] pairs, looped for the alarm's duration. */
@@ -18,7 +18,7 @@ export interface Alarm {
   isArmed(): boolean;
   play(tone: AlarmTone, durationMs: number, volume: number): void;
   stop(): void;
-  onStateChange(cb: (armed: boolean) => void): () => void;
+  onStateChange(listener: (armed: boolean) => void): () => void;
 }
 
 export function createAlarm(): Alarm {
@@ -29,7 +29,11 @@ export function createAlarm(): Alarm {
   const listeners = new Set<(armed: boolean) => void>();
 
   const armed = () => ctx !== null && ctx.state === "running";
-  const announce = () => listeners.forEach((cb) => cb(armed()));
+  const announce = () => {
+    listeners.forEach((listener) => {
+      listener(armed());
+    });
+  };
 
   async function unlock(): Promise<boolean> {
     try {
@@ -44,7 +48,8 @@ export function createAlarm(): Alarm {
       ctx.onstatechange = announce;
       announce();
       return armed();
-    } catch {
+    } catch (error) {
+      console.warn("Could not unlock alarm audio", error);
       announce();
       return false;
     }
@@ -53,7 +58,11 @@ export function createAlarm(): Alarm {
   function stop(): void {
     if (timer !== null) { clearTimeout(timer); timer = null; }
     if (active) {
-      try { active.osc.stop(); } catch { /* already stopped */ }
+      try {
+        active.osc.stop();
+      } catch (error) {
+        console.warn("Alarm oscillator was already stopped", error);
+      }
       active.osc.disconnect();
       active.gain.disconnect();
       active = null;
@@ -61,10 +70,11 @@ export function createAlarm(): Alarm {
   }
 
   function play(tone: AlarmTone, durationMs: number, volume: number): void {
-    if (!ctx || ctx.state !== "running") return;
+    if (ctx?.state !== "running") return;
     stop();
 
-    const spec = TONES[tone] ?? TONES.siren;
+    // Stored settings can hold a tone this build no longer knows.
+    const spec = Object.hasOwn(TONES, tone) ? TONES[tone] : TONES.siren;
     // A pattern that cannot advance time would spin the scheduler forever.
     if (spec.pattern.length === 0) return;
     const MIN_SEGMENT_SECONDS = 0.01;
@@ -76,15 +86,15 @@ export function createAlarm(): Alarm {
     osc.type = spec.type;
     osc.connect(gain);
 
-    let t = ctx.currentTime;
-    stopAt = t + durationMs / 1000;
-    while (t < stopAt) {
+    let scheduledAt = ctx.currentTime;
+    stopAt = scheduledAt + durationMs / 1000;
+    while (scheduledAt < stopAt) {
       for (const [freq, secs] of spec.pattern) {
-        if (t >= stopAt) break;
+        if (scheduledAt >= stopAt) break;
         const step = Math.max(MIN_SEGMENT_SECONDS, secs);
-        osc.frequency.setValueAtTime(freq || 0.0001, t);
-        gain.gain.setValueAtTime(freq === 0 ? 0 : volume, t);
-        t += step;
+        osc.frequency.setValueAtTime(freq || 0.0001, scheduledAt);
+        gain.gain.setValueAtTime(freq === 0 ? 0 : volume, scheduledAt);
+        scheduledAt += step;
       }
     }
     gain.gain.setValueAtTime(0, stopAt);
@@ -100,9 +110,9 @@ export function createAlarm(): Alarm {
     isArmed: armed,
     play,
     stop,
-    onStateChange(cb) {
-      listeners.add(cb);
-      return () => listeners.delete(cb);
+    onStateChange(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
     },
   };
 }

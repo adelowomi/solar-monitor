@@ -4,7 +4,7 @@ export function useNotifications() {
   const [permission, setPermission] = useState<NotificationPermission>(
     typeof Notification !== "undefined" ? Notification.permission : "denied"
   );
-  const [enabled, setEnabled] = useState(
+  const [isEnabled, setIsEnabled] = useState(
     typeof Notification !== "undefined" && Notification.permission === "granted"
   );
 
@@ -13,7 +13,7 @@ export function useNotifications() {
     const perm = await Notification.requestPermission();
     setPermission(perm);
     if (perm === "granted") {
-      setEnabled(true);
+      setIsEnabled(true);
       new Notification("Sunhouse notifications enabled", {
         body: "We'll let you know when something important happens.",
       });
@@ -21,20 +21,20 @@ export function useNotifications() {
   }, []);
 
   const toggle = useCallback(() => {
-    setEnabled((v) => !v);
+    setIsEnabled((isCurrentlyEnabled) => !isCurrentlyEnabled);
   }, []);
 
   const notify = useCallback(
     (title: string, options?: NotificationOptions) => {
-      if (!enabled || permission !== "granted") return;
+      if (!isEnabled || permission !== "granted") return;
       try {
         new Notification(title, options);
-      } catch {
-        // Notification blocked or not supported
+      } catch (error) {
+        console.warn("Notification blocked or not supported", error);
       }
     },
-    [enabled, permission]
+    [isEnabled, permission]
   );
 
-  return { permission, enabled, toggle, requestPermission, notify };
+  return { permission, isEnabled, toggle, requestPermission, notify };
 }

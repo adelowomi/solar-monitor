@@ -16,8 +16,7 @@ const CREDENTIAL_HEADER = /X-Api-Key|Authorization/i
 // the one place the SSE stream legitimately uses fetch.
 const ALLOWED_FILES = new Set([
   'src/components/Dashboard.tsx',
-  'src/hooks/useAlertStream.ts',
-  'src/lib/push.ts',
+  'src/features/alerts/useAlertStream.ts',
   'src/api/sunhouse.ts',
 ])
 

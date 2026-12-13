@@ -1,23 +1,9 @@
 // Local-only FE types (everything API-shaped lives in ./sunhouse.ts).
 
-export const ALERT_EVENT_TYPES = [
-  "grid_lost",
-  "grid_restored",
-  "low_battery",
-  "inverter_hot",
-  "fault_detected",
-  "long_outage",
-  "load_added",
-] as const;
+import type { AlarmEventSetting, AlertEventType } from "../shared/alertEvent";
 
-export type AlertEventType = (typeof ALERT_EVENT_TYPES)[number];
-
-export type AlarmTone = "siren" | "chime" | "pulse" | "alert";
-
-export interface AlarmEventSetting {
-  sound: boolean;
-  tone: AlarmTone;
-}
+export { ALERT_EVENT_TYPES } from "../shared/alertEvent";
+export type { AlarmEventSetting, AlarmTone, AlertEventType } from "../shared/alertEvent";
 
 export interface UserSettings {
   batteryCapacityKwh: number;
